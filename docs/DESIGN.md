@@ -1,0 +1,68 @@
+# DESIGN — Orchidea, oliva e ruggine
+
+**Stato:** proposta del 2026-12-11, dalle due moodboard scelte dall'utente ("Green and purple" e un collage con Pantone Avocado Oil, Plummed Depths, Green Envy, Red Riding Hood, Rust e Tyrian Purple). Anteprima: [canvas delle palette](https://claude.ai/artifact/LoNgj8tYrssQ8rUqkU8T87) (artboard "Scelta: Orchidea, oliva e ruggine").
+
+## Principi
+
+- **Botanico e scuro:** fondo prugna quasi nero, come le orchidee della moodboard; verde oliva e pistacchio come contrappunto; il fucsia vino per le azioni; ruggine e ambra come accento caldo.
+- **Il pistacchio vuol dire "è tuo":** le piattaforme che l'utente ha, le proposte che può vedere subito, il focus da tastiera.
+- **Locandine protagoniste:** le immagini di TMDB portano il colore; l'interfaccia intorno resta calma.
+- Si distingue da Anime Tracker ("Notte di Tokyo", viola e rosa neon) pur condividendo la struttura.
+
+## Palette
+
+Tema unico scuro (`color-scheme: dark`). Il tema chiaro è fuori dalla v1. Contrasti calcolati con la formula WCAG 2.2 sui valori esatti.
+
+| Token | Hex | Uso |
+|---|---|---|
+| `bg` | `#140A12` | Fondo della pagina |
+| `surface` | `#20111C` | Card, pannelli |
+| `raised` | `#2E1828` | Menu, campi, chip neutri, skeleton, locandina mancante |
+| `border` | `#4A2A40` | Separatori decorativi |
+| `border-strong` | `#8A6A80` | Bordi che identificano un controllo |
+| `ink` | `#F3ECEF` | Testo principale, filtro attivo |
+| `ink-muted` | `#C3AFBC` | Metadati, testo secondario |
+| `wine` | `#9B0047` | Fondo dei pulsanti principali (Pantone 221 C), sempre con testo `#FFFFFF` |
+| `fuchsia` | `#EE5A92` | Link nel testo, accenti in testo, badge "al cinema" (con testo `bg`) |
+| `olive` | `#5A5E27` | Chip delle piattaforme non possedute in abbonamento, superfici d'accento (con testo `ink`) |
+| `pistachio` | `#B7C46A` | Le tue piattaforme, "puoi vederlo stasera", anello di focus |
+| `sage` | `#A9B89A` | Testo secondario "verde" (noleggio, gratis) |
+| `plum` | `#6B2A55` | Plummed Depths: voce attiva della navigazione, chip selezionati (con testo `ink`) |
+| `crimson` | `#551C25` | Red Riding Hood: fondi d'evidenza (film in evidenza, gradienti delle locandine mancanti), con testo `ink` |
+| `rust` | `#B5502A` | Rust: pulsanti secondari colorati (Trailer), sempre con testo `#FFFFFF` |
+| `amber` | `#E8973A` | Voti (★), badge "al cinema", avvisi; in testo o come fondo con `on-accent` |
+| `on-accent` | `#140A12` | Testo sopra pistacchio, fucsia, salvia, ambra e `ink` |
+
+Stati (errori, avvisi, conferme) da definire in M0, verificandone il contrasto.
+
+### Contrasti verificati
+
+| Coppia | Rapporto |
+|---|---|
+| `ink` su `bg` / `surface` / `raised` | 16,7 / 15,6 / 14,1 |
+| `ink-muted` su `bg` / `surface` / `raised` | 9,4 / 8,8 / 8,0 |
+| `fuchsia` su `bg` / `surface` / `raised` | 6,0 / 5,6 / 5,1 |
+| `pistachio` su `bg` / `surface` / `raised` | 10,3 / 9,6 / 8,7 |
+| `sage` su `bg` / `surface` / `raised` | 9,3 / 8,6 / 7,8 |
+| `#FFFFFF` su `wine` | 8,5 |
+| `ink` su `olive` | 5,9 |
+| `on-accent` su `pistachio` / `fuchsia` | 10,3 / 6,0 |
+| `amber` su `bg` / `surface` / `raised` | 8,2 / 7,7 / 7,0 |
+| `#FFFFFF` su `rust` | 5,1 |
+| `ink` su `plum` / `crimson` | 8,7 / 11,4 |
+| `on-accent` su `amber` | 8,2 |
+| `border-strong` su `surface` (non testo, minimo 3:1) | 3,9 |
+
+### Regole per gli accenti
+
+- `wine`, `rust`, `plum` e `crimson` non si usano mai come colore di testo su fondo scuro: solo come fondi, con testo chiaro.
+- Un solo pulsante `wine` per schermata (l'azione principale); `rust` per l'azione secondaria colorata.
+- `olive` non si usa come colore di testo: solo come fondo, con `ink`.
+- Il pistacchio non porta da solo un'informazione: "è tra le tue" è anche scritto, con il segno ✓.
+
+## Tipografia
+
+- **Titoli:** Fraunces (600, 700), serif con tagli morbidi, in tono con la moodboard.
+- **Testo:** Inter (400, 600, 700).
+- Entrambi supportano i caratteri polacchi e spagnoli (da verificare in M0 sui sottoinsiemi `latin-ext`).
+- Scala fluida, componenti, movimento e budget di prestazioni: si riprendono da Anime Tracker in M0 e si adattano.
