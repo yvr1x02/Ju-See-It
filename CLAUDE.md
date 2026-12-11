@@ -46,6 +46,7 @@ Node 22 (`engines` in `package.json`).
 - `src/lib/tmdb/`: client TMDB solo lato server (`client.ts`, con `import "server-only"`), una funzione per ogni dato.
   Gli errori passano da `unwrap()`: `TmdbNotFoundError` (→ `notFound()`), `TmdbRateLimitError` (con `retryAfter`), `TmdbError`.
 - `src/lib/*.ts` (fuori da `tmdb/`): logica pura e testata (piattaforme, uscite, filmografia, filtri, preferenze). Le pagine la usano, così i test non hanno bisogno di TMDB.
-- `src/app/api/search/route.ts`: l'unica API dell'app, per la ricerca rapida dal browser; il token resta sul server.
+- `src/app/api/`: le API dell'app, per il browser. `search` (ricerca rapida), `auth/login`, `auth/callback`, `auth/logout` (login TMDB), `account` (chi è collegato: solo il nome) e `account/movie/[id]` (modifiche alla lista). Token e sessione restano sul server; le scritture controllano l'`Origin` (`isSameOrigin` in `src/lib/session.ts`).
+- Dati dell'utente: solo con `tmdbUserClient()` (mai nella cache condivisa) e con la sessione di `getSession()` (`src/lib/session-server.ts`).
 - `src/components/`: componenti condivisi. Sono client solo quelli che servono (`quick-search`, `language-switcher`, `greeting`, `query-provider`).
-- `e2e/fake-tmdb.mjs`: il finto TMDB con film, persone e piattaforme inventati. Ogni nuova chiamata a TMDB va aggiunta qui, con dati inventati. La query `troppe richieste` risponde 429.
+- `e2e/fake-tmdb.mjs`: il finto TMDB con film, persone e piattaforme inventati. Ogni nuova chiamata a TMDB va aggiunta qui, con dati inventati. La query `troppe richieste` risponde 429. Il login passa dalla sua pagina `/authenticate/{token}` (link Approve e Deny) e ogni login riceve una copia nuova della lista di "Julia".

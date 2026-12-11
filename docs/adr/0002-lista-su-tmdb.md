@@ -30,6 +30,15 @@ Scelta dell'utente del 2026-12-11: **account TMDB**.
 - Se le liste dei voti e della watchlist danno la data, utile per "visto di recente" e "nella tua watchlist da 5 mesi".
 - Se esiste una lista pubblica TMDB adatta alla modalità demo.
 
+## Esito delle verifiche (M2, 2026-12-11)
+
+- **Login con la sessione v3**, sullo schema OpenAPI e sulla [guida di TMDB](https://developer.themoviedb.org/reference/authentication-how-do-i-generate-a-session-id): `/3/authentication/token/new` (token valido 60 minuti), approvazione su `https://www.themoviedb.org/authenticate/{token}?redirect_to=…`, poi `/3/authentication/session/new`. Gli endpoint di scrittura v3 (watchlist, preferiti, voto) accettano il `session_id`, quindi la v4 non serve.
+- **Cookie:** `__Host-session` con `id-account.session-id`, `HttpOnly`, `Secure`, `SameSite=Lax`, 90 giorni (la sessione TMDB non scade da sola). Il logout la cancella anche su TMDB (`DELETE /3/authentication/session`). Se TMDB risponde 401 la pagina chiede di accedere di nuovo.
+- **Origin:** logout e modifiche (`/api/auth/logout`, `/api/account/movie/[id]`) rifiutano con 403 le richieste senza `Origin` o da un altro sito. Il ritorno dopo il login accetta solo un percorso dell'app nella stessa lingua.
+- **Date:** le liste v3 non danno la data di aggiunta né del voto. Restano solo l'ordine (`sort_by=created_at.desc`): "nella tua watchlist da 5 mesi" e "visto di recente" non sono possibili con la v3 (SPEC, Cosa guardo stasera?).
+- **Demo:** `/3/list/{id}` dà una lista pubblica a chiunque abbia il token dell'app. L'id si sceglie con `TMDB_DEMO_LIST_ID`; senza, la pagina dice che la demo non è configurata.
+- **Nessuna cache condivisa** per i dati dell'utente: `tmdbUserClient()` usa `cache: "no-store"`.
+
 ## Conseguenze
 
 - "Segna come visto" chiede un voto: TMDB non ha "visto senza voto".

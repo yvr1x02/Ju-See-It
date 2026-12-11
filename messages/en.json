@@ -7,7 +7,8 @@
     "home": "Ju see it?, home page",
     "mainNav": "Main navigation",
     "language": "Language",
-    "settings": "Preferences"
+    "settings": "Preferences",
+    "list": "My list"
   },
   "Footer": {
     "unofficial": "Ju see it? is an unofficial TMDB client, not affiliated with TMDB.",
@@ -21,7 +22,7 @@
       "withName": "{part, select, morning {Good morning} afternoon {Good afternoon} evening {Good evening} other {Hello}}, {name}"
     },
     "intro": "Track your movies with your TMDB account and see right away which platforms they're on.",
-    "comingSoon": "Coming soon: sign in with your TMDB account and your list. Meanwhile, search for a film or a person with Ctrl+K.",
+    "comingSoon": "Coming soon: a Home with films in cinemas and trending. Meanwhile, search for a film or a person with Ctrl+K.",
     "genresTitle": "Genres",
     "genresCount": "{count, plural, one {# genre from TMDB} other {# genres from TMDB}}",
     "genresUnavailable": "TMDB data isn't available right now.",
@@ -160,5 +161,80 @@
     "platformsHint": "{count, plural, =0 {No platforms chosen.} one {# platform chosen.} other {# platforms chosen.}}",
     "savePlatforms": "Save platforms",
     "privacy": "These preferences stay in a cookie in your browser and are not sent to anyone."
+  },
+  "Account": {
+    "login": "Sign in with TMDB",
+    "logout": "Sign out"
+  },
+  "List": {
+    "title": "My list",
+    "login": {
+      "denied": "Sign-in cancelled: permission was not given on TMDB.",
+      "failed": "Sign-in failed. Try again.",
+      "unavailable": "TMDB is not answering right now: try again shortly."
+    },
+    "demoTitle": "Example: {name}",
+    "demoMissing": "The demo list is not configured on this server.",
+    "demoNotice": "This is a read-only demo list.",
+    "loginWhy": "Sign in with your TMDB account to see and edit your list: films to watch, watched with your rating, favourites. The list stays on TMDB, not here.",
+    "loginCta": "Sign in with TMDB",
+    "sessionExpired": "Your TMDB sign-in has expired or was revoked. <link>Sign in again</link>.",
+    "tabsLabel": "Lists",
+    "tab": {
+      "watchlist": "To watch",
+      "rated": "Watched",
+      "favorites": "Favourites"
+    },
+    "ratedBucket": "Watched, rated {from, number} to {to, number}",
+    "count": "{count, plural, =0 {No films} one {# film} other {# films}}",
+    "truncated": "The rating filter looks at your last {count} rated films.",
+    "yourRating": "Your rating: {value, number}",
+    "pagesLabel": "Pages",
+    "previous": "Previous page",
+    "next": "Next page",
+    "pageOf": "Page {page} of {total}",
+    "ratingFilter": "Rating",
+    "allRatings": "All",
+    "emptyBucket": "No films with this rating.",
+    "empty": {
+      "watchlist": "You have no films to watch.",
+      "rated": "You haven't rated any film yet.",
+      "favorites": "You have no favourite films."
+    },
+    "goSearch": "Search for a film",
+    "remove": {
+      "watchlist": "Remove",
+      "rated": "Remove rating",
+      "favorites": "Remove from favourites"
+    },
+    "removed": {
+      "watchlist": "{title} is no longer in your films to watch.",
+      "rated": "Rating removed from {title}.",
+      "favorites": "{title} is no longer a favourite."
+    },
+    "errorLogin": "Sign in again to edit your list.",
+    "errorAction": "The change didn't go through. Try again."
+  },
+  "MovieActions": {
+    "loginPrompt": "<link>Sign in with TMDB</link> to add it to your list or rate it.",
+    "statesUnavailable": "This film's state in your list is not available right now.",
+    "label": "{title} in your list",
+    "watchlist": "To watch",
+    "favorite": "Favourite",
+    "addedWatchlist": "Added to your films to watch.",
+    "removedWatchlist": "Removed from your films to watch.",
+    "addedFavorite": "Added to favourites.",
+    "removedFavorite": "Removed from favourites.",
+    "rateLabel": "Your rating",
+    "yourRating": "Your rating: {value, number}",
+    "saveRating": "Mark as watched",
+    "changeRating": "Change rating",
+    "removeRating": "Remove rating",
+    "rated": "Watched, rated {value, number}.",
+    "ratedAndRemoved": "Watched, rated {value, number}. Removed from your films to watch.",
+    "unrated": "Rating removed.",
+    "errorLogin": "Your TMDB sign-in has expired: sign in again.",
+    "errorRateLimit": "TMDB is receiving too many requests: try again shortly.",
+    "errorAction": "The change didn't go through. Try again."
   }
 }

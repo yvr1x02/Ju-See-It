@@ -31,6 +31,14 @@ export class TmdbRateLimitError extends Error {
   }
 }
 
+/** TMDB refused the user's session (expired or revoked on themoviedb.org): the user has to log in again. */
+export class TmdbUnauthorizedError extends Error {
+  constructor(what: string) {
+    super(`TMDB non ha accettato la sessione per ${what}.`);
+    this.name = "TmdbUnauthorizedError";
+  }
+}
+
 export class TmdbError extends Error {
   constructor(readonly status: number, what: string) {
     super(`TMDB ha risposto ${status} per ${what}.`);
@@ -43,13 +51,25 @@ export class TmdbError extends Error {
  * (ADR-0003). The token stays on the server: it is read here and sent only to TMDB.
  */
 export function tmdbClient(revalidate: number, env: Env = process.env) {
+  // openapi-fetch builds a Request, which would drop Next.js's `next` option: pass it to fetch beside it.
+  return makeClient((request) => fetch(request, { next: { revalidate } }), env);
+}
+
+/**
+ * A client for one user's data (their account, list, votes): never in the shared cache (ADR-0003). Its
+ * calls carry the session id, which must stay out of logs and of anything sent to the browser.
+ */
+export function tmdbUserClient(env: Env = process.env) {
+  return makeClient((request) => fetch(request, { cache: "no-store" }), env);
+}
+
+function makeClient(fetcher: (request: Request) => Promise<Response>, env: Env) {
   const token = env.TMDB_API_READ_TOKEN?.trim();
   if (!token) throw new TmdbNotConfiguredError();
   return createClient<paths>({
     baseUrl: tmdbApiUrl(env),
     headers: { Authorization: `Bearer ${token}`, Accept: "application/json" },
-    // openapi-fetch builds a Request, which would drop Next.js's `next` option: pass it to fetch beside it.
-    fetch: (request) => fetch(request, { next: { revalidate } }),
+    fetch: fetcher,
   });
 }
 
@@ -58,6 +78,7 @@ export function unwrap<T>(result: { data?: T; response: Response }, what: string
   const { data, response } = result;
   if (data !== undefined && response.ok) return data;
   if (response.status === 404) throw new TmdbNotFoundError(what);
+  if (response.status === 401) throw new TmdbUnauthorizedError(what);
   if (response.status === 429) {
     const seconds = Number(response.headers.get("Retry-After"));
     throw new TmdbRateLimitError(Number.isFinite(seconds) && seconds > 0 ? seconds : null);

@@ -7,7 +7,8 @@
     "home": "Ju see it?, página de inicio",
     "mainNav": "Navegación principal",
     "language": "Idioma",
-    "settings": "Preferencias"
+    "settings": "Preferencias",
+    "list": "Mi lista"
   },
   "Footer": {
     "unofficial": "Ju see it? es un cliente no oficial de TMDB, no afiliado a TMDB.",
@@ -21,7 +22,7 @@
       "withName": "{part, select, morning {Buenos días} afternoon {Buenas tardes} evening {Buenas noches} other {Hola}}, {name}"
     },
     "intro": "Sigue tus películas con tu cuenta de TMDB y descubre al momento en qué plataformas verlas.",
-    "comingSoon": "Próximamente: acceso con tu cuenta de TMDB y tu lista. Mientras tanto, busca una película o una persona con Ctrl+K.",
+    "comingSoon": "Próximamente: la portada con películas en cines y en tendencia. Mientras tanto, busca una película o una persona con Ctrl+K.",
     "genresTitle": "Géneros",
     "genresCount": "{count, plural, one {# género de TMDB} other {# géneros de TMDB}}",
     "genresUnavailable": "Los datos de TMDB no están disponibles ahora mismo.",
@@ -160,5 +161,80 @@
     "platformsHint": "{count, plural, =0 {Ninguna plataforma elegida.} one {# plataforma elegida.} other {# plataformas elegidas.}}",
     "savePlatforms": "Guardar plataformas",
     "privacy": "Estas preferencias se quedan en una cookie de tu navegador y no se envían a nadie."
+  },
+  "Account": {
+    "login": "Entrar con TMDB",
+    "logout": "Salir"
+  },
+  "List": {
+    "title": "Mi lista",
+    "login": {
+      "denied": "Acceso cancelado: no se dio permiso en TMDB.",
+      "failed": "El acceso no ha funcionado. Inténtalo de nuevo.",
+      "unavailable": "TMDB no responde ahora mismo: inténtalo de nuevo en un momento."
+    },
+    "demoTitle": "Ejemplo: {name}",
+    "demoMissing": "La lista de demostración no está configurada en este servidor.",
+    "demoNotice": "Esta es una lista de demostración, solo de lectura.",
+    "loginWhy": "Entra con tu cuenta de TMDB para ver y editar tu lista: películas por ver, vistas con tu valoración, favoritas. La lista se queda en TMDB, no aquí.",
+    "loginCta": "Entrar con TMDB",
+    "sessionExpired": "Tu acceso a TMDB ha caducado o se ha revocado. <link>Vuelve a entrar</link>.",
+    "tabsLabel": "Listas",
+    "tab": {
+      "watchlist": "Por ver",
+      "rated": "Vistas",
+      "favorites": "Favoritas"
+    },
+    "ratedBucket": "Vistas con valoración de {from, number} a {to, number}",
+    "count": "{count, plural, =0 {Ninguna película} one {# película} other {# películas}}",
+    "truncated": "El filtro por valoración tiene en cuenta tus últimas {count} películas valoradas.",
+    "yourRating": "Tu valoración: {value, number}",
+    "pagesLabel": "Páginas",
+    "previous": "Página anterior",
+    "next": "Página siguiente",
+    "pageOf": "Página {page} de {total}",
+    "ratingFilter": "Valoración",
+    "allRatings": "Todas",
+    "emptyBucket": "Ninguna película con esta valoración.",
+    "empty": {
+      "watchlist": "No tienes películas por ver.",
+      "rated": "Aún no has valorado ninguna película.",
+      "favorites": "No tienes películas favoritas."
+    },
+    "goSearch": "Busca una película",
+    "remove": {
+      "watchlist": "Quitar",
+      "rated": "Quitar valoración",
+      "favorites": "Quitar de favoritas"
+    },
+    "removed": {
+      "watchlist": "{title} ya no está entre las películas por ver.",
+      "rated": "Valoración quitada a {title}.",
+      "favorites": "{title} ya no está entre las favoritas."
+    },
+    "errorLogin": "Vuelve a entrar para editar la lista.",
+    "errorAction": "El cambio no ha funcionado. Inténtalo de nuevo."
+  },
+  "MovieActions": {
+    "loginPrompt": "<link>Entra con TMDB</link> para añadirla a tu lista o valorarla.",
+    "statesUnavailable": "El estado de la película en tu lista no está disponible ahora.",
+    "label": "{title} en tu lista",
+    "watchlist": "Por ver",
+    "favorite": "Favorita",
+    "addedWatchlist": "Añadida a las películas por ver.",
+    "removedWatchlist": "Quitada de las películas por ver.",
+    "addedFavorite": "Añadida a favoritas.",
+    "removedFavorite": "Quitada de favoritas.",
+    "rateLabel": "Tu valoración",
+    "yourRating": "Tu valoración: {value, number}",
+    "saveRating": "Marcar como vista",
+    "changeRating": "Cambiar valoración",
+    "removeRating": "Quitar valoración",
+    "rated": "Vista, valoración {value, number}.",
+    "ratedAndRemoved": "Vista, valoración {value, number}. Quitada de las películas por ver.",
+    "unrated": "Valoración quitada.",
+    "errorLogin": "Tu acceso a TMDB ha caducado: vuelve a entrar.",
+    "errorRateLimit": "TMDB está recibiendo demasiadas solicitudes: inténtalo de nuevo en un momento.",
+    "errorAction": "El cambio no ha funcionado. Inténtalo de nuevo."
   }
 }

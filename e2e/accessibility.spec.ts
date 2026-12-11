@@ -14,6 +14,8 @@ const pages = [
   "/pl/search?director=valli",
   "/it/settings",
   "/pl/settings",
+  "/it/list",
+  "/pl/list",
 ];
 const widths = [1280, 320];
 

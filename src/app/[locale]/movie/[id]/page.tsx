@@ -9,6 +9,9 @@ import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/lib/locales";
 import { yearOf } from "@/lib/movie-facts";
 import { getPreferences } from "@/lib/preferences-server";
+import { getSession } from "@/lib/session-server";
+import { getAccountStates } from "@/lib/tmdb/account";
+import { MovieActions } from "@/components/movie-actions";
 import { TmdbNotFoundError } from "@/lib/tmdb/client";
 import { getMovie, tmdbWatchPage, type MovieDetails } from "@/lib/tmdb/movie";
 import { getCountries } from "@/lib/tmdb/providers";
@@ -46,7 +49,12 @@ export default async function MoviePage({ params }: PageProps<"/[locale]/movie/[
     if (error instanceof TmdbNotFoundError) notFound();
     return <TmdbProblem error={error} />;
   }
-  const countries = await getCountries(locale).catch(() => []);
+  const session = await getSession();
+  const [countries, states] = await Promise.all([
+    getCountries(locale).catch(() => []),
+    session ? getAccountStates(session, movie.id).catch(() => null) : null,
+  ]);
+  const login = `/api/auth/login?${new URLSearchParams({ locale, next: `/${locale}/movie/${movie.id}` })}`;
   const countryName = countries.find((country) => country.code === region)?.name ?? region;
 
   const t = await getTranslations("Movie");
@@ -117,6 +125,7 @@ export default async function MoviePage({ params }: PageProps<"/[locale]/movie/[
               </a>
             ) : null}
           </div>
+          <MovieActions movieId={movie.id} title={movie.title} initial={states} loggedIn={session !== null} loginHref={login} />
           {movie.releases.length ? (
             <ul className="flex flex-wrap gap-2 text-small">
               {movie.releases.map((release) => (

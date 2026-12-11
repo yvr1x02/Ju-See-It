@@ -7,7 +7,8 @@
     "home": "Ju see it?, strona główna",
     "mainNav": "Nawigacja główna",
     "language": "Język",
-    "settings": "Ustawienia"
+    "settings": "Ustawienia",
+    "list": "Moja lista"
   },
   "Footer": {
     "unofficial": "Ju see it? to nieoficjalny klient TMDB, niepowiązany z TMDB.",
@@ -21,7 +22,7 @@
       "withName": "{part, select, morning {Dzień dobry} afternoon {Dzień dobry} evening {Dobry wieczór} other {Cześć}}, {name}"
     },
     "intro": "Śledź swoje filmy na koncie TMDB i od razu sprawdzaj, na których platformach je obejrzysz.",
-    "comingSoon": "Wkrótce: logowanie kontem TMDB i Twoja lista. Tymczasem szukaj filmu lub osoby skrótem Ctrl+K.",
+    "comingSoon": "Wkrótce: strona główna z filmami w kinach i popularnymi. Tymczasem szukaj filmu lub osoby skrótem Ctrl+K.",
     "genresTitle": "Gatunki",
     "genresCount": "{count, plural, one {# gatunek z TMDB} few {# gatunki z TMDB} many {# gatunków z TMDB} other {# gatunku z TMDB}}",
     "genresUnavailable": "Dane TMDB są w tej chwili niedostępne.",
@@ -160,5 +161,80 @@
     "platformsHint": "{count, plural, =0 {Nie wybrano platform.} one {Wybrano # platformę.} few {Wybrano # platformy.} many {Wybrano # platform.} other {Wybrano # platformy.}}",
     "savePlatforms": "Zapisz platformy",
     "privacy": "Te ustawienia zostają w pliku cookie w Twojej przeglądarce i nie są nikomu wysyłane."
+  },
+  "Account": {
+    "login": "Zaloguj się przez TMDB",
+    "logout": "Wyloguj"
+  },
+  "List": {
+    "title": "Moja lista",
+    "login": {
+      "denied": "Logowanie anulowane: w TMDB nie udzielono zgody.",
+      "failed": "Logowanie się nie powiodło. Spróbuj ponownie.",
+      "unavailable": "TMDB teraz nie odpowiada: spróbuj ponownie za chwilę."
+    },
+    "demoTitle": "Przykład: {name}",
+    "demoMissing": "Lista demonstracyjna nie jest skonfigurowana na tym serwerze.",
+    "demoNotice": "To jest lista demonstracyjna, tylko do odczytu.",
+    "loginWhy": "Zaloguj się kontem TMDB, aby zobaczyć i edytować swoją listę: filmy do obejrzenia, obejrzane z oceną, ulubione. Lista zostaje w TMDB, nie tutaj.",
+    "loginCta": "Zaloguj się przez TMDB",
+    "sessionExpired": "Logowanie do TMDB wygasło lub zostało cofnięte. <link>Zaloguj się ponownie</link>.",
+    "tabsLabel": "Listy",
+    "tab": {
+      "watchlist": "Do obejrzenia",
+      "rated": "Obejrzane",
+      "favorites": "Ulubione"
+    },
+    "ratedBucket": "Obejrzane z oceną od {from, number} do {to, number}",
+    "count": "{count, plural, =0 {Brak filmów} one {# film} few {# filmy} many {# filmów} other {# filmu}}",
+    "truncated": "Filtr ocen obejmuje Twoje ostatnie {count} ocenionych filmów.",
+    "yourRating": "Twoja ocena: {value, number}",
+    "pagesLabel": "Strony",
+    "previous": "Poprzednia strona",
+    "next": "Następna strona",
+    "pageOf": "Strona {page} z {total}",
+    "ratingFilter": "Ocena",
+    "allRatings": "Wszystkie",
+    "emptyBucket": "Brak filmów z tą oceną.",
+    "empty": {
+      "watchlist": "Nie masz filmów do obejrzenia.",
+      "rated": "Nie oceniłeś(-aś) jeszcze żadnego filmu.",
+      "favorites": "Nie masz ulubionych filmów."
+    },
+    "goSearch": "Szukaj filmu",
+    "remove": {
+      "watchlist": "Usuń",
+      "rated": "Usuń ocenę",
+      "favorites": "Usuń z ulubionych"
+    },
+    "removed": {
+      "watchlist": "{title} nie jest już na liście do obejrzenia.",
+      "rated": "Usunięto ocenę filmu {title}.",
+      "favorites": "{title} nie jest już w ulubionych."
+    },
+    "errorLogin": "Zaloguj się ponownie, aby edytować listę.",
+    "errorAction": "Zmiana się nie powiodła. Spróbuj ponownie."
+  },
+  "MovieActions": {
+    "loginPrompt": "<link>Zaloguj się przez TMDB</link>, aby dodać film do listy lub go ocenić.",
+    "statesUnavailable": "Stan filmu na Twojej liście jest teraz niedostępny.",
+    "label": "{title} na Twojej liście",
+    "watchlist": "Do obejrzenia",
+    "favorite": "Ulubiony",
+    "addedWatchlist": "Dodano do obejrzenia.",
+    "removedWatchlist": "Usunięto z listy do obejrzenia.",
+    "addedFavorite": "Dodano do ulubionych.",
+    "removedFavorite": "Usunięto z ulubionych.",
+    "rateLabel": "Twoja ocena",
+    "yourRating": "Twoja ocena: {value, number}",
+    "saveRating": "Oznacz jako obejrzany",
+    "changeRating": "Zmień ocenę",
+    "removeRating": "Usuń ocenę",
+    "rated": "Obejrzany, ocena {value, number}.",
+    "ratedAndRemoved": "Obejrzany, ocena {value, number}. Usunięto z listy do obejrzenia.",
+    "unrated": "Ocena usunięta.",
+    "errorLogin": "Logowanie do TMDB wygasło: zaloguj się ponownie.",
+    "errorRateLimit": "TMDB otrzymuje zbyt wiele zapytań: spróbuj ponownie za chwilę.",
+    "errorAction": "Zmiana się nie powiodła. Spróbuj ponownie."
   }
 }

@@ -169,6 +169,105 @@ function credits(person, language) {
   return { id: person.id, cast, crew };
 }
 
+// Accounts: every login gets a fresh copy of Julia's list, so tests running in parallel don't share it.
+const requestTokens = new Set();
+const sessions = new Map();
+const demoListId = "7001";
+
+function newAccountState() {
+  return { watchlist: [102, 101], rated: new Map([[103, 8]]), favorites: [103] };
+}
+
+const randomHex = (length) => Array.from({ length }, () => Math.floor(Math.random() * 16).toString(16)).join("");
+
+async function readJson(request) {
+  let raw = "";
+  for await (const chunk of request) raw += chunk;
+  try {
+    return JSON.parse(raw || "{}");
+  } catch {
+    return {};
+  }
+}
+
+// TMDB's own approval page, reduced to two links.
+function authenticatePage(url, response) {
+  const token = decodeURIComponent(url.pathname.split("/").pop() ?? "");
+  const back = url.searchParams.get("redirect_to") ?? "";
+  const join = back.includes("?") ? "&" : "?";
+  const approve = `${back}${join}request_token=${encodeURIComponent(token)}&approved=true`;
+  const deny = `${back}${join}request_token=${encodeURIComponent(token)}&denied=true`;
+  response.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
+  response.end(`<!doctype html><html lang="en"><title>Fake TMDB</title><main><h1>Fake TMDB</h1><a href="${approve}">Approve</a> <a href="${deny}">Deny</a></main></html>`);
+}
+
+const unauthorized = { status: 401, body: { success: false, status_code: 3, status_message: "Authentication failed: You do not have permissions to access the service." } };
+const success = { status: 201, body: { success: true, status_code: 1, status_message: "Success." } };
+
+function accountRoute(request, url, body) {
+  const path = url.pathname;
+  const language = url.searchParams.get("language") ?? "en-US";
+  if (path === "/3/authentication/token/new" && request.method === "GET") {
+    const token = `tok${randomHex(37)}`;
+    requestTokens.add(token);
+    return { status: 200, body: { success: true, expires_at: "2099-01-01 00:00:00 UTC", request_token: token } };
+  }
+  if (path === "/3/authentication/session/new" && request.method === "POST") {
+    if (!requestTokens.delete(body.request_token)) return unauthorized;
+    const sessionId = randomHex(40);
+    sessions.set(sessionId, newAccountState());
+    return { status: 200, body: { success: true, session_id: sessionId } };
+  }
+  if (path === "/3/authentication/session" && request.method === "DELETE") {
+    sessions.delete(body.session_id);
+    return { status: 200, body: { success: true } };
+  }
+
+  const isAccountPath = /^\/3\/account\/\d+/.test(path) || /^\/3\/movie\/\d+\/(account_states|rating)$/.test(path);
+  if (!isAccountPath) return null;
+  const state = sessions.get(url.searchParams.get("session_id") ?? "");
+  if (!state) return unauthorized;
+
+  let match = path.match(/^\/3\/account\/\d+$/);
+  if (match) return { status: 200, body: { id: 4242, name: "Julia", username: "julia", iso_639_1: "it", iso_3166_1: "IT" } };
+
+  match = path.match(/^\/3\/account\/\d+\/(watchlist|rated|favorite)\/movies$/);
+  if (match) {
+    const ids = match[1] === "watchlist" ? state.watchlist : match[1] === "favorite" ? state.favorites : [...state.rated.keys()];
+    return {
+      status: 200,
+      body: page(ids.map((id) => ({ ...movieSummary(movies[id], language), ...(match[1] === "rated" ? { rating: state.rated.get(id) } : {}) }))),
+    };
+  }
+  match = path.match(/^\/3\/account\/\d+\/(watchlist|favorite)$/);
+  if (match && request.method === "POST") {
+    const key = match[1] === "watchlist" ? "watchlist" : "favorites";
+    const flag = match[1] === "watchlist" ? body.watchlist : body.favorite;
+    state[key] = state[key].filter((id) => id !== body.media_id);
+    if (flag) state[key].unshift(body.media_id);
+    return success;
+  }
+  match = path.match(/^\/3\/movie\/(\d+)\/(account_states|rating)$/);
+  if (match) {
+    const id = Number(match[1]);
+    if (!movies[id]) return { status: 404, body: { status_code: 34 } };
+    if (match[2] === "account_states") {
+      const rating = state.rated.get(id);
+      return { status: 200, body: { id, watchlist: state.watchlist.includes(id), favorite: state.favorites.includes(id), rated: rating ? { value: rating } : false } };
+    }
+    if (request.method === "POST") {
+      state.rated.delete(id);
+      state.rated = new Map([[id, body.value], ...state.rated]);
+      return success;
+    }
+    if (request.method === "DELETE") {
+      state.rated.delete(id);
+      return { status: 200, body: { success: true, status_code: 13 } };
+    }
+  }
+  return null;
+}
+
 function route(url) {
   const params = url.searchParams;
   const language = params.get("language") ?? "en-US";
@@ -196,6 +295,9 @@ function route(url) {
     return page(Object.values(people).filter((person) => matches(person.name, query)).map(personSummary));
   }
   if (path === "/3/discover/movie") return page(discover(params, language));
+  if (path === `/3/list/${demoListId}`) {
+    return { id: demoListId, name: "Classici per cominciare", item_count: 2, items: [103, 101].map((id) => ({ ...movieSummary(movies[id], language), media_type: "movie" })) };
+  }
   if (path === "/3/watch/providers/movie") return { results: Object.values(platforms) };
   if (path === "/3/watch/providers/regions") {
     return {
@@ -259,9 +361,10 @@ function route(url) {
   return null;
 }
 
-createServer((request, response) => {
+createServer(async (request, response) => {
   const url = new URL(request.url ?? "/", `http://localhost:${port}`);
   if (url.pathname === "/") return send(response, 200, { ok: true });
+  if (url.pathname.startsWith("/authenticate/")) return authenticatePage(url, response);
   if (request.headers.authorization !== `Bearer ${token}`) {
     return send(response, 401, { status_code: 7, status_message: "Invalid API key" });
   }
@@ -270,6 +373,8 @@ createServer((request, response) => {
     response.writeHead(429, { "Content-Type": "application/json", "Retry-After": "7" });
     return response.end(JSON.stringify({ status_code: 25, status_message: "Your request count is over the allowed limit." }));
   }
+  const account = accountRoute(request, url, request.method === "GET" ? {} : await readJson(request));
+  if (account) return send(response, account.status, account.body);
   const body = route(url);
   return body ? send(response, 200, body) : notFound(response);
 }).listen(port);
