@@ -22,4 +22,25 @@ Specifica: [docs/SPEC.md](docs/SPEC.md). Piano a milestone: [docs/MILESTONES.md]
 
 ## Comandi
 
-Da compilare in M0.
+Node 22 (`engines` in `package.json`).
+
+| Comando | Cosa fa |
+|---|---|
+| `npm ci` | Installa le dipendenze dal lockfile |
+| `npx playwright install --only-shell chromium` | Scarica il Chromium senza finestra per i test end-to-end (una volta per macchina). Dove non si può scaricare, `PLAYWRIGHT_CHROME_PATH=/percorso/di/chrome` usa un Chrome installato |
+| `npm run dev` | Server di sviluppo su `http://localhost:3000`; prima rigenera i tipi di TMDB |
+| `npm run lint` | ESLint |
+| `npm run typecheck` | Rigenera i tipi di route e di TMDB, poi `tsc --noEmit` |
+| `npm test` | Test di Vitest (`src/**/*.test.ts`), compreso il controllo che le quattro lingue abbiano le stesse chiavi |
+| `npm run test:e2e` | Test di Playwright (`e2e/`) con axe, su un finto TMDB locale (porta 3998): svuota la cache di `fetch`, fa la build e la avvia sulla porta 3100, che deve essere libera |
+| `npm run build` | Build di produzione; prima rigenera i tipi di TMDB |
+| `npm run start` | Avvia la build di produzione su `http://localhost:3000` |
+| `npm run codegen` | Rigenera `src/lib/tmdb/schema.d.ts` dallo schema salvato in `schema/tmdb-api.json` |
+| `npm run codegen:schema` | Riscarica lo schema OpenAPI da TMDB: solo quando serve aggiornarlo |
+
+## Struttura
+
+- `src/app/[locale]/`: le pagine, sotto il prefisso della lingua. `src/proxy.ts` porta gli indirizzi senza lingua a quella salvata, del browser o all'italiano.
+- `src/i18n/`: configurazione di next-intl (`routing.ts`, `request.ts`, `navigation.ts`). Usa `Link` e gli hook di `@/i18n/navigation`, non quelli di `next/link`, così la lingua resta nell'indirizzo.
+- `messages/{it,en,pl,es}.json`: i testi dell'interfaccia.
+- `src/lib/tmdb/`: client TMDB solo lato server (`client.ts`, con `import "server-only"`), una funzione per ogni dato.

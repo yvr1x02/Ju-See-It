@@ -4,7 +4,19 @@ Client non ufficiale e complementare di [TMDB](https://www.themoviedb.org) per s
 
 È la versione per i film di [Anime Tracker](https://github.com/yvr1x02/anime-tracker): un progetto-esercizio per il portfolio, dove conta la qualità dell'esecuzione più del numero di funzioni. Interfaccia in italiano, inglese, polacco e spagnolo.
 
-**Stato:** in progettazione. Milestone attiva: M0.
+**Stato:** M0 (fondamenta). Milestone attiva: M0.
+
+## Come avviarlo
+
+Serve Node 22.
+
+```bash
+npm ci
+cp .env.example .env.local   # poi il token di lettura di TMDB in TMDB_API_READ_TOKEN
+npm run dev                  # http://localhost:3000
+```
+
+I comandi di lint, tipi e test sono in [CLAUDE.md](CLAUDE.md#comandi).
 
 ## Documentazione
 

@@ -1,0 +1,31 @@
+{
+  "Metadata": {
+    "description": "Track your movies with your TMDB account and find out which platforms they're on."
+  },
+  "Layout": {
+    "skipToContent": "Skip to content",
+    "home": "Ju see it?, home page",
+    "mainNav": "Main navigation",
+    "language": "Language"
+  },
+  "Footer": {
+    "unofficial": "Ju see it? is an unofficial TMDB client, not affiliated with TMDB.",
+    "tmdbNotice": "This product uses the TMDB API but is not endorsed or certified by TMDB.",
+    "providers": "Streaming data provided by JustWatch.",
+    "noCommercial": "No commercial use."
+  },
+  "Home": {
+    "title": "Where can I watch it tonight?",
+    "intro": "Track your movies with your TMDB account and see right away which platforms they're on.",
+    "comingSoon": "Coming soon: search for movies and people, a page for every movie with “Where to watch”, your list.",
+    "genresTitle": "Genres",
+    "genresCount": "{count, plural, one {# genre from TMDB} other {# genres from TMDB}}",
+    "genresUnavailable": "TMDB data isn't available right now.",
+    "genresNotConfigured": "TMDB data isn't configured on this server."
+  },
+  "NotFound": {
+    "title": "Page not found",
+    "body": "This address doesn't match any page.",
+    "home": "Back to the home page"
+  }
+}

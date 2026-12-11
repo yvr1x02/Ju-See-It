@@ -1,0 +1,31 @@
+{
+  "Metadata": {
+    "description": "Sigue tus películas con tu cuenta de TMDB y descubre en qué plataformas verlas."
+  },
+  "Layout": {
+    "skipToContent": "Ir al contenido",
+    "home": "Ju see it?, página de inicio",
+    "mainNav": "Navegación principal",
+    "language": "Idioma"
+  },
+  "Footer": {
+    "unofficial": "Ju see it? es un cliente no oficial de TMDB, no afiliado a TMDB.",
+    "tmdbNotice": "This product uses the TMDB API but is not endorsed or certified by TMDB.",
+    "providers": "Datos de plataformas proporcionados por JustWatch.",
+    "noCommercial": "Sin uso comercial."
+  },
+  "Home": {
+    "title": "¿Dónde la veo esta noche?",
+    "intro": "Sigue tus películas con tu cuenta de TMDB y descubre al momento en qué plataformas verlas.",
+    "comingSoon": "Próximamente: búsqueda de películas y personas, la ficha de cada película con «Dónde verla», tu lista.",
+    "genresTitle": "Géneros",
+    "genresCount": "{count, plural, one {# género de TMDB} other {# géneros de TMDB}}",
+    "genresUnavailable": "Los datos de TMDB no están disponibles ahora mismo.",
+    "genresNotConfigured": "Los datos de TMDB no están configurados en este servidor."
+  },
+  "NotFound": {
+    "title": "Página no encontrada",
+    "body": "Esta dirección no corresponde a ninguna página.",
+    "home": "Volver a la página de inicio"
+  }
+}
