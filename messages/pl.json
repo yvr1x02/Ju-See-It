@@ -1,0 +1,31 @@
+{
+  "Metadata": {
+    "description": "Śledź swoje filmy na koncie TMDB i sprawdzaj, na których platformach można je obejrzeć."
+  },
+  "Layout": {
+    "skipToContent": "Przejdź do treści",
+    "home": "Ju see it?, strona główna",
+    "mainNav": "Nawigacja główna",
+    "language": "Język"
+  },
+  "Footer": {
+    "unofficial": "Ju see it? to nieoficjalny klient TMDB, niepowiązany z TMDB.",
+    "tmdbNotice": "This product uses the TMDB API but is not endorsed or certified by TMDB.",
+    "providers": "Dane o platformach dostarcza JustWatch.",
+    "noCommercial": "Bez użytku komercyjnego."
+  },
+  "Home": {
+    "title": "Gdzie to dziś obejrzę?",
+    "intro": "Śledź swoje filmy na koncie TMDB i od razu sprawdzaj, na których platformach je obejrzysz.",
+    "comingSoon": "Wkrótce: wyszukiwanie filmów i osób, strona każdego filmu z sekcją „Gdzie obejrzeć”, twoja lista.",
+    "genresTitle": "Gatunki",
+    "genresCount": "{count, plural, one {# gatunek z TMDB} few {# gatunki z TMDB} many {# gatunków z TMDB} other {# gatunku z TMDB}}",
+    "genresUnavailable": "Dane TMDB są w tej chwili niedostępne.",
+    "genresNotConfigured": "Dane TMDB nie są skonfigurowane na tym serwerze."
+  },
+  "NotFound": {
+    "title": "Nie znaleziono strony",
+    "body": "Ten adres nie odpowiada żadnej stronie.",
+    "home": "Wróć na stronę główną"
+  }
+}

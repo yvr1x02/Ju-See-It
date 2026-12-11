@@ -1,6 +1,6 @@
 # ADR-0003 — Richieste a TMDB, cache e limiti
 
-**Stato:** proposto (si completa in M0 con il meccanismo di cache della versione di Next.js installata)
+**Stato:** accettato
 **Data:** 2026-12-11
 
 ## Contesto
@@ -26,6 +26,14 @@ Stessa filosofia di Anime Tracker, con durate adatte ai film.
 - **429:** si legge `Retry-After`, si mostra quanto aspettare e si lasciano in pagina i dati che ci sono.
 - **Statistiche:** il dettaglio dei film visti si chiede in gruppi limitati (per esempio 8 alla volta), con la cache di 7 giorni per film; da misurare in M6.
 - La chiave dell'API TMDB è solo lato server, mai con il prefisso `NEXT_PUBLIC_`.
+
+## Meccanismo di cache (M0, Next.js 16.5.1)
+
+Verificato in M0 sulla versione installata: come in Anime Tracker, la **cache di `fetch` con `next: { revalidate }`**, senza `cacheComponents`. Sopravvive ai deploy su Vercel, quindi molte visite costano una richiesta a TMDB per finestra di aggiornamento.
+
+- `openapi-fetch` costruisce una `Request`, che perderebbe l'opzione `next`: il client (`src/lib/tmdb/client.ts`) la passa a `fetch` accanto alla `Request`. Ogni dato sceglie la sua durata con `tmdbClient(cacheFor.…)`.
+- Le pagine generate in anticipo (una per lingua) hanno anche `revalidate` di pagina: la Home al massimo ogni 6 ore, così un guasto di TMDB al momento della build non resta per 7 giorni.
+- I test end-to-end svuotano `.next/cache/fetch-cache` prima della build, per leggere sempre i dati del finto TMDB.
 
 ## Conseguenze
 

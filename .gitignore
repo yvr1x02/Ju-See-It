@@ -7,6 +7,9 @@
 next-env.d.ts
 *.tsbuildinfo
 
+# Types generated from schema/tmdb-api.json (npm run codegen)
+/src/lib/tmdb/schema.d.ts
+
 # Tests
 /coverage
 /test-results/

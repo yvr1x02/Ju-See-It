@@ -6,7 +6,7 @@ Si lavora su **una milestone alla volta**: quella segnata come attiva. Ogni mile
 
 **Milestone attiva:** M0
 
-## M0 — Fondamenta
+## M0 — Fondamenta (lavoro fatto il 2026-12-11; chiusura dopo la pubblicazione su Vercel)
 
 - Progetto Next.js 16 con TypeScript, Tailwind CSS v4 e lint ([ADR-0001](adr/0001-stack.md)).
 - Vitest e Playwright con axe, con un test di esempio ciascuno.
@@ -17,6 +17,11 @@ Si lavora su **una milestone alla volta**: quella segnata come attiva. Ogni mile
 - Scelta del meccanismo di cache sulla versione di Next.js installata ([ADR-0003](adr/0003-dati-cache-limiti.md)).
 - Finto TMDB locale per i test end-to-end.
 - Pubblicazione su Vercel; comandi nel `CLAUDE.md`.
+
+Esito del 2026-12-11:
+
+- Fatto: progetto, lint, tipi da `schema/tmdb-api.json`, client TMDB con cache, quattro lingue con il selettore e la prima visita nella lingua del browser, palette e caratteri di DESIGN, header, footer con le attribuzioni, pagina 404 per lingua, Home di prova con i generi di TMDB nella lingua scelta. 11 test unitari e 17 end-to-end (axe a 1280 e 320px in italiano e polacco) passano.
+- **Aperti:** pubblicazione su Vercel, da collegare dall'utente con `TMDB_API_READ_TOKEN` tra le variabili; il **logo TMDB** approvato nel footer (oggi c'è il nome con il link, perché il logo va preso dalla pagina ufficiale di TMDB e messo nel repository come file dell'app, da verificare che sia ammesso).
 
 ## M1 — Ricerca, Dettaglio, Dove vederlo, Persone
 

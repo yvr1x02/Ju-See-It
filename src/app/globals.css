@@ -1,0 +1,61 @@
+@import "tailwindcss";
+
+/* Tokens from docs/DESIGN.md ("Orchidea, oliva e ruggine"). Motion tokens arrive with the first animation. */
+@theme {
+  --color-bg: #140a12;
+  --color-surface: #20111c;
+  --color-raised: #2e1828;
+  --color-border: #4a2a40;
+  --color-border-strong: #8a6a80;
+  --color-ink: #f3ecef;
+  --color-ink-muted: #c3afbc;
+  --color-wine: #9b0047;
+  --color-fuchsia: #ee5a92;
+  --color-olive: #5a5e27;
+  --color-pistachio: #b7c46a;
+  --color-sage: #a9b89a;
+  --color-plum: #6b2a55;
+  --color-crimson: #551c25;
+  --color-rust: #b5502a;
+  --color-amber: #e8973a;
+  --color-on-accent: #140a12;
+
+  --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  --text-h1: clamp(2.25rem, 1.4rem + 3.6vw, 4.5rem);
+  --text-h1--line-height: 1.05;
+  --text-h1--letter-spacing: -0.02em;
+  --text-h2: clamp(1.375rem, 1.1rem + 1.2vw, 2.25rem);
+  --text-h2--line-height: 1.15;
+  --text-body: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
+  --text-body--line-height: 1.6;
+  --text-small: 0.875rem;
+  --text-small--line-height: 1.5;
+
+  --radius-control: 0.75rem;
+  --radius-card: 1.25rem;
+}
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+  html {
+    background-color: var(--color-bg);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+  }
+  body {
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+  }
+  a {
+    color: var(--color-fuchsia);
+  }
+  /* Focus ring: pistachio, the colour of "yours" (DESIGN). */
+  :focus-visible {
+    outline: 3px solid var(--color-pistachio);
+    outline-offset: 3px;
+  }
+}
