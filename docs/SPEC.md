@@ -1,0 +1,153 @@
+# SPEC — Ju see it? v1
+
+**Stato:** approvata il 2026-12-11 (il paese selezionabile è ancora una proposta)
+
+## Obiettivo
+
+Un client non ufficiale e complementare di TMDB per seguire i propri film e sapere **dove vederli** nel proprio paese. È la versione per i film di [Anime Tracker](https://github.com/yvr1x02/anime-tracker), con lo stesso approccio: progetto-esercizio per il portfolio, dove conta la qualità dell'esecuzione (codice, interfaccia, accessibilità, documentazione), non il numero di funzioni. Interfaccia in italiano, inglese, polacco e spagnolo.
+
+## Ambito della v1
+
+- **Solo film.** Le serie TV sono rimandate a una versione successiva.
+- **Quattro lingue** (decisione del 2026-12-11): italiano (lingua di partenza), inglese, polacco, spagnolo. Un selettore nell'header; la lingua sta nell'indirizzo (`/it/...`, `/en/...`, `/pl/...`, `/es/...`) e la prima volta si propone quella del browser. Titoli e trame arrivano da TMDB nella lingua scelta (`language=it-IT`, `en-US`, `pl-PL`, `es-ES`), con l'inglese come ripiego quando manca la traduzione.
+- **Paese** (proposta, da confermare): uscite, classificazioni e piattaforme seguono il paese scelto dall'utente (`region`, `watch_region`), di default quello della lingua (Italia, Stati Uniti, Polonia, Spagna) e modificabile accanto a "Le mie piattaforme". Nel resto di questa SPEC "Italia" vale come esempio del paese scelto.
+- **Niente film per adulti:** tutte le richieste usano `include_adult=false`; il Dettaglio di un film per adulti risponde con la pagina 404.
+- **Login con TMDB, facoltativo.** La lista personale è quella dell'account TMDB dell'utente: l'app la mostra e la modifica, senza database e senza copie ([ADR-0002](adr/0002-lista-su-tmdb.md)).
+
+## La lista personale
+
+### Stati
+
+TMDB non ha stati come AniList: la lista si compone di tre elenchi dell'account.
+
+| Elenco TMDB | Etichetta nell'interfaccia | Note |
+|---|---|---|
+| Watchlist | Da vedere | |
+| Voti (`rated`) | Visto | Un film votato conta come visto |
+| Preferiti (`favorite`) | Preferito | Si combina con gli altri due |
+
+- **Segna come visto:** chiede il voto. TMDB non permette "visto senza voto"; se l'utente non vuole votare, il film resta fuori da "Visti" (da verificare in M2 se conviene un voto "senza voto" o una lista TMDB dedicata ai visti).
+- **Voto:** da 0,5 a 10 con passi di 0,5, come TMDB.
+- Quando un film in watchlist riceve un voto, l'app lo toglie dalla watchlist (con annuncio per i lettori di schermo).
+- Niente note e niente data di visione: TMDB non le conserva. Da verificare in M2 se le API v4 danno la data del voto, utile per "visto di recente".
+
+### Preferenze locali
+
+- **Le mie piattaforme:** l'utente sceglie le piattaforme che ha (Netflix, Prime Video, Disney+, NOW, Apple TV+, Paramount+, RaiPlay, ...), dall'elenco italiano di TMDB.
+- Sono preferenze dell'app, non dati di TMDB: si salvano in un cookie, anche senza login.
+
+## Con e senza login
+
+- **Senza login** Home, Ricerca, Dettaglio, Persone e Uscite funzionano per intero. "Le mie piattaforme" funziona. Il pulsante "+" delle card spiega che serve l'accesso.
+- La mia lista, Statistiche e "Cosa guardo stasera?" sono in **modalità demo**: una lista pubblica TMDB dimostrativa, in sola lettura, con l'avviso (da verificare in M2 che TMDB esponga una lista pubblica adatta).
+- **Con login** si aggiunge e toglie dalla watchlist e dai preferiti, si vota e si toglie il voto.
+- **Login:** autenticazione utente di TMDB gestita dal server Next.js; il token resta in un cookie `__Host-` `HttpOnly`, come in Anime Tracker.
+
+## Schermate
+
+### 1. Home
+
+- **In evidenza:** il film più popolare tra quelli ora al cinema in Italia.
+- **Ora al cinema** in Italia (`/movie/now_playing`, `region=IT`).
+- **Di tendenza** questa settimana (`/trending/movie/week`).
+- **In uscita questa settimana:** striscia con i film che escono in Italia nei prossimi 7 giorni, al cinema o in digitale (sostituisce "In onda ora").
+- **Dalla tua watchlist, ora sulle tue piattaforme** (con login e piattaforme scelte): i film in watchlist inclusi nell'abbonamento di una delle tue piattaforme, al massimo 6, con il logo della piattaforma (sostituisce "Continua a guardare").
+- **Cosa guardo stasera?** subito sotto l'intestazione.
+
+### 2. Ricerca
+
+- Pagina `/it/search?q=` e **ricerca rapida** ⌘K / Ctrl+K come in Anime Tracker, al massimo 8 risultati.
+- Cerca **film e persone** insieme: i film con locandina, titolo e anno; le persone con foto e ruolo noto ("Regista", "Attore", "Attrice").
+- **Filtri della pagina** (facoltativi, combinabili): regista, attore o attrice, genere, decennio, **disponibile su** (una o più piattaforme, solo in abbonamento). Con i filtri la pagina usa `/discover/movie` con `region=IT` e `watch_region=IT`.
+- **Regista e attore insieme:** "film di Sorrentino con Toni Servillo" = `with_crew` + `with_cast`. Poiché `with_crew` vale per ogni ruolo, il risultato si restringe ai film in cui la persona è regista, con i suoi crediti.
+- I filtri stanno nell'indirizzo, così la ricerca si condivide.
+
+### 3. Dettaglio del film (`/[lang]/movie/[id]`)
+
+- Locandina e sfondo, titolo italiano e originale, anno, durata, generi, classificazione italiana (T, VM14, VM18), voto medio TMDB.
+- Trama in italiano (o in inglese con `lang="en"` e l'indicazione, se manca la traduzione).
+- **Regista** e **cast principale** (8 nomi), ognuno con link alla sua pagina.
+- **Trailer** (YouTube, solo al clic, per non caricare il player prima).
+- **Dove vederlo in Italia:** vedi sezione dedicata.
+- **Uscita in Italia:** al cinema e in digitale, con le date.
+- Saga (`belongs_to_collection`) e film consigliati.
+- La voce dell'utente: watchlist, voto, preferito.
+- La locandina passa dalla card al Dettaglio con una View Transition, come in Anime Tracker.
+
+### 4. Dove vederlo in Italia
+
+Il cuore del progetto.
+
+- Dati da `/movie/{id}/watch/providers`, risultati `IT`.
+- Quattro gruppi, in quest'ordine, ognuno solo se non vuoto: **Incluso nell'abbonamento** (`flatrate`), **Gratis** (`free` e `ads`, "con pubblicità"), **Noleggio** (`rent`), **Acquisto** (`buy`). Ogni piattaforma con logo e nome.
+- **Le tue piattaforme vengono prima** e sono evidenziate: "Incluso nel tuo abbonamento a Netflix".
+- **Niente in streaming:** "In Italia non è disponibile in streaming." Se il film è al cinema o esce a breve, lo dice con la data.
+- **Link:** TMDB non dà i link diretti alle piattaforme. Il pulsante "Vedi dove guardarlo" porta alla pagina di TMDB con i link veri, in una nuova scheda annunciata.
+- **Attribuzione obbligatoria:** "Dati sulle piattaforme forniti da JustWatch", con link.
+- **Freschezza:** cache lato server di 6 ore, con "Aggiornato alle 18:00" come il componente di freschezza di Anime Tracker. Le disponibilità cambiano: la pagina lo dice.
+
+### 5. Persona (`/[lang]/person/[id]`)
+
+- Foto, nome, ruolo noto, biografia in italiano se c'è (altrimenti in inglese con `lang="en"`), date di nascita e morte.
+- Filmografia da `/person/{id}/movie_credits`, in due schede: **Come regista** (crew con `job = Director`) e **Come attore** (cast, con il personaggio). Si apre sulla scheda del ruolo noto.
+- Ordine per anno (default, dal più recente) o per voto medio; i film non ancora usciti in fondo con "In uscita".
+- Sulle card, il segno se il film è già visto o in watchlist (con login).
+- Filtro "Solo sulle mie piattaforme". Costa una richiesta di disponibilità per film: si applica solo ai primi 20 film della scheda e la pagina lo dice (da rivedere in M1 con i numeri reali).
+
+### 6. La mia lista
+
+- Tre filtri: **Da vedere**, **Visti**, **Preferiti**.
+- Filtro per voto (`/it/list?rating=8`, da 8,0 a 8,5), come in Anime Tracker, raggiungibile dalle Statistiche.
+- **Filtro per piattaforma:** "Da vedere su Netflix", per scegliere dalla watchlist cosa si può vedere subito.
+- Ordine: aggiunti di recente, voto, anno, durata.
+- Azioni sulla card: voto, preferito, togli; card che escono dalla lista con focus e annuncio come in Anime Tracker.
+
+### 7. Uscite in Italia (`/[lang]/releases`)
+
+Sostituisce il Calendario degli episodi, con la stessa interfaccia.
+
+- La settimana un giorno alla volta, con il numero di film per giorno; il giorno sta nell'indirizzo (`/it/releases?day=2026-12-18`).
+- Uscite in Italia **al cinema** (tipi 2 e 3 di TMDB) e **in digitale** (tipo 4), con un'etichetta per tipo; filtro "Solo la mia watchlist".
+- Dalla settimana corrente fino a 12 settimane avanti.
+- **Limite noto:** TMDB non dice quando un film arriva su una piattaforma specifica, solo che è uscito in digitale. "Arriva su Netflix il 20" non è possibile con questi dati.
+
+### 8. Statistiche
+
+Calcolate dalla lista dei Visti.
+
+- **Numeri chiave:** film visti, ore guardate (somma delle durate), voto medio, film in watchlist, preferiti.
+- **Distribuzione dei voti:** barre da 1 a 10, con link alla lista filtrata e tabella alternativa.
+- **Generi più visti:** i primi 10.
+- **Registi più visti** e **attori più visti:** i primi 5, con link alla pagina della persona.
+- **Decenni:** quanti film per decennio.
+- **La tua watchlist, per piattaforma:** quanti film della watchlist sono in abbonamento su ogni piattaforma, per capire quale abbonamento conviene.
+- **Richieste:** la lista TMDB non porta durata, regista e cast. Serve il dettaglio di ogni film visto (`append_to_response=credits`), con la cache lato server di 7 giorni per film (dati uguali per tutti). Con centinaia di film la prima visita è lenta: la pagina mostra l'avanzamento (da misurare in M6, ADR sulle richieste).
+
+### 9. Cosa guardo stasera?
+
+- L'utente indica il tempo: 1 ora e mezza, 2 ore, 2 ore e mezza, serata intera (oltre 2 ore e mezza).
+- Propone **2–3 film dalla watchlist** che stanno nel tempo, ognuno con il motivo:
+  1. **Sulle tue piattaforme, sta nel tempo:** "Incluso in Netflix, 1 ora e 52 minuti: sta nelle tue 2 ore".
+  2. **Gratis o a noleggio, sta nel tempo:** "A noleggio su Apple TV, 1 ora e 40 minuti".
+  3. **Nella lista da tanto:** la seconda riga dice "È nella tua watchlist da 5 mesi", se TMDB dà la data (da verificare in M2).
+- Filtri rapidi: genere, "solo sulle mie piattaforme" (attivo di default se l'utente ne ha scelte).
+- "Altre proposte" e "Ricomincia dalle prime" come in Anime Tracker.
+- **Niente di adatto:** "Niente nella tua watchlist sta in 1 ora e mezza." con il pulsante per la durata successiva e un invito a "Di tendenza sulle tue piattaforme" (`/discover/movie` con le piattaforme dell'utente e la durata massima).
+
+## Fuori dalla v1
+
+- Serie TV
+- Note e date di visione (TMDB non le conserva)
+- Notifiche ("è arrivato su Netflix")
+- Funzioni social
+- Wrapped annuale
+
+## Requisiti trasversali
+
+- Interfaccia in italiano, inglese, polacco e spagnolo, con i testi in file di traduzione per lingua (nessun testo scritto nei componenti); date, orari, numeri e durate formattati con `Intl` nella lingua scelta. Codice, file e identificatori in inglese; documentazione in italiano. Le route restano in inglese sotto il prefisso della lingua (`/it/movie/[id]`), perché sono condivise da quattro lingue (cambia la regola di Anime Tracker).
+- I test e2e e axe girano almeno in italiano e in polacco (le parole più lunghe mettono alla prova il layout a 320px).
+- **Attribuzioni** su ogni pagina: "This product uses the TMDB API but is not endorsed or certified by TMDB" con il logo TMDB approvato, e "Dati sulle piattaforme forniti da JustWatch" dove compaiono le piattaforme.
+- Immagini (locandine, foto, loghi) dagli URL di TMDB, mai nel repository.
+- Rispetto dei limiti di TMDB (circa 40 richieste al secondo per IP): cache lato server per i dati uguali per tutti, niente polling, 429 gestiti, ricerca con attesa tra un tasto e l'altro.
+- Accessibilità WCAG 2.2 AA, controlli axe su ogni pagina, come in Anime Tracker.
+- Nessun uso commerciale: niente pubblicità, pagamenti o raccolta di dati degli utenti.
