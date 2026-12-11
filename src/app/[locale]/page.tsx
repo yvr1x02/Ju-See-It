@@ -1,5 +1,6 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { use } from "react";
+import { Greeting } from "@/components/greeting";
 import { TmdbNotConfiguredError } from "@/lib/tmdb/client";
 import { getMovieGenres, type Genre } from "@/lib/tmdb/genres";
 import type { Locale } from "@/lib/locales";
@@ -29,7 +30,9 @@ async function Home({ locale }: { locale: Locale }) {
   return (
     <div className="flex flex-col gap-12">
       <section className="flex max-w-3xl flex-col gap-4">
-        <h1 className="font-display text-h1 font-bold">{t("title")}</h1>
+        <h1 className="font-display text-h1 font-bold">
+          <Greeting />
+        </h1>
         <p className="text-ink-muted">{t("intro")}</p>
         <p className="text-small text-ink-muted">{t("comingSoon")}</p>
       </section>

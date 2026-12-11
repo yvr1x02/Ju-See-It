@@ -15,7 +15,10 @@
     "noCommercial": "Nessun uso commerciale."
   },
   "Home": {
-    "title": "Dove lo vedo stasera?",
+    "greeting": {
+      "plain": "{part, select, morning {Buongiorno} afternoon {Buon pomeriggio} evening {Buonasera} other {Ciao}}",
+      "withName": "{part, select, morning {Buongiorno} afternoon {Buon pomeriggio} evening {Buonasera} other {Ciao}}, {name}"
+    },
     "intro": "Segui i tuoi film con il tuo account TMDB e scopri subito su quali piattaforme guardarli.",
     "comingSoon": "In arrivo: ricerca di film e persone, la scheda di ogni film con «Dove vederlo», la tua lista.",
     "genresTitle": "Generi",

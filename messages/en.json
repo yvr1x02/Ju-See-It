@@ -15,7 +15,10 @@
     "noCommercial": "No commercial use."
   },
   "Home": {
-    "title": "Where can I watch it tonight?",
+    "greeting": {
+      "plain": "{part, select, morning {Good morning} afternoon {Good afternoon} evening {Good evening} other {Hello}}",
+      "withName": "{part, select, morning {Good morning} afternoon {Good afternoon} evening {Good evening} other {Hello}}, {name}"
+    },
     "intro": "Track your movies with your TMDB account and see right away which platforms they're on.",
     "comingSoon": "Coming soon: search for movies and people, a page for every movie with “Where to watch”, your list.",
     "genresTitle": "Genres",

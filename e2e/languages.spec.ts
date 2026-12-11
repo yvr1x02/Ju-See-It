@@ -21,13 +21,24 @@ test.describe("unsupported browser language", () => {
 
 test("the switcher changes language on the same page and remembers it", async ({ page }) => {
   await page.goto("/it");
-  const switcher = page.getByRole("navigation", { name: "Lingua" });
-  await expect(switcher.getByRole("link", { name: "it Italiano" })).toHaveAttribute("aria-current", "true");
+  const button = page.getByRole("button", { name: "it Lingua: Italiano" });
+  await expect(button).toHaveAttribute("aria-expanded", "false");
+  await expect(page.getByRole("link", { name: "Español" })).toBeHidden();
 
-  await switcher.getByRole("link", { name: "es Español" }).click();
+  await button.click();
+  await expect(button).toHaveAttribute("aria-expanded", "true");
+  await expect(page.getByRole("link", { name: "Italiano" })).toHaveAttribute("aria-current", "true");
+
+  // Esc closes the menu and gives the focus back to the button.
+  await page.keyboard.press("Escape");
+  await expect(button).toHaveAttribute("aria-expanded", "false");
+  await expect(button).toBeFocused();
+
+  await page.keyboard.press("Enter");
+  await page.getByRole("link", { name: "Español" }).click();
   await expect(page).toHaveURL(/\/es$/);
   await expect(page.locator("html")).toHaveAttribute("lang", "es");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("¿Dónde la veo esta noche?");
+  await expect(page.getByRole("button", { name: "es Idioma: Español" })).toBeVisible();
 
   await page.goto("/");
   await expect(page).toHaveURL(/\/es$/);
@@ -50,4 +61,29 @@ test("every page shows the TMDB and JustWatch attributions", async ({ page }) =>
     await expect(footer).toContainText("This product uses the TMDB API but is not endorsed or certified by TMDB.");
     await expect(footer.getByRole("link", { name: /JustWatch/ })).toBeVisible();
   }
+});
+
+test.describe("greeting in the evening, in the browser's time zone", () => {
+  test.use({ timezoneId: "Europe/Rome" });
+
+  test("follows the hour of the day", async ({ page }) => {
+    await page.clock.setFixedTime(new Date("2026-12-11T19:30:00+01:00"));
+    await page.goto("/it");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Buonasera");
+    await page.goto("/pl");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Dobry wieczór");
+  });
+});
+
+test.describe("greeting in the morning, in another time zone", () => {
+  test.use({ timezoneId: "America/New_York" });
+
+  test("uses the visitor's hour, not the server's", async ({ page }) => {
+    // 14:30 in Rome is 8:30 in New York.
+    await page.clock.setFixedTime(new Date("2026-12-11T14:30:00+01:00"));
+    await page.goto("/es");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Buenos días");
+    await page.goto("/en");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Good morning");
+  });
 });
