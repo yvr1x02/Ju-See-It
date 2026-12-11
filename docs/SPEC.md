@@ -1,6 +1,6 @@
 # SPEC — Ju see it? v1
 
-**Stato:** approvata il 2026-12-11 (il paese selezionabile è ancora una proposta)
+**Stato:** approvata il 2026-12-11 (il paese selezionabile è implementato in M1 ma ancora da confermare)
 
 ## Obiettivo
 
@@ -10,7 +10,7 @@ Un client non ufficiale e complementare di TMDB per seguire i propri film e sape
 
 - **Solo film.** Le serie TV sono rimandate a una versione successiva.
 - **Quattro lingue** (decisione del 2026-12-11): italiano (lingua di partenza), inglese, polacco, spagnolo. Un selettore nell'header; la lingua sta nell'indirizzo (`/it/...`, `/en/...`, `/pl/...`, `/es/...`) e la prima volta si propone quella del browser. Titoli e trame arrivano da TMDB nella lingua scelta (`language=it-IT`, `en-US`, `pl-PL`, `es-ES`), con l'inglese come ripiego quando manca la traduzione.
-- **Paese** (proposta, da confermare): uscite, classificazioni e piattaforme seguono il paese scelto dall'utente (`region`, `watch_region`), di default quello della lingua (Italia, Stati Uniti, Polonia, Spagna) e modificabile accanto a "Le mie piattaforme". Nel resto di questa SPEC "Italia" vale come esempio del paese scelto.
+- **Paese** (proposta implementata in M1, da confermare): uscite, classificazioni e piattaforme seguono il paese scelto dall'utente (`region`, `watch_region`), di default quello della lingua (Italia, Stati Uniti, Polonia, Spagna) e modificabile accanto a "Le mie piattaforme". Nel resto di questa SPEC "Italia" vale come esempio del paese scelto.
 - **Niente film per adulti:** tutte le richieste usano `include_adult=false`; il Dettaglio di un film per adulti risponde con la pagina 404.
 - **Login con TMDB, facoltativo.** La lista personale è quella dell'account TMDB dell'utente: l'app la mostra e la modifica, senza database e senza copie ([ADR-0002](adr/0002-lista-su-tmdb.md)).
 

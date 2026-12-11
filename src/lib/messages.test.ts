@@ -1,3 +1,4 @@
+import { IntlMessageFormat } from "intl-messageformat";
 import { describe, expect, it } from "vitest";
 import en from "../../messages/en.json";
 import es from "../../messages/es.json";
@@ -27,6 +28,18 @@ describe("messages", () => {
         const value = key.split(".").reduce<unknown>((node, part) => (node as Record<string, unknown>)[part], messages);
         expect(value, key).not.toBe("");
       }
+    }
+  });
+
+  it.each([
+    ["it", it_],
+    ["en", en],
+    ["pl", pl],
+    ["es", es],
+  ])("%s has valid ICU syntax", (locale, messages) => {
+    for (const key of keys(messages)) {
+      const value = key.split(".").reduce<unknown>((node, part) => (node as Record<string, unknown>)[part], messages);
+      expect(() => new IntlMessageFormat(value as string, locale), key).not.toThrow();
     }
   });
 });

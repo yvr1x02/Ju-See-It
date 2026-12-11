@@ -4,6 +4,8 @@ import { notFound } from "next/navigation";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { LanguageSwitcher } from "@/components/language-switcher";
+import { QueryProvider } from "@/components/query-provider";
+import { QuickSearch } from "@/components/quick-search";
 import { SiteFooter } from "@/components/site-footer";
 import { Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
@@ -44,6 +46,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
     <html lang={locale} className={`${fraunces.variable} ${inter.variable}`}>
       <body className="flex min-h-dvh flex-col">
         <NextIntlClientProvider>
+          <QueryProvider>
           <a
             href="#content"
             className="sr-only focus:not-sr-only focus:m-2 focus:flex focus:min-h-11 focus:items-center focus:self-start focus:rounded-control focus:bg-raised focus:px-4 focus:text-small focus:font-semibold focus:text-ink"
@@ -59,13 +62,25 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
               >
                 Ju see it<span className="text-pistachio">?</span>
               </Link>
-              <LanguageSwitcher />
+              <div className="flex flex-wrap items-center gap-2">
+                <QuickSearch />
+                <nav aria-label={t("mainNav")}>
+                  <Link
+                    href="/settings"
+                    className="flex min-h-11 items-center rounded-full px-4 text-small font-semibold text-ink no-underline hover:bg-raised"
+                  >
+                    {t("settings")}
+                  </Link>
+                </nav>
+                <LanguageSwitcher />
+              </div>
             </div>
           </header>
           <main id="content" tabIndex={-1} className="mx-auto w-full max-w-7xl flex-1 px-5 py-10 outline-none sm:px-8">
             {children}
           </main>
           <SiteFooter />
+          </QueryProvider>
         </NextIntlClientProvider>
       </body>
     </html>

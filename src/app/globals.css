@@ -53,6 +53,11 @@
   a {
     color: var(--color-fuchsia);
   }
+  /* A link inside a sentence is underlined: colour alone is not enough (WCAG 1.4.1). */
+  p a {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
   /* Focus ring: pistachio, the colour of "yours" (DESIGN). */
   :focus-visible {
     outline: 3px solid var(--color-pistachio);

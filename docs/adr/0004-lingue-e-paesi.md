@@ -1,6 +1,6 @@
 # ADR-0004 — Lingue e paesi
 
-**Stato:** accettato per le lingue, proposto per il paese
+**Stato:** accettato per le lingue; per il paese proposto, implementato in M1 e in attesa di conferma
 **Data:** 2026-12-11
 
 ## Contesto

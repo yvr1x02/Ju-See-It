@@ -44,3 +44,8 @@ Node 22 (`engines` in `package.json`).
 - `src/i18n/`: configurazione di next-intl (`routing.ts`, `request.ts`, `navigation.ts`). Usa `Link` e gli hook di `@/i18n/navigation`, non quelli di `next/link`, così la lingua resta nell'indirizzo.
 - `messages/{it,en,pl,es}.json`: i testi dell'interfaccia.
 - `src/lib/tmdb/`: client TMDB solo lato server (`client.ts`, con `import "server-only"`), una funzione per ogni dato.
+  Gli errori passano da `unwrap()`: `TmdbNotFoundError` (→ `notFound()`), `TmdbRateLimitError` (con `retryAfter`), `TmdbError`.
+- `src/lib/*.ts` (fuori da `tmdb/`): logica pura e testata (piattaforme, uscite, filmografia, filtri, preferenze). Le pagine la usano, così i test non hanno bisogno di TMDB.
+- `src/app/api/search/route.ts`: l'unica API dell'app, per la ricerca rapida dal browser; il token resta sul server.
+- `src/components/`: componenti condivisi. Sono client solo quelli che servono (`quick-search`, `language-switcher`, `greeting`, `query-provider`).
+- `e2e/fake-tmdb.mjs`: il finto TMDB con film, persone e piattaforme inventati. Ogni nuova chiamata a TMDB va aggiunta qui, con dati inventati. La query `troppe richieste` risponde 429.

@@ -1,0 +1,52 @@
+import { expect, test } from "@playwright/test";
+
+// The movie page with "Dove vederlo" (SPEC, section 2), on the fake TMDB.
+test.describe("movie page", () => {
+  test("shows the facts and where to watch it in Italy", async ({ page }) => {
+    await page.goto("/it/movie/101");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("La stella del mattino");
+    await expect(page.getByText("1 h 58 min")).toBeVisible();
+    await expect(page.getByRole("link", { name: "Marta Valli" })).toBeVisible();
+
+    const where = page.getByRole("region", { name: "Dove vederlo in Italia" });
+    await expect(where.getByRole("heading", { name: "In abbonamento" })).toBeVisible();
+    await expect(where.getByRole("listitem")).toHaveText(["NNetflix", "DDisney Plus", "AApple TV", "AApple TV"]);
+    await expect(where.getByText("Dati sulle piattaforme forniti da JustWatch.")).toBeVisible();
+    await expect(where.getByRole("link", { name: /Tutte le offerte su TMDB/ })).toHaveAttribute(
+      "href",
+      "https://www.themoviedb.org/movie/101/watch?locale=IT",
+    );
+  });
+
+  test("puts the user's platforms first", async ({ page, context, baseURL }) => {
+    await context.addCookies([{ name: "platforms", value: "337", url: baseURL! }]);
+    await page.goto("/it/movie/101");
+    const subscription = page.getByRole("region", { name: "Dove vederlo in Italia" }).getByRole("list").first();
+    await expect(subscription.getByRole("listitem")).toHaveText(["DDisney Plus (la tua)", "NNetflix"]);
+    await expect(page.getByText("Scegli le tue piattaforme")).toHaveCount(0);
+  });
+
+  test("follows the country chosen in the preferences", async ({ page, context, baseURL }) => {
+    await context.addCookies([{ name: "region", value: "PL", url: baseURL! }]);
+    await page.goto("/it/movie/101");
+    const where = page.getByRole("region", { name: "Dove vederlo in Polonia" });
+    await expect(where.getByRole("listitem")).toHaveText(["AAmazon Prime Video"]);
+  });
+
+  test("an upcoming film says when it reaches cinemas", async ({ page }) => {
+    await page.goto("/it/movie/102");
+    await expect(page.getByText("Al momento questo film non è su nessuna piattaforma in Italia.")).toBeVisible();
+    await expect(page.getByText("Al cinema dal 1 marzo 2099.")).toBeVisible();
+  });
+
+  test("falls back to the English plot, marked as English", async ({ page }) => {
+    await page.goto("/it/movie/103");
+    await expect(page.getByText("La trama non è disponibile in italiano")).toBeVisible();
+    await expect(page.getByText("A night train, a missing letter.")).toHaveAttribute("lang", "en");
+  });
+
+  test("an unknown film is a 404", async ({ page }) => {
+    const response = await page.goto("/it/movie/999");
+    expect(response?.status()).toBe(404);
+  });
+});
