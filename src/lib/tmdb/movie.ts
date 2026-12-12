@@ -97,12 +97,18 @@ export function tmdbWatchPage(id: number, region: string): string {
   return `https://www.themoviedb.org/movie/${id}/watch?locale=${region}`;
 }
 
-/** Subscription platforms of one movie in the country, for the person page's filter. */
-export async function getSubscriptionProviderIds(id: number, region: string): Promise<number[]> {
+export type SubscriptionPlatform = { id: number; name: string; logoPath: string | null };
+
+/** Subscription platforms of one movie in the country (6 hours, ADR-0003): person filter, Home watchlist row. */
+export async function getSubscriptionProviders(id: number, region: string): Promise<SubscriptionPlatform[]> {
   const data = unwrap(
     await tmdbClient(cacheFor.sixHours).GET("/3/movie/{movie_id}/watch/providers", { params: { path: { movie_id: id } } }),
     "le piattaforme",
   );
   const country = (data.results as Record<string, RawCountryProviders> | undefined)?.[region];
-  return (country?.flatrate ?? []).flatMap((provider) => (typeof provider.provider_id === "number" ? [provider.provider_id] : []));
+  return (country?.flatrate ?? []).flatMap((provider) =>
+    typeof provider.provider_id === "number" && provider.provider_name
+      ? [{ id: provider.provider_id, name: provider.provider_name, logoPath: provider.logo_path ?? null }]
+      : [],
+  );
 }

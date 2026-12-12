@@ -8,7 +8,9 @@
     "mainNav": "Navigazione principale",
     "language": "Lingua",
     "settings": "Preferenze",
-    "list": "La mia lista"
+    "list": "La mia lista",
+    "navHome": "Home",
+    "navSearch": "Cerca"
   },
   "Footer": {
     "unofficial": "Ju see it? è un client non ufficiale di TMDB, non affiliato a TMDB.",
@@ -22,11 +24,19 @@
       "withName": "{part, select, morning {Buongiorno} afternoon {Buon pomeriggio} evening {Buonasera} other {Ciao}}, {name}"
     },
     "intro": "Segui i tuoi film con il tuo account TMDB e scopri subito su quali piattaforme guardarli.",
-    "comingSoon": "In arrivo: la Home con i film al cinema e di tendenza. Intanto cerca un film o una persona con Ctrl+K.",
-    "genresTitle": "Generi",
-    "genresCount": "{count, plural, one {# genere da TMDB} other {# generi da TMDB}}",
-    "genresUnavailable": "I dati di TMDB non sono disponibili in questo momento.",
-    "genresNotConfigured": "I dati di TMDB non sono configurati su questo server."
+    "genresTitle": "Sfoglia per genere",
+    "nowPlaying": "Ora al cinema in {country}",
+    "trending": "Di tendenza questa settimana",
+    "thisWeek": "In uscita questa settimana in {country}",
+    "noneNowPlaying": "Nessun film al cinema in questo momento.",
+    "noneTrending": "Nessun film di tendenza in questo momento.",
+    "noneThisWeek": "Nessuna uscita nei prossimi 7 giorni.",
+    "featured": "In evidenza al cinema",
+    "featuredCta": "Scopri il film",
+    "watchlistOnPlatforms": "Dalla tua watchlist, ora sulle tue piattaforme",
+    "onPlatform": "Su {platform}",
+    "watchlistNoneOnPlatforms": "Per ora nessun film della tua watchlist è sulle tue piattaforme.",
+    "openList": "Apri la tua lista"
   },
   "NotFound": {
     "title": "Pagina non trovata",
@@ -164,7 +174,8 @@
   },
   "Account": {
     "login": "Accedi con TMDB",
-    "logout": "Esci"
+    "logout": "Esci",
+    "loginShort": "Accedi"
   },
   "List": {
     "title": "La mia lista",
