@@ -5,7 +5,7 @@ import { MovieCard, MovieGrid } from "@/components/movie-card";
 import { Poster } from "@/components/poster";
 import { TmdbProblem } from "@/components/tmdb-problem";
 import { Link } from "@/i18n/navigation";
-import { isUpcoming, sortFilmography, type CreditMovie, type FilmographySort, type Role } from "@/lib/filmography";
+import { isUpcoming, sortFilmography, type CreditMovie, type FilmographySort, type Role, isSelf } from "@/lib/filmography";
 import type { Locale } from "@/lib/locales";
 import { getPreferences } from "@/lib/preferences-server";
 import { TmdbNotFoundError } from "@/lib/tmdb/client";
@@ -165,7 +165,9 @@ export default async function PersonPage({ params, searchParams }: PageProps<"/[
                   isUpcoming(movie, today)
                     ? t("upcoming")
                     : role === "acting" && movie.character
-                      ? t("asCharacter", { character: movie.character })
+                      ? isSelf(movie.character)
+                        ? t("asSelf")
+                        : t("asCharacter", { character: movie.character })
                       : undefined
                 }
               />

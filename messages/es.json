@@ -73,7 +73,8 @@
     "showtimes": "Horarios en cines",
     "showtimesHint": "Los cines no comparten sus horarios con otras apps: los encuentras en la web de la cadena o buscando cerca de ti.",
     "showtimesSearch": "Buscar horarios cerca de ti",
-    "streamingSummary": "{kind, select, subscription {En suscripción en {names}} free {Gratis en {names}} rent {En alquiler en {names}} other {En compra en {names}}}"
+    "streamingSummary": "{kind, select, subscription {En suscripción en {names}} free {Gratis en {names}} rent {En alquiler en {names}} other {En compra en {names}}}",
+    "asSelf": "Aparece en persona"
   },
   "Person": {
     "department": "{department, select, Directing {Dirección} Acting {Interpretación} Writing {Guion} Production {Producción} Sound {Música y sonido} Camera {Fotografía} Editing {Montaje} other {{department}}}",
@@ -101,7 +102,8 @@
     "upcoming": "Próximamente",
     "asCharacter": "como {character}",
     "noneMine": "Ninguna de estas películas está en tus plataformas.",
-    "none": "No hay películas en esta lista."
+    "none": "No hay películas en esta lista.",
+    "asSelf": "en persona"
   },
   "Problems": {
     "unavailable": "Los datos de TMDB no están disponibles ahora. Inténtalo de nuevo en un momento.",
@@ -169,7 +171,8 @@
     "filtersCount": "{count, plural, =0 {Ninguna película con estos filtros.} one {# película con estos filtros.} other {# películas con estos filtros.}}",
     "filtersWithPeople": "{count, plural, =0 {Ninguna película} one {# película} other {# películas}}{hasDirector, select, yes { dirigidas por {director}} other {}}{hasActor, select, yes { con {actor}} other {}}.",
     "filtersActive": "{count, plural, one {# activo} other {# activos}}",
-    "applyFilters": "Aplicar filtros"
+    "applyFilters": "Aplicar filtros",
+    "psychological": "Psicológico"
   },
   "Settings": {
     "title": "Preferencias",

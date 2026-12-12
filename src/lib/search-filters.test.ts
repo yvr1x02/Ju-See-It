@@ -5,7 +5,7 @@ describe("parseSearchFilters", () => {
   it("reads every filter from the address", () => {
     expect(
       parseSearchFilters({ q: " totoro ", director: "Sorrentino", actor: "Servillo", genre: "18", decade: "2010", platform: ["8", "119", "8"] }),
-    ).toEqual({ q: "totoro", director: "Sorrentino", actor: "Servillo", genre: 18, decade: 2010, platforms: [8, 119] });
+    ).toEqual({ q: "totoro", director: "Sorrentino", actor: "Servillo", genre: 18, theme: null, decade: 2010, platforms: [8, 119] });
   });
 
   it("ignores invalid values", () => {
@@ -14,9 +14,16 @@ describe("parseSearchFilters", () => {
       director: "",
       actor: "",
       genre: null,
+      theme: null,
       decade: null,
       platforms: [],
     });
+  });
+
+  it("reads the psychological style from the genre menu", () => {
+    const filters = parseSearchFilters({ genre: "psychological" });
+    expect(filters).toMatchObject({ genre: null, theme: "psychological" });
+    expect(hasDiscoverFilters(filters)).toBe(true);
   });
 });
 

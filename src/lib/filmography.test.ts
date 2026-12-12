@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isUpcoming, sortFilmography, splitCredits } from "./filmography";
+import { isUpcoming, sortFilmography, splitCredits, isSelf } from "./filmography";
 
 const credits = {
   cast: [
@@ -39,5 +39,19 @@ describe("sortFilmography", () => {
 
   it("knows which movies are not out yet", () => {
     expect(directing.filter((movie) => isUpcoming(movie, today)).map((movie) => movie.id)).toEqual([4, 5]);
+  });
+});
+
+describe("isSelf", () => {
+  it("recognises people playing themselves", () => {
+    for (const character of ["Self", "Himself", "herself", "Self - Host", "Himself (archive footage)", "Themselves"]) {
+      expect(isSelf(character)).toBe(true);
+    }
+  });
+
+  it("leaves real characters alone", () => {
+    for (const character of ["Selma", "Luca", "", undefined, "The Self-Made Man"]) {
+      expect(isSelf(character)).toBe(false);
+    }
   });
 });

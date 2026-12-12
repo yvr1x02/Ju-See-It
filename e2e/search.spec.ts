@@ -43,6 +43,16 @@ test.describe("search page", () => {
     await expect(page.getByText("(3 active)")).toBeVisible();
   });
 
+  test("finds psychological films through TMDB's keywords", async ({ page }) => {
+    await page.goto("/it/search");
+    await page.locator("summary", { hasText: "Filtri" }).click();
+    await page.getByLabel("Genere").selectOption({ label: "Psicologico" });
+    await page.getByRole("button", { name: "Applica i filtri" }).click();
+    await expect(page).toHaveURL(/genre=psychological/);
+    await expect(page.getByRole("status")).toHaveText("1 film con questi filtri.");
+    await expect(page.getByRole("link", { name: /Notte d'ottobre/ })).toBeVisible();
+  });
+
   test("says when a person is not found", async ({ page }) => {
     await page.goto("/it/search?director=nessuno");
     await expect(page.getByRole("status")).toHaveText("Non ho trovato: nessuno.");

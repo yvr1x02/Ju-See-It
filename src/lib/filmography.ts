@@ -71,3 +71,11 @@ export function sortFilmography(movies: CreditMovie[], sort: FilmographySort, to
 export function isUpcoming(movie: CreditMovie, today: string): boolean {
   return movie.releaseDate === null || movie.releaseDate > today;
 }
+
+/**
+ * TMDB's "character" for people who play themselves (documentaries, shows): "Self", "Himself",
+ * "Herself - Host", "Self (archive footage)". The page says it in the interface's language instead.
+ */
+export function isSelf(character: string | null | undefined): boolean {
+  return /^(self|himself|herself|themselves|themself)\b/i.test(character?.trim() ?? "");
+}

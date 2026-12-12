@@ -143,7 +143,8 @@ movies[105] = {
   vote_average: 6.4,
   vote_count: 400,
   directors: [203],
-  cast: [],
+  // A director who appears as herself: TMDB writes "Self".
+  cast: [[203, "Self"]],
   release_dates: {},
   providers: {},
   videos: [],
@@ -162,6 +163,7 @@ const keywords = {
   103: [
     { id: 9001, name: "homecoming" },
     { id: 9003, name: "night train" },
+    { id: 9010, name: "psychological thriller" },
   ],
   104: [{ id: 9001, name: "homecoming" }],
 };
@@ -204,7 +206,7 @@ function discover(params, language) {
   const cast = Number(params.get("with_cast")) || null;
   const crew = Number(params.get("with_crew")) || null;
   const genres = (params.get("with_genres") ?? "").split("|").map(Number).filter(Boolean);
-  const keyword = Number(params.get("with_keywords")) || null;
+  const wantedKeywords = (params.get("with_keywords") ?? "").split("|").map(Number).filter(Boolean);
   const maxRuntime = Number(params.get("with_runtime.lte")) || null;
   const from = params.get("primary_release_date.gte") ?? params.get("release_date.gte");
   const to = params.get("primary_release_date.lte") ?? params.get("release_date.lte");
@@ -214,7 +216,7 @@ function discover(params, language) {
     .filter((movie) => !cast || movie.cast.some(([id]) => id === cast))
     .filter((movie) => !crew || movie.directors.includes(crew))
     .filter((movie) => !genres.length || movie.genres.some((id) => genres.includes(id)))
-    .filter((movie) => !keyword || (keywords[movie.id] ?? []).some((item) => item.id === keyword))
+    .filter((movie) => !wantedKeywords.length || (keywords[movie.id] ?? []).some((item) => wantedKeywords.includes(item.id)))
     .filter((movie) => !maxRuntime || movie.runtime <= maxRuntime)
     .filter((movie) => (!from || movie.release_date >= from) && (!to || movie.release_date <= to))
     .filter((movie) => !wanted.length || (movie.providers[region]?.flatrate ?? []).some((p) => wanted.includes(p.provider_id)))
@@ -337,6 +339,13 @@ function route(url) {
   const language = params.get("language") ?? "en-US";
   const path = url.pathname;
 
+  // TMDB's keyword search by name: only the invented keywords above.
+  if (path === "/3/search/keyword") {
+    const query = (params.get("query") ?? "").toLowerCase();
+    const all = Object.values(keywords).flat();
+    const found = [...new Map(all.filter((item) => item.name.includes(query)).map((item) => [item.id, item])).values()];
+    return page(found);
+  }
   if (path === "/3/genre/movie/list") {
     const names = genreNames[language] ?? genreNames["en-US"];
     return { genres: names.map((name, index) => ({ id: index + 1, name })) };

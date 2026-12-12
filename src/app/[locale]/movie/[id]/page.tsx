@@ -10,6 +10,7 @@ import { TmdbProblem } from "@/components/tmdb-problem";
 import { WhereToWatch } from "@/components/where-to-watch";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/lib/locales";
+import { isSelf } from "@/lib/filmography";
 import { inCinemaWindow, showtimeLinks, yearOf } from "@/lib/movie-facts";
 import { getPreferences } from "@/lib/preferences-server";
 import { getSession } from "@/lib/session-server";
@@ -209,7 +210,7 @@ export default async function MoviePage({ params }: PageProps<"/[locale]/movie/[
                 <Link href={`/person/${person.id}`} className="font-semibold">
                   {person.name}
                 </Link>
-                {person.role ? <span className="text-small text-ink-muted">{person.role}</span> : null}
+                {person.role ? <span className="text-small text-ink-muted">{isSelf(person.role) ? t("asSelf") : person.role}</span> : null}
               </li>
             ))}
           </ul>
