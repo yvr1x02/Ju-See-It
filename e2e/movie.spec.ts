@@ -68,7 +68,7 @@ test.describe("movie page", () => {
     test("someone playing themselves is not shown as the character \"Self\"", async ({ page }) => {
     await page.goto("/it/movie/105");
     const cast = page.getByRole("region", { name: "Cast" });
-    await expect(cast.getByText("Appare di persona")).toBeVisible();
+    await expect(cast.getByText("Nel ruolo di sé stessa")).toBeVisible();
     await expect(cast.getByText("Self", { exact: true })).toHaveCount(0);
   });
 

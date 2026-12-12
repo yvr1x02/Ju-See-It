@@ -166,7 +166,7 @@ export default async function PersonPage({ params, searchParams }: PageProps<"/[
                     ? t("upcoming")
                     : role === "acting" && movie.character
                       ? isSelf(movie.character)
-                        ? t("asSelf")
+                        ? t("asSelf", { gender: person.gender })
                         : t("asCharacter", { character: movie.character })
                       : undefined
                 }

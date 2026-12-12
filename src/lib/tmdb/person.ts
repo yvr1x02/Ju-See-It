@@ -1,5 +1,5 @@
 import "server-only";
-import { splitCredits, type CreditMovie } from "@/lib/filmography";
+import { splitCredits, type CreditMovie, genderOf, type Gender } from "@/lib/filmography";
 import { tmdbLanguage, type Locale } from "@/lib/locales";
 import { cacheFor, tmdbClient, TmdbNotFoundError, unwrap } from "./client";
 
@@ -8,6 +8,7 @@ export type PersonDetails = {
   name: string;
   profilePath: string | null;
   department: string | null;
+  gender: Gender;
   biography: string;
   biographyLanguage: string | null;
   birthday: string | null;
@@ -40,6 +41,7 @@ export async function getPerson(id: number, locale: Locale): Promise<PersonDetai
     name: person.name ?? "",
     profilePath: person.profile_path ?? null,
     department: person.known_for_department ?? null,
+    gender: genderOf(person.gender),
     biography,
     biographyLanguage,
     birthday: person.birthday || null,

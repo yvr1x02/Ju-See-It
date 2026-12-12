@@ -210,7 +210,7 @@ export default async function MoviePage({ params }: PageProps<"/[locale]/movie/[
                 <Link href={`/person/${person.id}`} className="font-semibold">
                   {person.name}
                 </Link>
-                {person.role ? <span className="text-small text-ink-muted">{isSelf(person.role) ? t("asSelf") : person.role}</span> : null}
+                {person.role ? <span className="text-small text-ink-muted">{isSelf(person.role) ? t("asSelf", { gender: person.gender }) : person.role}</span> : null}
               </li>
             ))}
           </ul>

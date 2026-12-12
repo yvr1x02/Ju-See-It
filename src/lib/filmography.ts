@@ -79,3 +79,9 @@ export function isUpcoming(movie: CreditMovie, today: string): boolean {
 export function isSelf(character: string | null | undefined): boolean {
   return /^(self|himself|herself|themselves|themself)\b/i.test(character?.trim() ?? "");
 }
+
+/** TMDB's gender code (1 female, 2 male, 3 non-binary, 0 not set), for wording such as "sé stessa". */
+export type Gender = "female" | "male" | "other";
+export function genderOf(code: number | null | undefined): Gender {
+  return code === 1 ? "female" : code === 2 ? "male" : "other";
+}

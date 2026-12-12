@@ -74,7 +74,7 @@
     "showtimesHint": "I cinema non condividono gli orari con altre app: li trovi sul sito del circuito o con una ricerca vicino a te.",
     "showtimesSearch": "Cerca gli orari vicino a te",
     "streamingSummary": "{kind, select, subscription {In abbonamento su {names}} free {Gratis su {names}} rent {A noleggio su {names}} other {In acquisto su {names}}}",
-    "asSelf": "Appare di persona"
+    "asSelf": "{gender, select, female {Nel ruolo di sé stessa} male {Nel ruolo di sé stesso} other {Nel ruolo di sé stesso/a}}"
   },
   "Person": {
     "department": "{department, select, Directing {Regia} Acting {Recitazione} Writing {Sceneggiatura} Production {Produzione} Sound {Musica e suono} Camera {Fotografia} Editing {Montaggio} other {{department}}}",
@@ -103,7 +103,7 @@
     "asCharacter": "nel ruolo di {character}",
     "noneMine": "Nessuno di questi film è sulle tue piattaforme.",
     "none": "Nessun film in questo elenco.",
-    "asSelf": "appare di persona"
+    "asSelf": "{gender, select, female {nel ruolo di sé stessa} male {nel ruolo di sé stesso} other {nel ruolo di sé stesso/a}}"
   },
   "Problems": {
     "unavailable": "I dati di TMDB non sono disponibili in questo momento. Riprova tra poco.",
@@ -304,6 +304,7 @@
       "list": "Solo la mia lista"
     },
     "randomFromAll": "{count, plural, one {L'unico film adatto.} other {Estratto tra # film adatti, dalla tua lista e da TMDB.}}",
-    "inList": "È nella tua watchlist."
+    "inList": "È nella tua watchlist.",
+    "psychological": "Psicologico"
   }
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isUpcoming, sortFilmography, splitCredits, isSelf } from "./filmography";
+import { isUpcoming, sortFilmography, splitCredits, genderOf, isSelf } from "./filmography";
 
 const credits = {
   cast: [
@@ -53,5 +53,11 @@ describe("isSelf", () => {
     for (const character of ["Selma", "Luca", "", undefined, "The Self-Made Man"]) {
       expect(isSelf(character)).toBe(false);
     }
+  });
+});
+
+describe("genderOf", () => {
+  it("reads TMDB's codes, and anything else as other", () => {
+    expect([1, 2, 3, 0, undefined].map(genderOf)).toEqual(["female", "male", "other", "other", "other"]);
   });
 });

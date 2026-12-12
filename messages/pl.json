@@ -74,7 +74,7 @@
     "showtimesHint": "Kina nie udostępniają repertuaru innym aplikacjom: znajdziesz go na stronie sieci kin albo wyszukując w pobliżu.",
     "showtimesSearch": "Szukaj seansów w pobliżu",
     "streamingSummary": "{kind, select, subscription {W abonamencie: {names}} free {Za darmo: {names}} rent {Do wypożyczenia: {names}} other {Do kupienia: {names}}}",
-    "asSelf": "We własnej osobie"
+    "asSelf": "{gender, select, female {Jako ona sama} male {Jako on sam} other {We własnej osobie}}"
   },
   "Person": {
     "department": "{department, select, Directing {Reżyseria} Acting {Aktorstwo} Writing {Scenariusz} Production {Produkcja} Sound {Muzyka i dźwięk} Camera {Zdjęcia} Editing {Montaż} other {{department}}}",
@@ -103,7 +103,7 @@
     "asCharacter": "jako {character}",
     "noneMine": "Żaden z tych filmów nie jest na Twoich platformach.",
     "none": "Brak filmów na tej liście.",
-    "asSelf": "we własnej osobie"
+    "asSelf": "{gender, select, female {jako ona sama} male {jako on sam} other {we własnej osobie}}"
   },
   "Problems": {
     "unavailable": "Dane TMDB są teraz niedostępne. Spróbuj ponownie za chwilę.",
@@ -304,6 +304,7 @@
       "list": "Tylko moja lista"
     },
     "randomFromAll": "{count, plural, one {Jedyny pasujący film.} few {Wylosowany spośród # pasujących filmów, z Twojej listy i TMDB.} many {Wylosowany spośród # pasujących filmów, z Twojej listy i TMDB.} other {Wylosowany spośród # pasującego filmu, z Twojej listy i TMDB.}}",
-    "inList": "Jest na Twojej liście do obejrzenia."
+    "inList": "Jest na Twojej liście do obejrzenia.",
+    "psychological": "Psychologiczny"
   }
 }

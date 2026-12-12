@@ -7,19 +7,20 @@ const apple = { id: 2, name: "Apple TV", kind: "rent" as const };
 const rakuten = { id: 35, name: "Rakuten TV", kind: "free" as const };
 
 function film(id: number, runtime: number | null, extra: Partial<Candidate> = {}): Candidate {
-  return { id, runtime, genreIds: [18], subscription: [], cheap: [], order: id, ...extra };
+  return { id, runtime, genreIds: [18], keywords: [], subscription: [], cheap: [], order: id, ...extra };
 }
 
 describe("parseTonightQuery", () => {
   it("defaults to 2 hours, all genres, and the user's platforms when there are some", () => {
-    expect(parseTonightQuery({}, true)).toEqual({ time: "120", genres: [], mine: true, round: 0, seed: null, source: "all", skip: null });
+    expect(parseTonightQuery({}, true)).toEqual({ time: "120", genres: [], theme: null, mine: true, round: 0, seed: null, source: "all", skip: null });
     expect(parseTonightQuery({}, false).mine).toBe(false);
   });
 
   it("reads the choices and drops bad values", () => {
-    expect(parseTonightQuery({ time: "long", genre: ["18", "18", "x", "35"], mine: "0", round: "2", seed: "42", source: "list", skip: "7" }, true)).toEqual({
+    expect(parseTonightQuery({ time: "long", genre: ["18", "18", "x", "35", "psychological"], mine: "0", round: "2", seed: "42", source: "list", skip: "7" }, true)).toEqual({
       time: "long",
       genres: [18, 35],
+      theme: "psychological",
       mine: false,
       round: 2,
       seed: 42,
@@ -29,6 +30,7 @@ describe("parseTonightQuery", () => {
     expect(parseTonightQuery({ time: "45", round: "-1", seed: "0" }, false)).toEqual({
       time: "120",
       genres: [],
+      theme: null,
       mine: false,
       round: 0,
       seed: null,
@@ -71,6 +73,12 @@ describe("suggest", () => {
   it("moves on with the round", () => {
     const films = [film(0, 100, { subscription: [netflix] }), film(1, 100, { subscription: [disney] }), film(2, 100)];
     expect(suggest(films, { ...query, round: 1 }, [8, 337])[0].candidate.id).toBe(1);
+  });
+
+  it("matches \"Psicologico\" through the keywords, alone or with genres", () => {
+    const films = [film(0, 100, { genreIds: [35] }), film(1, 100, { genreIds: [27], keywords: ["psychological thriller"] }), film(2, 100, { genreIds: [18] })];
+    expect(eligible(films, { ...query, theme: "psychological" }, []).map((candidate) => candidate.id)).toEqual([1]);
+    expect(eligible(films, { ...query, genres: [35], theme: "psychological" }, []).map((candidate) => candidate.id)).toEqual([0, 1]);
   });
 
   it("filters by genre and by the user's platforms", () => {

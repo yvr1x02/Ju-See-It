@@ -44,6 +44,7 @@ const people = {
   203: {
     id: 203,
     name: "Ada Brenner",
+    gender: 1,
     known_for_department: "Directing",
     birthday: "1950-01-20",
     deathday: "2019-06-30",
@@ -187,7 +188,7 @@ function movieSummary(movie, language) {
 }
 
 function personSummary(person) {
-  return { id: person.id, name: person.name, profile_path: null, known_for_department: person.known_for_department, adult: false };
+  return { id: person.id, name: person.name, gender: person.gender ?? 0, profile_path: null, known_for_department: person.known_for_department, adult: false };
 }
 
 const page = (results) => ({ page: 1, results, total_pages: 1, total_results: results.length });
@@ -399,6 +400,7 @@ function route(url) {
           tagline: "",
           backdrop_path: null,
           runtime: movie.runtime,
+          ...((params.get("append_to_response") ?? "").split(",").includes("keywords") ? { keywords: { keywords: keywords[id] ?? [] } } : {}),
           vote_count: movie.vote_count,
           genres: movie.genres.map((genreId) => ({ id: genreId, name: (genreNames[language] ?? genreNames["en-US"])[genreId - 1] })),
           belongs_to_collection: null,
@@ -406,7 +408,7 @@ function route(url) {
       case "/credits":
         return {
           id,
-          cast: movie.cast.map(([personId, character]) => ({ id: personId, name: people[personId].name, character, profile_path: null })),
+          cast: movie.cast.map(([personId, character]) => ({ id: personId, name: people[personId].name, gender: people[personId].gender ?? 0, character, profile_path: null })),
           crew: movie.directors.map((personId) => ({ id: personId, name: people[personId].name, job: "Director", profile_path: null })),
         };
       case "/keywords":

@@ -1,11 +1,12 @@
 import "server-only";
+import { genderOf, type Gender } from "@/lib/filmography";
 import { tmdbLanguage, type Locale } from "@/lib/locales";
 import { certificationFor, releasesFor, trailerFor, type Release } from "@/lib/movie-facts";
 import type { RawCountryProviders } from "@/lib/watch-providers";
 import { cacheFor, tmdbClient, TmdbNotFoundError, unwrap } from "./client";
 import { compact, toMovieSummary, type MovieSummary } from "./types";
 
-export type CreditPerson = { id: number; name: string; profilePath: string | null; role?: string };
+export type CreditPerson = { id: number; name: string; profilePath: string | null; role?: string; gender: Gender };
 
 export type MovieDetails = {
   id: number;
@@ -61,8 +62,10 @@ export async function getMovie(id: number, locale: Locale, region: string): Prom
   }
 
   const crew = credits.crew ?? [];
-  const person = (raw: { id?: number; name?: string; profile_path?: string }, role?: string): CreditPerson | null =>
-    typeof raw.id === "number" && raw.name ? { id: raw.id, name: raw.name, profilePath: raw.profile_path ?? null, ...(role ? { role } : {}) } : null;
+  const person = (raw: { id?: number; name?: string; profile_path?: string; gender?: number }, role?: string): CreditPerson | null =>
+    typeof raw.id === "number" && raw.name
+      ? { id: raw.id, name: raw.name, profilePath: raw.profile_path ?? null, gender: genderOf(raw.gender), ...(role ? { role } : {}) }
+      : null;
 
   return {
     id: movie.id,

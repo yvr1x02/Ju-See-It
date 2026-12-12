@@ -74,7 +74,7 @@
     "showtimesHint": "Cinemas don't share their showtimes with other apps: find them on the chain's site or with a search near you.",
     "showtimesSearch": "Search showtimes near you",
     "streamingSummary": "{kind, select, subscription {Streaming on {names}} free {Free on {names}} rent {To rent on {names}} other {To buy on {names}}}",
-    "asSelf": "Appears as themselves"
+    "asSelf": "{gender, select, female {As herself} male {As himself} other {As themselves}}"
   },
   "Person": {
     "department": "{department, select, Directing {Directing} Acting {Acting} Writing {Writing} Production {Production} Sound {Music and sound} Camera {Cinematography} Editing {Editing} other {{department}}}",
@@ -103,7 +103,7 @@
     "asCharacter": "as {character}",
     "noneMine": "None of these films is on your platforms.",
     "none": "No films in this list.",
-    "asSelf": "as themselves"
+    "asSelf": "{gender, select, female {as herself} male {as himself} other {as themselves}}"
   },
   "Problems": {
     "unavailable": "TMDB data is not available right now. Try again shortly.",
@@ -304,6 +304,7 @@
       "list": "Only my list"
     },
     "randomFromAll": "{count, plural, one {The only suitable film.} other {Drawn from # suitable films, from your list and TMDB.}}",
-    "inList": "It's on your watchlist."
+    "inList": "It's on your watchlist.",
+    "psychological": "Psychological"
   }
 }
