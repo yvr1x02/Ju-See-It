@@ -166,12 +166,8 @@
   },
   "Settings": {
     "title": "Ustawienia",
-    "intro": "Wybierz kraj i platformy, z których korzystasz: strony filmów pokażą je na początku.",
-    "savedRegion": "Kraj zapisany.",
+    "intro": "Wybierz platformy, z których korzystasz: strony filmów pokażą je na początku. Platformy to te dostępne we Włoszech.",
     "savedPlatforms": "Platformy zapisane.",
-    "country": "Kraj",
-    "countryHint": "Platformy różnią się w zależności od kraju. Zmiana kraju czyści wybrane platformy.",
-    "saveCountry": "Zapisz kraj",
     "platforms": "Twoje platformy ({country})",
     "platformsHint": "{count, plural, =0 {Nie wybrano platform.} one {Wybrano # platformę.} few {Wybrano # platformy.} many {Wybrano # platform.} other {Wybrano # platformy.}}",
     "savePlatforms": "Zapisz platformy",

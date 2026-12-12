@@ -11,7 +11,7 @@ Specifica: [docs/SPEC.md](docs/SPEC.md). Piano a milestone: [docs/MILESTONES.md]
 ## Regole del progetto
 
 - **Una milestone alla volta.** Lavora solo sulla milestone attiva in `docs/MILESTONES.md`; ciò che emerge fuori ambito va annotato nel report, non implementato.
-- **La lista vive su TMDB** (ADR-0002): nessun database, nessuna copia locale della lista o dei dati dei film (niente `localStorage`, niente persistenza della cache di TanStack Query). Le preferenze dell'app (piattaforme, paese, lingua) stanno in cookie.
+- **La lista vive su TMDB** (ADR-0002): nessun database, nessuna copia locale della lista o dei dati dei film (niente `localStorage`, niente persistenza della cache di TanStack Query). Le preferenze dell'app (piattaforme, lingua) stanno in cookie. Il paese è sempre l'Italia (ADR-0004), non una preferenza.
 - **Token e segreti.** Il token TMDB dell'utente sta solo nel cookie di sessione `__Host-` `HttpOnly`; la chiave dell'API è solo lato server. Mai il prefisso `NEXT_PUBLIC_`. `.env.example` elenca le variabili in uso.
 - **Rispetto dell'API TMDB.** Segui [ADR-0003](docs/adr/0003-dati-cache-limiti.md): cache sul server per i dati uguali per tutti, niente polling, 429 gestiti. Prima di scrivere una chiamata, verifica i campi nello schema OpenAPI invece di indovinarli.
 - **Attribuzioni.** Ogni pagina mostra l'avviso TMDB con il logo approvato; dove compaiono le piattaforme, "Dati sulle piattaforme forniti da JustWatch". Immagini dagli URL di TMDB, mai nel repository.

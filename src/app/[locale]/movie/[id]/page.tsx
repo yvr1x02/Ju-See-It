@@ -29,7 +29,7 @@ function movieId(raw: string): number {
 export async function generateMetadata({ params }: PageProps<"/[locale]/movie/[id]">): Promise<Metadata> {
   const { locale, id } = await params;
   try {
-    const { region } = await getPreferences(locale as Locale);
+    const { region } = await getPreferences();
     const movie = await getMovie(movieId(id), locale as Locale, region);
     const year = yearOf(movie.releaseDate);
     return { title: year ? `${movie.title} (${year})` : movie.title };
@@ -43,7 +43,7 @@ export default async function MoviePage({ params }: PageProps<"/[locale]/movie/[
   const locale = rawLocale as Locale;
   setRequestLocale(locale);
   const id = movieId(rawId);
-  const { region, platforms } = await getPreferences(locale);
+  const { region, platforms } = await getPreferences();
 
   let movie: MovieDetails;
   try {

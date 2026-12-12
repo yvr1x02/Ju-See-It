@@ -1,16 +1,16 @@
 # SPEC — Ju see it? v1
 
-**Stato:** approvata il 2026-12-11 (il paese selezionabile è implementato in M1 ma ancora da confermare)
+**Stato:** approvata il 2026-12-11; il 2026-12-12 deciso il paese fisso (solo Italia)
 
 ## Obiettivo
 
-Un client non ufficiale e complementare di TMDB per seguire i propri film e sapere **dove vederli** nel proprio paese. È la versione per i film di [Anime Tracker](https://github.com/yvr1x02/anime-tracker), con lo stesso approccio: progetto-esercizio per il portfolio, dove conta la qualità dell'esecuzione (codice, interfaccia, accessibilità, documentazione), non il numero di funzioni. Interfaccia in italiano, inglese, polacco e spagnolo.
+Un client non ufficiale e complementare di TMDB per seguire i propri film e sapere **dove vederli** in Italia. È la versione per i film di [Anime Tracker](https://github.com/yvr1x02/anime-tracker), con lo stesso approccio: progetto-esercizio per il portfolio, dove conta la qualità dell'esecuzione (codice, interfaccia, accessibilità, documentazione), non il numero di funzioni. Interfaccia in italiano, inglese, polacco e spagnolo.
 
 ## Ambito della v1
 
 - **Solo film.** Le serie TV sono rimandate a una versione successiva.
 - **Quattro lingue** (decisione del 2026-12-11): italiano (lingua di partenza), inglese, polacco, spagnolo. Un selettore nell'header; la lingua sta nell'indirizzo (`/it/...`, `/en/...`, `/pl/...`, `/es/...`) e la prima volta si propone quella del browser. Titoli e trame arrivano da TMDB nella lingua scelta (`language=it-IT`, `en-US`, `pl-PL`, `es-ES`), con l'inglese come ripiego quando manca la traduzione.
-- **Paese** (proposta implementata in M1, da confermare): uscite, classificazioni e piattaforme seguono il paese scelto dall'utente (`region`, `watch_region`), di default quello della lingua (Italia, Stati Uniti, Polonia, Spagna) e modificabile accanto a "Le mie piattaforme". Nel resto di questa SPEC "Italia" vale come esempio del paese scelto.
+- **Paese** (deciso il 2026-12-12): uscite, classificazioni e piattaforme sono sempre quelle dell'**Italia** (`region=IT`, `watch_region=IT`), in tutte e quattro le lingue. Il paese non si sceglie: le preferenze hanno solo "Le mie piattaforme". Il nome del paese si mostra nella lingua dell'interfaccia (Italia, Italy, Włochy, Italia).
 - **Niente film per adulti:** tutte le richieste usano `include_adult=false`; il Dettaglio di un film per adulti risponde con la pagina 404.
 - **Login con TMDB, facoltativo.** La lista personale è quella dell'account TMDB dell'utente: l'app la mostra e la modifica, senza database e senza copie ([ADR-0002](adr/0002-lista-su-tmdb.md)).
 
@@ -55,7 +55,7 @@ TMDB non ha stati come AniList: la lista si compone di tre elenchi dell'account.
 - **Dalla tua watchlist, ora sulle tue piattaforme** (con login e piattaforme scelte): i film in watchlist inclusi nell'abbonamento di una delle tue piattaforme, al massimo 6, con il logo della piattaforma (sostituisce "Continua a guardare").
 - **Cosa guardo stasera?** subito sotto l'intestazione.
 - **Sfoglia per genere:** i generi di TMDB, ognuno porta alla Ricerca con quel genere.
-- Il paese delle righe è quello delle preferenze; la Home quindi si costruisce a ogni visita, con le risposte di TMDB dalla cache del server.
+- Le righe sono dell'Italia; la Home si costruisce a ogni visita (saluto, watchlist, piattaforme dell'utente), con le risposte di TMDB dalla cache del server.
 
 ### 2. Ricerca
 

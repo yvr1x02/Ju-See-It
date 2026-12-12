@@ -1,6 +1,6 @@
 # ADR-0004 — Lingue e paesi
 
-**Stato:** accettato per le lingue; per il paese proposto, implementato in M1 e in attesa di conferma
+**Stato:** accettato (lingue il 2026-12-11, paese il 2026-12-12)
 **Data:** 2026-12-11
 
 ## Contesto
@@ -14,7 +14,7 @@ Anime Tracker è solo in italiano. Per Ju see it? l'utente ha chiesto, il 2026-1
 - **Testi** in file di traduzione per lingua; nessun testo scritto nei componenti. Plurali, date, orari e durate con `Intl` nella lingua scelta.
 - **Dati di TMDB** nella lingua scelta (`it-IT`, `en-US`, `pl-PL`, `es-ES`); se la trama manca, quella inglese con `lang="en"` e l'indicazione.
 - **`lang` della pagina** sempre uguale alla lingua scelta; `hreflang` tra le quattro versioni.
-- **Paese (proposta, da confermare):** uscite, classificazioni e piattaforme seguono un paese scelto dall'utente, di default quello della lingua (it → Italia, en → Stati Uniti, pl → Polonia, es → Spagna), modificabile e ricordato in un cookie.
+- **Paese:** uscite, classificazioni e piattaforme sono sempre quelle dell'**Italia**, in tutte le lingue (`region` in `src/lib/locales.ts`). La lingua cambia solo i testi, non il paese: chi usa l'app in polacco vede le piattaforme italiane. In M1 era stato implementato un paese selezionabile (default quello della lingua, in un cookie); il 2026-12-12 l'utente ha scelto l'Italia fissa, e la scelta è stata tolta. Un vecchio cookie `region` viene ignorato.
 
 ## Conseguenze
 

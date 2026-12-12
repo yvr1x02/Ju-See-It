@@ -166,12 +166,8 @@
   },
   "Settings": {
     "title": "Preferenze",
-    "intro": "Scegli il paese e le piattaforme che usi: le schede dei film le mostreranno per prime.",
-    "savedRegion": "Paese salvato.",
+    "intro": "Scegli le piattaforme che usi: le schede dei film le mostreranno per prime. Le piattaforme sono quelle disponibili in Italia.",
     "savedPlatforms": "Piattaforme salvate.",
-    "country": "Paese",
-    "countryHint": "Le piattaforme cambiano da paese a paese. Cambiando paese azzeri le piattaforme scelte.",
-    "saveCountry": "Salva il paese",
     "platforms": "Le tue piattaforme in {country}",
     "platformsHint": "{count, plural, =0 {Nessuna piattaforma scelta.} one {# piattaforma scelta.} other {# piattaforme scelte.}}",
     "savePlatforms": "Salva le piattaforme",

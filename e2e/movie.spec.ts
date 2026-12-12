@@ -26,11 +26,12 @@ test.describe("movie page", () => {
     await expect(page.getByText("Scegli le tue piattaforme")).toHaveCount(0);
   });
 
-  test("follows the country chosen in the preferences", async ({ page, context, baseURL }) => {
+  test("always shows the platforms in Italy, whatever the language", async ({ page, context, baseURL }) => {
+    // An old country cookie from before the choice was removed is ignored.
     await context.addCookies([{ name: "region", value: "PL", url: baseURL! }]);
-    await page.goto("/it/movie/101");
-    const where = page.getByRole("region", { name: "Dove vederlo in Polonia" });
-    await expect(where.getByRole("listitem")).toHaveText(["AAmazon Prime Video"]);
+    await page.goto("/pl/movie/101");
+    await expect(page.getByRole("listitem").filter({ hasText: "Netflix" }).first()).toBeVisible();
+    await expect(page.getByText("Amazon Prime Video")).toHaveCount(0);
   });
 
   test("an upcoming film says when it reaches cinemas", async ({ page }) => {

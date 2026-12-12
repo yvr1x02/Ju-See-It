@@ -19,9 +19,7 @@ test.describe("search page", () => {
     await expect(page.getByRole("link", { name: /Notte d'ottobre/ })).toHaveCount(0);
   });
 
-  test("combines actor, decade and platform", async ({ page, context, baseURL }) => {
-    // Platforms count in the chosen country: the fake TMDB has none in the US.
-    await context.addCookies([{ name: "region", value: "IT", url: baseURL! }]);
+  test("combines actor, decade and platform", async ({ page }) => {
     await page.goto("/en/search?actor=ruiz&decade=1990&platform=8");
     await expect(page.getByRole("status")).toHaveText("1 film with Tomás Ruiz.");
     await expect(page.getByRole("link", { name: /October Night/ })).toBeVisible();

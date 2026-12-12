@@ -166,12 +166,8 @@
   },
   "Settings": {
     "title": "Preferencias",
-    "intro": "Elige tu país y las plataformas que usas: las fichas de las películas las mostrarán primero.",
-    "savedRegion": "País guardado.",
+    "intro": "Elige las plataformas que usas: las fichas de las películas las mostrarán primero. Las plataformas son las disponibles en Italia.",
     "savedPlatforms": "Plataformas guardadas.",
-    "country": "País",
-    "countryHint": "Las plataformas cambian de un país a otro. Al cambiar de país se borran las plataformas elegidas.",
-    "saveCountry": "Guardar país",
     "platforms": "Tus plataformas en {country}",
     "platformsHint": "{count, plural, =0 {Ninguna plataforma elegida.} one {# plataforma elegida.} other {# plataformas elegidas.}}",
     "savePlatforms": "Guardar plataformas",

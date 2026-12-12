@@ -58,7 +58,7 @@ export default async function PersonPage({ params, searchParams }: PageProps<"/[
 
   const t = await getTranslations("Person");
   const format = await getFormatter();
-  const { region, platforms } = await getPreferences(locale);
+  const { region, platforms } = await getPreferences();
   const defaultRole: Role = person.department === "Directing" && person.directing.length ? "directing" : "acting";
   const role: Role = one(query.role) === "directing" ? "directing" : one(query.role) === "acting" ? "acting" : defaultRole;
   const sort: FilmographySort = one(query.sort) === "rating" ? "rating" : "year";

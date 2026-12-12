@@ -67,7 +67,7 @@ export default async function SearchPage({ params, searchParams }: PageProps<"/[
   const locale = rawLocale as Locale;
   setRequestLocale(locale);
   const filters = parseSearchFilters(await searchParams);
-  const { region, platforms: mine } = await getPreferences(locale);
+  const { region, platforms: mine } = await getPreferences();
   const t = await getTranslations("Search");
 
   const [outcome, genres, regionPlatforms] = await Promise.all([

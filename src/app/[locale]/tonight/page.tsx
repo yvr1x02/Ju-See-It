@@ -35,7 +35,7 @@ export default async function TonightPage({ params, searchParams }: PageProps<"/
   const { locale: rawLocale } = await params;
   const locale = rawLocale as Locale;
   setRequestLocale(locale);
-  const { region, platforms } = await getPreferences(locale);
+  const { region, platforms } = await getPreferences();
   const query = parseTonightQuery(await searchParams, platforms.length > 0);
   const t = await getTranslations("Tonight");
   const genres = await getMovieGenres(locale).catch(() => []);

@@ -34,7 +34,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
   const { locale: rawLocale } = await params;
   const locale = rawLocale as Locale;
   setRequestLocale(locale);
-  const { region, platforms } = await getPreferences(locale);
+  const { region, platforms } = await getPreferences();
   const session = await getSession();
   const t = await getTranslations("Home");
 

@@ -166,12 +166,8 @@
   },
   "Settings": {
     "title": "Preferences",
-    "intro": "Choose your country and the platforms you use: film pages will show them first.",
-    "savedRegion": "Country saved.",
+    "intro": "Choose the platforms you use: film pages will show them first. Platforms are the ones available in Italy.",
     "savedPlatforms": "Platforms saved.",
-    "country": "Country",
-    "countryHint": "Platforms differ from country to country. Changing the country clears your chosen platforms.",
-    "saveCountry": "Save country",
     "platforms": "Your platforms in {country}",
     "platformsHint": "{count, plural, =0 {No platforms chosen.} one {# platform chosen.} other {# platforms chosen.}}",
     "savePlatforms": "Save platforms",
