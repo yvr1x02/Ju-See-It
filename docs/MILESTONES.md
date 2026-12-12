@@ -4,7 +4,7 @@ Si lavora su **una milestone alla volta**: quella segnata come attiva. Ogni mile
 
 **Regola per ogni milestone:** ogni nuova pagina entra nel controllo di accessibilità (axe, WCAG 2.2 AA) nello stesso commit che la aggiunge, in italiano e in polacco.
 
-**Milestone attiva:** M0
+**Milestone attiva:** M1 (in revisione nella pull request; M0 resta aperta solo per Vercel e il logo TMDB)
 
 ## M0 — Fondamenta (lavoro fatto il 2026-12-11; chiusura dopo la pubblicazione su Vercel)
 
@@ -30,6 +30,12 @@ Esito del 2026-12-11:
 - Pagina della persona con la filmografia come regista e come attore.
 - Filtri della Ricerca: regista, attore, genere, decennio, piattaforma (con regista + attore insieme).
 - Le mie piattaforme e il paese, nelle preferenze.
+
+Esito del 2026-12-11:
+
+- Fatto: client TMDB con gli errori tipizzati (404, 429 con `Retry-After`, altri); ricerca rapida (⌘K / Ctrl+K, frecce e Invio, risultati mentre si scrive) e pagina Ricerca per titolo o con i filtri regista, attore, genere, decennio e piattaforme in abbonamento; scheda del film con dati, regia, cast, trailer, uscite nel paese, film simili e **Dove vederlo** (abbonamento, gratis, noleggio, acquisto; le piattaforme dell'utente per prime, in pistacchio; link alla pagina di TMDB e attribuzione JustWatch); pagina della persona con la filmografia da regista o da attore, ordinata per anno o voto, con il filtro "solo sulle mie piattaforme"; preferenze con il paese e le piattaforme, in cookie `HttpOnly`. Trama e biografia in inglese quando manca la traduzione, segnate con `lang="en"`.
+- Test: 52 unitari (compresa la sintassi ICU dei testi nelle quattro lingue) e 70 end-to-end sul finto TMDB, con axe a 1280 e 320 px su tutte le pagine in italiano e polacco, anche con il menu delle lingue e la ricerca rapida aperti.
+- Fuori ambito, annotato: il paese selezionabile è implementato ma la SPEC lo segna ancora come proposta, da confermare; i loghi delle piattaforme arrivano da TMDB (nei test non ci sono e si vede l'iniziale); il filtro "solo sulle mie piattaforme" della persona controlla i primi 20 film per non moltiplicare le richieste.
 
 ## M2 — Login e La mia lista
 

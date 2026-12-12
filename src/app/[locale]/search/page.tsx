@@ -1,0 +1,242 @@
+import type { Metadata } from "next";
+import { getTranslations, setRequestLocale } from "next-intl/server";
+import { MovieCard, MovieGrid } from "@/components/movie-card";
+import { PersonCard } from "@/components/person-card";
+import { TmdbProblem } from "@/components/tmdb-problem";
+import { Link } from "@/i18n/navigation";
+import type { Locale } from "@/lib/locales";
+import { getPreferences } from "@/lib/preferences-server";
+import { decades, hasDiscoverFilters, parseSearchFilters, type SearchFilters } from "@/lib/search-filters";
+import { discoverMovies } from "@/lib/tmdb/discover";
+import { getMovieGenres } from "@/lib/tmdb/genres";
+import { getDirectedMovieIds } from "@/lib/tmdb/person";
+import { getPlatforms } from "@/lib/tmdb/providers";
+import { findPerson, searchMulti } from "@/lib/tmdb/search";
+import type { MovieSummary, PersonSummary } from "@/lib/tmdb/types";
+
+export async function generateMetadata({ params }: PageProps<"/[locale]/search">): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "Search" });
+  return { title: t("title") };
+}
+
+type Outcome =
+  | { kind: "empty" }
+  | { kind: "title"; movies: MovieSummary[]; people: PersonSummary[] }
+  | { kind: "filters"; movies: MovieSummary[]; director: PersonSummary | null; actor: PersonSummary | null; missing: string[] }
+  | { kind: "problem"; error: unknown };
+
+async function search(filters: SearchFilters, locale: Locale, region: string): Promise<Outcome> {
+  try {
+    if (hasDiscoverFilters(filters)) {
+      const [director, actor] = await Promise.all([
+        filters.director ? findPerson(filters.director, "Directing", locale) : null,
+        filters.actor ? findPerson(filters.actor, "Acting", locale) : null,
+      ]);
+      const missing = [
+        ...(filters.director && !director ? [filters.director] : []),
+        ...(filters.actor && !actor ? [filters.actor] : []),
+      ];
+      if (missing.length) return { kind: "filters", movies: [], director, actor, missing };
+      const [{ movies }, directed] = await Promise.all([
+        discoverMovies(
+          {
+            directorId: director?.id,
+            actorId: actor?.id,
+            genre: filters.genre,
+            decade: filters.decade,
+            platforms: filters.platforms,
+            region,
+          },
+          locale,
+        ),
+        director ? getDirectedMovieIds(director.id, locale) : null,
+      ]);
+      // `with_crew` matches any crew job: keep only the movies the person directed (SPEC, section 2).
+      return { kind: "filters", movies: directed ? movies.filter((movie) => directed.has(movie.id)) : movies, director, actor, missing };
+    }
+    if (filters.q.length >= 2) return { kind: "title", ...(await searchMulti(filters.q, locale)) };
+    return { kind: "empty" };
+  } catch (error) {
+    return { kind: "problem", error };
+  }
+}
+
+export default async function SearchPage({ params, searchParams }: PageProps<"/[locale]/search">) {
+  const { locale: rawLocale } = await params;
+  const locale = rawLocale as Locale;
+  setRequestLocale(locale);
+  const filters = parseSearchFilters(await searchParams);
+  const { region, platforms: mine } = await getPreferences(locale);
+  const t = await getTranslations("Search");
+
+  const [outcome, genres, regionPlatforms] = await Promise.all([
+    search(filters, locale, region),
+    getMovieGenres(locale).catch(() => []),
+    getPlatforms(region, locale).catch(() => []),
+  ]);
+  // The user's platforms first, then the country's most common ones.
+  const platformChoices = [
+    ...regionPlatforms.filter((platform) => mine.includes(platform.id)),
+    ...regionPlatforms.filter((platform) => !mine.includes(platform.id)).slice(0, Math.max(0, 10 - mine.length)),
+  ];
+  const usingFilters = hasDiscoverFilters(filters);
+
+  return (
+    <div className="flex flex-col gap-8">
+      <h1 className="font-display text-h1 font-bold">{t("title")}</h1>
+
+      <form action="" method="get" role="search" className="flex flex-col gap-5 rounded-card border border-border bg-surface p-5">
+        <div className="flex flex-col gap-2">
+          <label htmlFor="q" className="font-semibold">
+            {t("query")}
+          </label>
+          <input
+            id="q"
+            name="q"
+            type="search"
+            defaultValue={filters.q}
+            aria-describedby="q-hint"
+            className="min-h-12 rounded-control border border-border-strong bg-bg px-4 text-ink"
+          />
+          <p id="q-hint" className="text-small text-ink-muted">
+            {t("queryHint")}
+          </p>
+        </div>
+
+        <fieldset className="flex flex-col gap-4">
+          <legend className="mb-2 font-semibold">{t("filters")}</legend>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="flex flex-col gap-2">
+              <label htmlFor="director">{t("director")}</label>
+              <input id="director" name="director" defaultValue={filters.director} className="min-h-11 rounded-control border border-border-strong bg-bg px-3 text-ink" />
+            </div>
+            <div className="flex flex-col gap-2">
+              <label htmlFor="actor">{t("actor")}</label>
+              <input id="actor" name="actor" defaultValue={filters.actor} className="min-h-11 rounded-control border border-border-strong bg-bg px-3 text-ink" />
+            </div>
+            <div className="flex flex-col gap-2">
+              <label htmlFor="genre">{t("genre")}</label>
+              <select id="genre" name="genre" defaultValue={filters.genre ?? ""} className="min-h-11 rounded-control border border-border-strong bg-bg px-3 text-ink">
+                <option value="">{t("any")}</option>
+                {genres.map((genre) => (
+                  <option key={genre.id} value={genre.id}>
+                    {genre.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="flex flex-col gap-2">
+              <label htmlFor="decade">{t("decade")}</label>
+              <select id="decade" name="decade" defaultValue={filters.decade ?? ""} className="min-h-11 rounded-control border border-border-strong bg-bg px-3 text-ink">
+                <option value="">{t("any")}</option>
+                {decades.map((decade) => (
+                  <option key={decade} value={decade}>
+                    {t("decadeOption", { decade: String(decade) })}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+          {platformChoices.length ? (
+            <fieldset>
+              <legend className="mb-2">{t("availableOn")}</legend>
+              <div className="flex flex-wrap gap-2">
+                {platformChoices.map((platform) => (
+                  <label key={platform.id} className="flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-border px-4 text-small has-[:checked]:border-pistachio has-[:checked]:bg-raised">
+                    <input type="checkbox" name="platform" value={platform.id} defaultChecked={filters.platforms.includes(platform.id)} className="size-4 accent-[#b7c46a]" />
+                    {platform.name}
+                    {mine.includes(platform.id) ? <span className="sr-only"> {t("yours")}</span> : null}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          ) : null}
+        </fieldset>
+
+        <div className="flex flex-wrap items-center gap-4">
+          <button type="submit" className="min-h-11 rounded-control bg-wine px-6 font-semibold text-white hover:brightness-110">
+            {t("submit")}
+          </button>
+          {filters.q || usingFilters ? <Link href="/search">{t("reset")}</Link> : null}
+        </div>
+      </form>
+
+      <section aria-labelledby="results-title" className="flex flex-col gap-6">
+        <h2 id="results-title" className="font-display text-h2 font-semibold">
+          {t("results")}
+        </h2>
+        <Results outcome={outcome} filters={filters} />
+      </section>
+    </div>
+  );
+}
+
+async function Results({ outcome, filters }: { outcome: Outcome; filters: SearchFilters }) {
+  const t = await getTranslations("Search");
+  if (outcome.kind === "problem") return <TmdbProblem error={outcome.error} />;
+  if (outcome.kind === "empty") return <p className="text-ink-muted">{t("start")}</p>;
+
+  if (outcome.kind === "title") {
+    const total = outcome.movies.length + outcome.people.length;
+    return (
+      <>
+        <p role="status" className="text-ink-muted">
+          {total ? t("titleCount", { query: filters.q, count: total }) : t("noResults", { query: filters.q })}
+        </p>
+        {outcome.movies.length ? (
+          <div className="flex flex-col gap-3">
+            <h3 className="font-display text-xl font-semibold">{t("movies")}</h3>
+            <MovieGrid>
+              {outcome.movies.map((movie) => (
+                <MovieCard key={movie.id} movie={movie} />
+              ))}
+            </MovieGrid>
+          </div>
+        ) : null}
+        {outcome.people.length ? (
+          <div className="flex flex-col gap-3">
+            <h3 className="font-display text-xl font-semibold">{t("people")}</h3>
+            <ul className="grid grid-cols-3 gap-4 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8">
+              {outcome.people.map((person) => (
+                <PersonCard key={person.id} person={person} />
+              ))}
+            </ul>
+          </div>
+        ) : null}
+      </>
+    );
+  }
+
+  return (
+    <>
+      {filters.q ? <p className="text-small text-ink-muted">{t("queryIgnored")}</p> : null}
+      {outcome.missing.length ? (
+        <p role="status" className="text-ink-muted">
+          {t("personNotFound", { names: outcome.missing.join(", ") })}
+        </p>
+      ) : (
+        <>
+          <p role="status" className="text-ink-muted">
+            {outcome.director || outcome.actor
+              ? t.rich("filtersWithPeople", {
+                  count: outcome.movies.length,
+                  director: outcome.director?.name ?? "",
+                  actor: outcome.actor?.name ?? "",
+                  hasDirector: outcome.director ? "yes" : "no",
+                  hasActor: outcome.actor ? "yes" : "no",
+                })
+              : t("filtersCount", { count: outcome.movies.length })}
+          </p>
+          {outcome.movies.length ? (
+            <MovieGrid>
+              {outcome.movies.map((movie) => (
+                <MovieCard key={movie.id} movie={movie} />
+              ))}
+            </MovieGrid>
+          ) : null}
+        </>
+      )}
+    </>
+  );
+}

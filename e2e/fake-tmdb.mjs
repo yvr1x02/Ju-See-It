@@ -1,5 +1,5 @@
 // A fake TMDB for the end-to-end tests: no request reaches the real TMDB.
-// Only the endpoints the app uses, with invented data. Started by playwright.config.ts.
+// Only the endpoints the app uses, with invented films, people and platforms. Started by playwright.config.ts.
 import { createServer } from "node:http";
 
 const port = Number(process.env.FAKE_TMDB_PORT ?? 3998);
@@ -12,9 +12,251 @@ const genreNames = {
   "es-ES": ["Acción", "Comedia", "Drama", "Ciencia ficción"],
 };
 
+// Platforms: ids are TMDB's real ones, the rest is invented.
+const platforms = {
+  8: { provider_id: 8, provider_name: "Netflix", logo_path: null, display_priorities: { IT: 1, PL: 1, ES: 1, US: 1 } },
+  119: { provider_id: 119, provider_name: "Amazon Prime Video", logo_path: null, display_priorities: { IT: 2, PL: 2, ES: 2, US: 2 } },
+  337: { provider_id: 337, provider_name: "Disney Plus", logo_path: null, display_priorities: { IT: 3, PL: 3, ES: 3, US: 3 } },
+  2: { provider_id: 2, provider_name: "Apple TV", logo_path: null, display_priorities: { IT: 4, PL: 4, ES: 4, US: 4 } },
+  35: { provider_id: 35, provider_name: "Rakuten TV", logo_path: null, display_priorities: { IT: 5, PL: 5, ES: 5, US: 5 } },
+};
+const offer = (...ids) => ids.map((id) => ({ ...platforms[id], display_priority: platforms[id].display_priorities.IT }));
+
+const people = {
+  201: {
+    id: 201,
+    name: "Marta Valli",
+    known_for_department: "Directing",
+    birthday: "1971-03-14",
+    deathday: null,
+    place_of_birth: "Trieste, Italia",
+    biography: { "it-IT": "Regista e sceneggiatrice triestina.", "en-US": "Director and screenwriter from Trieste." },
+  },
+  202: {
+    id: 202,
+    name: "Tomás Ruiz",
+    known_for_department: "Acting",
+    birthday: "1980-11-02",
+    deathday: null,
+    place_of_birth: "Sevilla, España",
+    biography: { "en-US": "Spanish actor." },
+  },
+  203: {
+    id: 203,
+    name: "Ada Brenner",
+    known_for_department: "Directing",
+    birthday: "1950-01-20",
+    deathday: "2019-06-30",
+    place_of_birth: null,
+    biography: {},
+  },
+};
+
+const movies = {
+  101: {
+    id: 101,
+    title: { "it-IT": "La stella del mattino", "en-US": "The Morning Star" },
+    original_title: "La stella del mattino",
+    overview: { "it-IT": "Una cartografa rientra a Trieste dopo vent'anni.", "en-US": "A mapmaker returns to Trieste after twenty years." },
+    release_date: "2021-04-09",
+    runtime: 118,
+    genres: [3],
+    vote_average: 7.6,
+    vote_count: 1840,
+    directors: [201],
+    cast: [[202, "Luca"]],
+    release_dates: { IT: [{ type: 3, certification: "T", release_date: "2021-04-09T00:00:00.000Z" }] },
+    providers: {
+      IT: { flatrate: offer(337, 8), rent: offer(2), buy: offer(2) },
+      PL: { flatrate: offer(119) },
+    },
+    videos: [{ site: "YouTube", key: "fake-trailer", type: "Trailer", official: true, iso_639_1: "it" }],
+    recommendations: [103],
+  },
+  102: {
+    id: 102,
+    title: { "it-IT": "Il giardino di sale", "en-US": "The Salt Garden" },
+    original_title: "Il giardino di sale",
+    overview: { "it-IT": "Due sorelle ereditano una salina.", "en-US": "Two sisters inherit a salt pan." },
+    release_date: "2099-03-01",
+    runtime: 95,
+    genres: [3],
+    vote_average: 0,
+    vote_count: 0,
+    directors: [201],
+    cast: [],
+    release_dates: { IT: [{ type: 3, certification: "", release_date: "2099-03-01T00:00:00.000Z" }] },
+    providers: {},
+    videos: [],
+    recommendations: [],
+  },
+  103: {
+    id: 103,
+    title: { "it-IT": "Notte d'ottobre", "en-US": "October Night" },
+    original_title: "October Night",
+    overview: { "en-US": "A night train, a missing letter." },
+    release_date: "1994-10-21",
+    runtime: 101,
+    genres: [1, 4],
+    vote_average: 8.1,
+    vote_count: 950,
+    directors: [203],
+    cast: [[202, "Il capotreno"]],
+    release_dates: { US: [{ type: 3, certification: "R", release_date: "1994-10-21T00:00:00.000Z" }] },
+    providers: { IT: { flatrate: offer(8), free: offer(35) } },
+    videos: [],
+    recommendations: [101],
+  },
+};
+
+const titleOf = (movie, language) => movie.title[language] ?? movie.title["en-US"];
+
+function movieSummary(movie, language) {
+  return {
+    id: movie.id,
+    title: titleOf(movie, language),
+    original_title: movie.original_title,
+    poster_path: null,
+    release_date: movie.release_date,
+    vote_average: movie.vote_average,
+    genre_ids: movie.genres,
+    adult: false,
+  };
+}
+
+function personSummary(person) {
+  return { id: person.id, name: person.name, profile_path: null, known_for_department: person.known_for_department, adult: false };
+}
+
+const page = (results) => ({ page: 1, results, total_pages: 1, total_results: results.length });
+const matches = (text, query) => text.toLowerCase().includes(query.trim().toLowerCase());
+
 function send(response, status, body) {
   response.writeHead(status, { "Content-Type": "application/json" });
   response.end(JSON.stringify(body));
+}
+
+function notFound(response) {
+  return send(response, 404, { status_code: 34, status_message: "The resource you requested could not be found." });
+}
+
+function discover(params, language) {
+  const cast = Number(params.get("with_cast")) || null;
+  const crew = Number(params.get("with_crew")) || null;
+  const genre = Number(params.get("with_genres")) || null;
+  const from = params.get("primary_release_date.gte");
+  const to = params.get("primary_release_date.lte");
+  const wanted = params.get("with_watch_providers")?.split("|").map(Number) ?? [];
+  const region = params.get("watch_region") ?? "";
+  return Object.values(movies)
+    .filter((movie) => !cast || movie.cast.some(([id]) => id === cast))
+    .filter((movie) => !crew || movie.directors.includes(crew))
+    .filter((movie) => !genre || movie.genres.includes(genre))
+    .filter((movie) => (!from || movie.release_date >= from) && (!to || movie.release_date <= to))
+    .filter((movie) => !wanted.length || (movie.providers[region]?.flatrate ?? []).some((p) => wanted.includes(p.provider_id)))
+    .map((movie) => movieSummary(movie, language));
+}
+
+function credits(person, language) {
+  const cast = [];
+  const crew = [];
+  for (const movie of Object.values(movies)) {
+    for (const [id, character] of movie.cast) if (id === person.id) cast.push({ ...movieSummary(movie, language), character });
+    if (movie.directors.includes(person.id)) crew.push({ ...movieSummary(movie, language), job: "Director", department: "Directing" });
+  }
+  // A second crew job for the same director: the app must keep only "Director".
+  if (person.id === 201) crew.push({ ...movieSummary(movies[103], language), job: "Writer", department: "Writing" });
+  return { id: person.id, cast, crew };
+}
+
+function route(url) {
+  const params = url.searchParams;
+  const language = params.get("language") ?? "en-US";
+  const path = url.pathname;
+
+  if (path === "/3/genre/movie/list") {
+    const names = genreNames[language] ?? genreNames["en-US"];
+    return { genres: names.map((name, index) => ({ id: index + 1, name })) };
+  }
+  if (path === "/3/search/multi") {
+    const query = params.get("query") ?? "";
+    return page([
+      ...Object.values(movies)
+        .filter((movie) => matches(titleOf(movie, language), query) || matches(movie.original_title, query))
+        .map((movie) => ({ ...movieSummary(movie, language), media_type: "movie" })),
+      ...Object.values(people)
+        .filter((person) => matches(person.name, query))
+        .map((person) => ({ ...personSummary(person), media_type: "person" })),
+      // Series are in TMDB's answer: the app leaves them out.
+      ...(matches("Stella polare", query) ? [{ id: 900, name: "Stella polare", media_type: "tv" }] : []),
+    ]);
+  }
+  if (path === "/3/search/person") {
+    const query = params.get("query") ?? "";
+    return page(Object.values(people).filter((person) => matches(person.name, query)).map(personSummary));
+  }
+  if (path === "/3/discover/movie") return page(discover(params, language));
+  if (path === "/3/watch/providers/movie") return { results: Object.values(platforms) };
+  if (path === "/3/watch/providers/regions") {
+    return {
+      results: [
+        { iso_3166_1: "IT", english_name: "Italy", native_name: "Italia" },
+        { iso_3166_1: "PL", english_name: "Poland", native_name: "Polonia" },
+        { iso_3166_1: "ES", english_name: "Spain", native_name: "Spagna" },
+        { iso_3166_1: "US", english_name: "United States of America", native_name: "Stati Uniti" },
+      ],
+    };
+  }
+
+  let match = path.match(/^\/3\/movie\/(\d+)(\/[a-z_/]+)?$/);
+  if (match) {
+    const movie = movies[match[1]];
+    if (!movie) return null;
+    const id = movie.id;
+    switch (match[2] ?? "") {
+      case "":
+        return {
+          ...movieSummary(movie, language),
+          overview: movie.overview[language] ?? "",
+          tagline: "",
+          backdrop_path: null,
+          runtime: movie.runtime,
+          vote_count: movie.vote_count,
+          genres: movie.genres.map((genreId) => ({ id: genreId, name: (genreNames[language] ?? genreNames["en-US"])[genreId - 1] })),
+          belongs_to_collection: null,
+        };
+      case "/credits":
+        return {
+          id,
+          cast: movie.cast.map(([personId, character]) => ({ id: personId, name: people[personId].name, character, profile_path: null })),
+          crew: movie.directors.map((personId) => ({ id: personId, name: people[personId].name, job: "Director", profile_path: null })),
+        };
+      case "/videos":
+        return { id, results: movie.videos };
+      case "/release_dates":
+        return { id, results: Object.entries(movie.release_dates).map(([iso_3166_1, release_dates]) => ({ iso_3166_1, release_dates })) };
+      case "/watch/providers":
+        return {
+          id,
+          results: Object.fromEntries(
+            Object.entries(movie.providers).map(([country, offers]) => [country, { link: `https://www.themoviedb.org/movie/${id}/watch?locale=${country}`, ...offers }]),
+          ),
+        };
+      case "/recommendations":
+        return page(movie.recommendations.map((other) => movieSummary(movies[other], language)));
+      default:
+        return null;
+    }
+  }
+
+  match = path.match(/^\/3\/person\/(\d+)(\/movie_credits)?$/);
+  if (match) {
+    const person = people[match[1]];
+    if (!person) return null;
+    if (match[2]) return credits(person, language);
+    return { ...personSummary(person), biography: person.biography[language] ?? "", birthday: person.birthday, deathday: person.deathday, place_of_birth: person.place_of_birth };
+  }
+  return null;
 }
 
 createServer((request, response) => {
@@ -23,9 +265,11 @@ createServer((request, response) => {
   if (request.headers.authorization !== `Bearer ${token}`) {
     return send(response, 401, { status_code: 7, status_message: "Invalid API key" });
   }
-  if (url.pathname === "/3/genre/movie/list") {
-    const names = genreNames[url.searchParams.get("language") ?? ""] ?? genreNames["en-US"];
-    return send(response, 200, { genres: names.map((name, index) => ({ id: index + 1, name })) });
+  // A query that triggers TMDB's rate limit, to test how the app handles 429.
+  if (url.searchParams.get("query") === "troppe richieste") {
+    response.writeHead(429, { "Content-Type": "application/json", "Retry-After": "7" });
+    return response.end(JSON.stringify({ status_code: 25, status_message: "Your request count is over the allowed limit." }));
   }
-  return send(response, 404, { status_code: 34, status_message: "Not found" });
+  const body = route(url);
+  return body ? send(response, 200, body) : notFound(response);
 }).listen(port);

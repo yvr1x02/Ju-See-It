@@ -6,7 +6,8 @@
     "skipToContent": "Ir al contenido",
     "home": "Ju see it?, página de inicio",
     "mainNav": "Navegación principal",
-    "language": "Idioma"
+    "language": "Idioma",
+    "settings": "Preferencias"
   },
   "Footer": {
     "unofficial": "Ju see it? es un cliente no oficial de TMDB, no afiliado a TMDB.",
@@ -20,7 +21,7 @@
       "withName": "{part, select, morning {Buenos días} afternoon {Buenas tardes} evening {Buenas noches} other {Hola}}, {name}"
     },
     "intro": "Sigue tus películas con tu cuenta de TMDB y descubre al momento en qué plataformas verlas.",
-    "comingSoon": "Próximamente: búsqueda de películas y personas, la ficha de cada película con «Dónde verla», tu lista.",
+    "comingSoon": "Próximamente: acceso con tu cuenta de TMDB y tu lista. Mientras tanto, busca una película o una persona con Ctrl+K.",
     "genresTitle": "Géneros",
     "genresCount": "{count, plural, one {# género de TMDB} other {# géneros de TMDB}}",
     "genresUnavailable": "Los datos de TMDB no están disponibles ahora mismo.",
@@ -30,5 +31,134 @@
     "title": "Página no encontrada",
     "body": "Esta dirección no corresponde a ninguna página.",
     "home": "Volver a la página de inicio"
+  },
+  "Movie": {
+    "noYear": "Año desconocido",
+    "rating": "{value, number, ::.0}",
+    "runtime": "{hours, plural, =0 {} other {# h }}{minutes, plural, =0 {} other {# min}}",
+    "posterOf": "Póster de {title}",
+    "originalTitle": "Título original: {title}",
+    "votes": "{count, plural, one {de # voto} other {de # votos}}",
+    "directedBy": "Dirigida por",
+    "trailer": "Ver el tráiler",
+    "newTab": "(se abre en una pestaña nueva)",
+    "release": {
+      "cinema": "En cines en {country}: {date}",
+      "digital": "En digital en {country}: {date}"
+    },
+    "inCinemasFrom": "En cines desde el {date}.",
+    "overview": "Sinopsis",
+    "overviewInEnglish": "La sinopsis no está disponible en español: esta es la versión en inglés.",
+    "noOverview": "Esta película aún no tiene sinopsis.",
+    "cast": "Reparto",
+    "collection": "Forma parte de: {name}",
+    "recommended": "Películas similares"
+  },
+  "Person": {
+    "department": "{department, select, Directing {Dirección} Acting {Interpretación} Writing {Guion} Production {Producción} Sound {Música y sonido} Camera {Fotografía} Editing {Montaje} other {{department}}}",
+    "photoOf": "Foto de {name}",
+    "lived": "{born} – {died}",
+    "bornIn": "Nacimiento: {date}, {place}",
+    "born": "Nacimiento: {date}",
+    "biographyInEnglish": "La biografía no está disponible en español: esta es la versión en inglés.",
+    "filmography": "Filmografía",
+    "roles": "Papel",
+    "role": {
+      "directing": "Dirección ({count})",
+      "acting": "Interpretación ({count})"
+    },
+    "sortBy": "Ordenar por",
+    "sort": {
+      "year": "Año",
+      "rating": "Valoración"
+    },
+    "showAll": "Todas las películas",
+    "onlyMine": "Solo en mis plataformas",
+    "choosePlatforms": "Elige tus plataformas",
+    "onlyMineLimit": "Se comprueban las plataformas de las primeras {count} películas de la lista.",
+    "shown": "{count, plural, =0 {Ninguna película} one {# película} other {# películas}}",
+    "upcoming": "Próximamente",
+    "asCharacter": "como {character}",
+    "noneMine": "Ninguna de estas películas está en tus plataformas.",
+    "none": "No hay películas en esta lista."
+  },
+  "Problems": {
+    "unavailable": "Los datos de TMDB no están disponibles ahora. Inténtalo de nuevo en un momento.",
+    "notConfigured": "Los datos de TMDB no están configurados en este servidor.",
+    "rateLimit": "TMDB está recibiendo demasiadas solicitudes. Inténtalo de nuevo en un momento.",
+    "rateLimitSeconds": "TMDB está recibiendo demasiadas solicitudes. Inténtalo de nuevo en {seconds, plural, one {# segundo} other {# segundos}}.",
+    "errorTitle": "Algo ha salido mal",
+    "retry": "Reintentar"
+  },
+  "QuickSearch": {
+    "button": "Buscar",
+    "title": "Búsqueda rápida",
+    "label": "Busca una película o una persona",
+    "placeholder": "Título, director, actor…",
+    "results": "Resultados",
+    "unavailable": "La búsqueda no está disponible ahora.",
+    "rateLimit": "Demasiadas solicitudes: inténtalo de nuevo en un momento.",
+    "rateLimitSeconds": "Demasiadas solicitudes: inténtalo de nuevo en {seconds, plural, one {# segundo} other {# segundos}}.",
+    "count": "{count, plural, =0 {Ningún resultado} one {# resultado} other {# resultados}}",
+    "tooShort": "Escribe al menos {count} caracteres.",
+    "movieYear": "Película, {year}",
+    "movie": "Película",
+    "person": "Persona",
+    "allResults": "Todos los resultados de «{query}»"
+  },
+  "WhereToWatch": {
+    "title": "Dónde verla en {country}",
+    "none": "Ahora mismo esta película no está en ninguna plataforma en {country}.",
+    "group": {
+      "subscription": "Suscripción",
+      "free": "Gratis",
+      "rent": "Alquiler",
+      "buy": "Compra"
+    },
+    "mine": "{name} (la tuya)",
+    "watchPage": "Todas las ofertas en TMDB",
+    "newTab": "(se abre en una pestaña nueva)",
+    "choosePlatforms": "<link>Elige tus plataformas</link> para verlas primero.",
+    "attribution": "Datos de plataformas proporcionados por JustWatch.",
+    "freshness": "Se actualizan cada pocas horas."
+  },
+  "Search": {
+    "title": "Búsqueda",
+    "query": "Título o nombre",
+    "queryHint": "Busca películas y personas por nombre.",
+    "filters": "Filtros",
+    "director": "Director o directora",
+    "actor": "Actor o actriz",
+    "genre": "Género",
+    "any": "Cualquiera",
+    "decade": "Década",
+    "decadeOption": "Años {decade}",
+    "availableOn": "Disponible en",
+    "yours": "Tus plataformas",
+    "submit": "Buscar",
+    "reset": "Borrar",
+    "results": "Resultados",
+    "start": "Escribe un título o un nombre, o usa los filtros.",
+    "titleCount": "{count, plural, one {# resultado de «{query}»} other {# resultados de «{query}»}}",
+    "noResults": "Ningún resultado de «{query}».",
+    "movies": "Películas",
+    "people": "Personas",
+    "queryIgnored": "Con los filtros activos no se usa el texto de búsqueda.",
+    "personNotFound": "No encontrado: {names}.",
+    "filtersCount": "{count, plural, =0 {Ninguna película con estos filtros.} one {# película con estos filtros.} other {# películas con estos filtros.}}",
+    "filtersWithPeople": "{count, plural, =0 {Ninguna película} one {# película} other {# películas}}{hasDirector, select, yes { dirigidas por {director}} other {}}{hasActor, select, yes { con {actor}} other {}}."
+  },
+  "Settings": {
+    "title": "Preferencias",
+    "intro": "Elige tu país y las plataformas que usas: las fichas de las películas las mostrarán primero.",
+    "savedRegion": "País guardado.",
+    "savedPlatforms": "Plataformas guardadas.",
+    "country": "País",
+    "countryHint": "Las plataformas cambian de un país a otro. Al cambiar de país se borran las plataformas elegidas.",
+    "saveCountry": "Guardar país",
+    "platforms": "Tus plataformas en {country}",
+    "platformsHint": "{count, plural, =0 {Ninguna plataforma elegida.} one {# plataforma elegida.} other {# plataformas elegidas.}}",
+    "savePlatforms": "Guardar plataformas",
+    "privacy": "Estas preferencias se quedan en una cookie de tu navegador y no se envían a nadie."
   }
 }
