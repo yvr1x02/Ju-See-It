@@ -1,4 +1,4 @@
-# SPEC — Ju see it? v1
+# SPEC — Ju saw it? v1
 
 **Stato:** approvata il 2026-12-11; il 2026-12-12 deciso il paese fisso (solo Italia)
 
@@ -11,6 +11,8 @@ Un client non ufficiale e complementare di TMDB per seguire i propri film e sape
 - **Solo film.** Le serie TV sono rimandate a una versione successiva.
 - **Quattro lingue** (decisione del 2026-12-11): italiano (lingua di partenza), inglese, polacco, spagnolo. Un selettore nell'header; la lingua sta nell'indirizzo (`/it/...`, `/en/...`, `/pl/...`, `/es/...`) e la prima volta si propone quella del browser. Titoli e trame arrivano da TMDB nella lingua scelta (`language=it-IT`, `en-US`, `pl-PL`, `es-ES`), con l'inglese come ripiego quando manca la traduzione.
 - **Paese** (deciso il 2026-12-12): uscite, classificazioni e piattaforme sono sempre quelle dell'**Italia** (`region=IT`, `watch_region=IT`), in tutte e quattro le lingue. Il paese non si sceglie: le preferenze hanno solo "Le mie piattaforme". Il nome del paese si mostra nella lingua dell'interfaccia (Italia, Italy, Włochy, Italia).
+- **Mobile first** (richiesta del 2026-12-12): ogni pagina si progetta prima per il telefono. Su telefono l'header ha solo il nome e la ricerca; lingua e accesso a TMDB stanno in Preferenze ("Account e lingua"), la navigazione nella barra in basso. Le introduzioni lunghe si vedono solo da schermi più grandi. Nella scheda del film, sotto il titolo, una riga dice subito dove si vede ("In abbonamento su Netflix, Disney Plus") e porta a "Dove vederlo".
+- **Nome** (2026-12-12): "Ju saw it?", prima "Ju see it?". Il logo con richiami a Saw e It è rimandato: l'utente lo riproporrà.
 - **Niente film per adulti:** tutte le richieste usano `include_adult=false`; il Dettaglio di un film per adulti risponde con la pagina 404.
 - **Login con TMDB, facoltativo.** La lista personale è quella dell'account TMDB dell'utente: l'app la mostra e la modifica, senza database e senza copie ([ADR-0002](adr/0002-lista-su-tmdb.md)).
 

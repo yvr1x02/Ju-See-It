@@ -4,7 +4,7 @@
   },
   "Layout": {
     "skipToContent": "Skip to content",
-    "home": "Ju see it?, home page",
+    "home": "Ju saw it?, home page",
     "mainNav": "Main navigation",
     "language": "Language",
     "settings": "Preferences",
@@ -14,7 +14,7 @@
     "navTonight": "Tonight"
   },
   "Footer": {
-    "unofficial": "Ju see it? is an unofficial TMDB client, not affiliated with TMDB.",
+    "unofficial": "Ju saw it? is an unofficial TMDB client, not affiliated with TMDB.",
     "tmdbNotice": "This product uses the TMDB API but is not endorsed or certified by TMDB.",
     "providers": "Streaming data provided by JustWatch.",
     "noCommercial": "No commercial use."
@@ -72,7 +72,8 @@
     "premiseLink": "Link:",
     "showtimes": "Cinema showtimes",
     "showtimesHint": "Cinemas don't share their showtimes with other apps: find them on the chain's site or with a search near you.",
-    "showtimesSearch": "Search showtimes near you"
+    "showtimesSearch": "Search showtimes near you",
+    "streamingSummary": "{kind, select, subscription {Streaming on {names}} free {Free on {names}} rent {To rent on {names}} other {To buy on {names}}}"
   },
   "Person": {
     "department": "{department, select, Directing {Directing} Acting {Acting} Writing {Writing} Production {Production} Sound {Music and sound} Camera {Cinematography} Editing {Editing} other {{department}}}",
@@ -177,7 +178,10 @@
     "platforms": "Your platforms in {country}",
     "platformsHint": "{count, plural, =0 {No platforms chosen.} one {# platform chosen.} other {# platforms chosen.}}",
     "savePlatforms": "Save platforms",
-    "privacy": "These preferences stay in a cookie in your browser and are not sent to anyone."
+    "privacy": "These preferences stay in a cookie in your browser and are not sent to anyone.",
+    "accountTitle": "Account and language",
+    "tmdbAccount": "TMDB account",
+    "language": "Language"
   },
   "Account": {
     "login": "Sign in with TMDB",

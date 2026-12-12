@@ -83,7 +83,7 @@ export default async function TonightPage({ params, searchParams }: PageProps<"/
     <div className="flex flex-col gap-8">
       <div className="flex max-w-3xl flex-col gap-3">
         <h1 className="font-display text-h1 font-bold">{t("title")}</h1>
-        <p className="text-ink-muted">{t("intro")}</p>
+        <p className="hidden text-ink-muted sm:block">{t("intro")}</p>
         {source.demo ? (
           <p className="rounded-card border border-pistachio bg-surface p-4 text-small">
             {t.rich("demoNotice", { link: (chunks) => <a href={`/api/auth/login?${new URLSearchParams({ locale, next: `/${locale}/tonight` })}`}>{chunks}</a> })}

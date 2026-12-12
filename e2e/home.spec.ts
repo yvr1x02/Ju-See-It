@@ -48,10 +48,16 @@ test.describe("on the phone", () => {
     await expect(page).toHaveURL(/\/it\/search$/);
   });
 
-  test("the header fits on one line", async ({ page }) => {
+  test("the header keeps only the name and the search; login and language are in Preferences", async ({ page }) => {
     await page.goto("/it");
-    const header = await page.getByRole("banner").boundingBox();
+    const banner = page.getByRole("banner");
+    const header = await banner.boundingBox();
     expect(header!.height).toBeLessThan(80);
-    await expect(page.getByRole("link", { name: "Accedi" })).toBeVisible();
+    await expect(banner.getByRole("button", { name: "Cerca" })).toBeVisible();
+    await expect(banner.getByRole("link", { name: /Accedi/ })).toBeHidden();
+    await page.goto("/it/settings");
+    const account = page.getByRole("region", { name: "Account e lingua" });
+    await expect(account.getByRole("link", { name: "Accedi" })).toBeVisible();
+    await expect(account.getByRole("button", { name: /Lingua/ })).toBeVisible();
   });
 });

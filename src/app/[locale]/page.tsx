@@ -54,7 +54,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
         <h1 className="font-display text-h1 font-bold">
           <Greeting />
         </h1>
-        <p className="text-ink-muted">{t("intro")}</p>
+        <p className="hidden text-ink-muted sm:block">{t("intro")}</p>
         <Link
           href="/tonight"
           className="flex min-h-11 items-center gap-2 self-start rounded-control bg-rust px-5 font-semibold text-white no-underline hover:brightness-110"

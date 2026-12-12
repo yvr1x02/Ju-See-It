@@ -102,6 +102,18 @@ export default async function MoviePage({ params }: PageProps<"/[locale]/movie/[
               </>
             ) : null}
           </p>
+          {groups.length ? (
+            // The page's key fact, without scrolling: where it streams, linked to the full list below.
+            <a href="#where-title" className="self-start font-semibold text-pistachio">
+              {t("streamingSummary", {
+                kind: groups[0].kind,
+                names: groups[0].providers
+                  .slice(0, 3)
+                  .map((provider) => provider.name)
+                  .join(", "),
+              })}
+            </a>
+          ) : null}
           {movie.directors.length ? (
             <p>
               {t("directedBy")}{" "}

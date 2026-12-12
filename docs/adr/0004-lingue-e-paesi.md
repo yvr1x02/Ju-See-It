@@ -5,7 +5,7 @@
 
 ## Contesto
 
-Anime Tracker è solo in italiano. Per Ju see it? l'utente ha chiesto, il 2026-12-11, l'interfaccia in **italiano, inglese, polacco e spagnolo**, con l'italiano come lingua di partenza. TMDB fornisce titoli e trame tradotti e dati di uscita e disponibilità per paese.
+Anime Tracker è solo in italiano. Per Ju saw it? l'utente ha chiesto, il 2026-12-11, l'interfaccia in **italiano, inglese, polacco e spagnolo**, con l'italiano come lingua di partenza. TMDB fornisce titoli e trame tradotti e dati di uscita e disponibilità per paese.
 
 ## Decisione
 

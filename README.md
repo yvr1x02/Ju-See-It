@@ -1,4 +1,4 @@
-# Ju see it?
+# Ju saw it?
 
 Client non ufficiale e complementare di [TMDB](https://www.themoviedb.org) per seguire i propri film e sapere **dove vederli**: in ogni scheda, le piattaforme di streaming in Italia (abbonamento, noleggio, acquisto), con in evidenza quelle che si hanno. La lista personale (watchlist, voti, preferiti) è quella dell'account TMDB.
 

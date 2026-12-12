@@ -5,7 +5,7 @@
 
 ## Contesto
 
-Ju see it? è la versione per i film di [Anime Tracker](https://github.com/yvr1x02/anime-tracker) (vedi [SPEC](../SPEC.md)). Anime Tracker ha già uno stack provato, con accessibilità, test e animazioni curate: conviene ripartire dallo stesso, in un repository nuovo (decisione del 2026-12-11), riprendendo i pezzi comuni invece di copiare tutto il codice. Le differenze vengono dalla fonte dati (TMDB, un'API REST invece di GraphQL) e dalle quattro lingue dell'interfaccia.
+Ju saw it? (fino al 2026-12-12 "Ju see it?") è la versione per i film di [Anime Tracker](https://github.com/yvr1x02/anime-tracker) (vedi [SPEC](../SPEC.md)). Anime Tracker ha già uno stack provato, con accessibilità, test e animazioni curate: conviene ripartire dallo stesso, in un repository nuovo (decisione del 2026-12-11), riprendendo i pezzi comuni invece di copiare tutto il codice. Le differenze vengono dalla fonte dati (TMDB, un'API REST invece di GraphQL) e dalle quattro lingue dell'interfaccia.
 
 Le versioni esatte delle librerie si verificano in M0, al momento dell'installazione.
 

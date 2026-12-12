@@ -4,7 +4,7 @@
   },
   "Layout": {
     "skipToContent": "Ir al contenido",
-    "home": "Ju see it?, página de inicio",
+    "home": "Ju saw it?, página de inicio",
     "mainNav": "Navegación principal",
     "language": "Idioma",
     "settings": "Preferencias",
@@ -14,7 +14,7 @@
     "navTonight": "Esta noche"
   },
   "Footer": {
-    "unofficial": "Ju see it? es un cliente no oficial de TMDB, no afiliado a TMDB.",
+    "unofficial": "Ju saw it? es un cliente no oficial de TMDB, no afiliado a TMDB.",
     "tmdbNotice": "This product uses the TMDB API but is not endorsed or certified by TMDB.",
     "providers": "Datos de plataformas proporcionados por JustWatch.",
     "noCommercial": "Sin uso comercial."
@@ -72,7 +72,8 @@
     "premiseLink": "Vínculo:",
     "showtimes": "Horarios en cines",
     "showtimesHint": "Los cines no comparten sus horarios con otras apps: los encuentras en la web de la cadena o buscando cerca de ti.",
-    "showtimesSearch": "Buscar horarios cerca de ti"
+    "showtimesSearch": "Buscar horarios cerca de ti",
+    "streamingSummary": "{kind, select, subscription {En suscripción en {names}} free {Gratis en {names}} rent {En alquiler en {names}} other {En compra en {names}}}"
   },
   "Person": {
     "department": "{department, select, Directing {Dirección} Acting {Interpretación} Writing {Guion} Production {Producción} Sound {Música y sonido} Camera {Fotografía} Editing {Montaje} other {{department}}}",
@@ -177,7 +178,10 @@
     "platforms": "Tus plataformas en {country}",
     "platformsHint": "{count, plural, =0 {Ninguna plataforma elegida.} one {# plataforma elegida.} other {# plataformas elegidas.}}",
     "savePlatforms": "Guardar plataformas",
-    "privacy": "Estas preferencias se quedan en una cookie de tu navegador y no se envían a nadie."
+    "privacy": "Estas preferencias se quedan en una cookie de tu navegador y no se envían a nadie.",
+    "accountTitle": "Cuenta e idioma",
+    "tmdbAccount": "Cuenta de TMDB",
+    "language": "Idioma"
   },
   "Account": {
     "login": "Entrar con TMDB",
