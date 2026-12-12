@@ -33,6 +33,7 @@ Esito del 2026-12-11:
 
 ## M2 — Login e La mia lista
 
+- Il nome dell'account TMDB nel saluto della Home ("Buonasera, Julia").
 - Login TMDB e verifiche di [ADR-0002](adr/0002-lista-su-tmdb.md).
 - La mia lista: Da vedere, Visti, Preferiti; voto, filtri per voto e per piattaforma.
 - Modalità demo.

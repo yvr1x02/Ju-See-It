@@ -15,7 +15,10 @@
     "noCommercial": "Bez użytku komercyjnego."
   },
   "Home": {
-    "title": "Gdzie to dziś obejrzę?",
+    "greeting": {
+      "plain": "{part, select, morning {Dzień dobry} afternoon {Dzień dobry} evening {Dobry wieczór} other {Cześć}}",
+      "withName": "{part, select, morning {Dzień dobry} afternoon {Dzień dobry} evening {Dobry wieczór} other {Cześć}}, {name}"
+    },
     "intro": "Śledź swoje filmy na koncie TMDB i od razu sprawdzaj, na których platformach je obejrzysz.",
     "comingSoon": "Wkrótce: wyszukiwanie filmów i osób, strona każdego filmu z sekcją „Gdzie obejrzeć”, twoja lista.",
     "genresTitle": "Gatunki",

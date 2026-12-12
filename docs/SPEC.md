@@ -47,6 +47,7 @@ TMDB non ha stati come AniList: la lista si compone di tre elenchi dell'account.
 
 ### 1. Home
 
+- **Saluto** (decisione del 2026-12-11, al posto del titolo): "Buongiorno" dalle 5 alle 12, "Buon pomeriggio" dalle 12 alle 18, "Buonasera" dalle 18 alle 5, all'ora del browser, nelle quattro lingue. Con il login, il nome dell'account TMDB: "Buonasera, Julia" (M2).
 - **In evidenza:** il film più popolare tra quelli ora al cinema in Italia.
 - **Ora al cinema** in Italia (`/movie/now_playing`, `region=IT`).
 - **Di tendenza** questa settimana (`/trending/movie/week`).
@@ -144,6 +145,7 @@ Calcolate dalla lista dei Visti.
 
 ## Requisiti trasversali
 
+- **Selettore della lingua:** un menu a tendina nell'header (pulsante con la lingua attuale, elenco di link), che si chiude con Esc o uscendo con il focus (decisione del 2026-12-11).
 - Interfaccia in italiano, inglese, polacco e spagnolo, con i testi in file di traduzione per lingua (nessun testo scritto nei componenti); date, orari, numeri e durate formattati con `Intl` nella lingua scelta. Codice, file e identificatori in inglese; documentazione in italiano. Le route restano in inglese sotto il prefisso della lingua (`/it/movie/[id]`), perché sono condivise da quattro lingue (cambia la regola di Anime Tracker).
 - I test e2e e axe girano almeno in italiano e in polacco (le parole più lunghe mettono alla prova il layout a 320px).
 - **Attribuzioni** su ogni pagina: "This product uses the TMDB API but is not endorsed or certified by TMDB" con il logo TMDB approvato, e "Dati sulle piattaforme forniti da JustWatch" dove compaiono le piattaforme.

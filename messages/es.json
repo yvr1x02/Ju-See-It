@@ -15,7 +15,10 @@
     "noCommercial": "Sin uso comercial."
   },
   "Home": {
-    "title": "¿Dónde la veo esta noche?",
+    "greeting": {
+      "plain": "{part, select, morning {Buenos días} afternoon {Buenas tardes} evening {Buenas noches} other {Hola}}",
+      "withName": "{part, select, morning {Buenos días} afternoon {Buenas tardes} evening {Buenas noches} other {Hola}}, {name}"
+    },
     "intro": "Sigue tus películas con tu cuenta de TMDB y descubre al momento en qué plataformas verlas.",
     "comingSoon": "Próximamente: búsqueda de películas y personas, la ficha de cada película con «Dónde verla», tu lista.",
     "genresTitle": "Géneros",
