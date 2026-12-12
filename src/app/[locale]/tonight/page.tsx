@@ -89,11 +89,18 @@ export default async function TonightPage({ params, searchParams }: PageProps<"/
         ) : null}
       </div>
 
-      {/* The key remounts the form after a link changes the choices: default values apply only on mount. */}
-      <form key={JSON.stringify({ ...query, seed: null, round: 0 })} action="" method="get" className="flex flex-col gap-5 rounded-card border border-border bg-surface p-5">
+      {/* The key remounts the form after a link changes the choices: default values apply only on mount.
+          Sending lands on the results (#results), so on a phone nobody has to scroll down to them. */}
+      <form
+        id="choices"
+        key={JSON.stringify({ ...query, seed: null, round: 0 })}
+        action="#results"
+        method="get"
+        className="flex scroll-mt-4 flex-col gap-5 rounded-card border border-border bg-surface p-4 sm:p-5"
+      >
         <fieldset className="flex flex-col gap-2">
           <legend className="mb-2 font-semibold">{t("timeLegend")}</legend>
-          <div className="flex flex-wrap gap-2">
+          <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
             {timeChoices.map((choice) => (
               <label key={choice} className="flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-border px-4 text-small has-[:checked]:border-pistachio has-[:checked]:bg-raised">
                 <input type="radio" name="time" value={choice} defaultChecked={choice === query.time} className="size-4 accent-[#b7c46a]" />
@@ -103,18 +110,28 @@ export default async function TonightPage({ params, searchParams }: PageProps<"/
           </div>
         </fieldset>
         {genres.length ? (
-          <fieldset className="flex flex-col gap-2">
-            <legend className="mb-2 font-semibold">{t("genresLegend")}</legend>
-            <p className="text-small text-ink-muted">{t("genresHint")}</p>
-            <div className="flex flex-wrap gap-2">
-              {genres.map((genre) => (
-                <label key={genre.id} className="flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-border px-4 text-small has-[:checked]:border-pistachio has-[:checked]:bg-raised">
-                  <input type="checkbox" name="genre" value={genre.id} defaultChecked={query.genres.includes(genre.id)} className="size-4 accent-[#b7c46a]" />
-                  {genre.name}
-                </label>
-              ))}
-            </div>
-          </fieldset>
+          // Genres fold away like the search filters: the time and the buttons stay in view.
+          <details open={query.genres.length > 0} className="group rounded-control border border-border">
+            <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 px-4 font-semibold [&::-webkit-details-marker]:hidden">
+              <span aria-hidden="true" className="inline-block transition-transform group-open:rotate-90">
+                ›
+              </span>
+              {t("genresLegend")}
+              <span className="font-normal text-pistachio">({query.genres.length ? t("genresChosen", { count: query.genres.length }) : t("genresAll")})</span>
+            </summary>
+            <fieldset className="flex flex-col gap-2 border-t border-border p-4">
+              <legend className="sr-only">{t("genresLegend")}</legend>
+              <p className="text-small text-ink-muted">{t("genresHint")}</p>
+              <div className="flex flex-wrap gap-2">
+                {genres.map((genre) => (
+                  <label key={genre.id} className="flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-border px-4 text-small has-[:checked]:border-pistachio has-[:checked]:bg-raised">
+                    <input type="checkbox" name="genre" value={genre.id} defaultChecked={query.genres.includes(genre.id)} className="size-4 accent-[#b7c46a]" />
+                    {genre.name}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          </details>
         ) : null}
         {platforms.length ? (
           <label className="flex min-h-11 items-center gap-2">
@@ -123,7 +140,8 @@ export default async function TonightPage({ params, searchParams }: PageProps<"/
             {t("mineLabel")}
           </label>
         ) : null}
-        <div className="flex flex-wrap gap-3">
+        {/* On a phone the two buttons stay on screen, just above the bottom navigation. */}
+        <div className="sticky bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-10 -mx-4 -mb-4 grid grid-cols-2 gap-3 rounded-b-card border-t border-border bg-surface p-4 sm:static sm:m-0 sm:flex sm:flex-wrap sm:border-0 sm:p-0">
           <button type="submit" className="min-h-11 rounded-control bg-wine px-5 font-semibold text-white hover:brightness-110">
             {t("submit")}
           </button>
@@ -133,55 +151,63 @@ export default async function TonightPage({ params, searchParams }: PageProps<"/
         </div>
       </form>
 
-      {draw ? (
-        <section aria-labelledby="draw-title" className="flex flex-col gap-4 rounded-card border border-amber bg-surface p-5">
-          <h2 id="draw-title" className="font-display text-h2 font-semibold">
-            {t("randomTitle")}
+      <div id="results" className="flex scroll-mt-4 flex-col gap-8">
+        <a href="#choices" className="self-start text-small sm:hidden">
+          {t("changeChoices")}
+        </a>
+        {draw ? (
+          <section aria-labelledby="draw-title" className="flex flex-col gap-4 rounded-card border border-amber bg-surface p-5">
+            <h2 id="draw-title" className="font-display text-h2 font-semibold">
+              {t("randomTitle")}
+            </h2>
+            {draw.movie ? (
+              <>
+                <p role="status" className="text-ink-muted">
+                  {draw.from === "list" ? t("randomFromList", { count: draw.count }) : t("randomFromTmdb", { count: draw.count })}
+                </p>
+                <MovieGrid>
+                  <MovieCard movie={draw.movie} />
+                </MovieGrid>
+              </>
+            ) : (
+              <p role="status">{t("randomNone")}</p>
+            )}
+            <Link
+              href={`${link({ seed: newSeed(), round: 0 })}#results`}
+              className="flex min-h-11 items-center justify-center self-stretch rounded-control bg-rust px-5 font-semibold text-white no-underline hover:brightness-110 sm:self-start"
+            >
+              {t("another")}
+            </Link>
+          </section>
+        ) : null}
+
+        <section aria-labelledby="suggestions-title" className="flex flex-col gap-4">
+          <h2 id="suggestions-title" className="font-display text-h2 font-semibold">
+            {t("suggestionsTitle", { time: query.time })}
           </h2>
-          {draw.movie ? (
+          {suggestions.length ? (
             <>
-              <p role="status" className="text-ink-muted">
-                {draw.from === "list" ? t("randomFromList", { count: draw.count }) : t("randomFromTmdb", { count: draw.count })}
-              </p>
               <MovieGrid>
-                <MovieCard movie={draw.movie} />
+                {suggestions.map(({ candidate, reason }) => (
+                  <MovieCard key={candidate.id} movie={candidate.movie} note={<ReasonText reason={reason} runtime={candidate.runtime} query={query} />} />
+                ))}
               </MovieGrid>
+              <p className="flex flex-wrap gap-6">
+                <Link href={`${link({ round: query.round + 1, seed: null })}#results`}>{t("more")}</Link>
+                {query.round > 0 ? <Link href={`${link({ round: 0, seed: null })}#results`}>{t("restart")}</Link> : null}
+              </p>
             </>
           ) : (
-            <p role="status">{t("randomNone")}</p>
+            <div className="flex flex-col gap-2 rounded-card border border-border bg-surface p-5">
+              <p>{query.round > 0 ? t("noMore") : t("none", { time: query.time })}</p>
+              <p className="flex flex-wrap gap-6">
+                {query.round > 0 ? <Link href={`${link({ round: 0, seed: null })}#results`}>{t("restart")}</Link> : null}
+                {longer && query.round === 0 ? <Link href={`${link({ time: longer, round: 0, seed: null })}#results`}>{t("tryLonger", { time: longer })}</Link> : null}
+              </p>
+            </div>
           )}
-          <Link href={link({ seed: newSeed(), round: 0 })} className="self-start font-semibold">
-            {t("another")}
-          </Link>
         </section>
-      ) : null}
-
-      <section aria-labelledby="suggestions-title" className="flex flex-col gap-4">
-        <h2 id="suggestions-title" className="font-display text-h2 font-semibold">
-          {t("suggestionsTitle", { time: query.time })}
-        </h2>
-        {suggestions.length ? (
-          <>
-            <MovieGrid>
-              {suggestions.map(({ candidate, reason }) => (
-                <MovieCard key={candidate.id} movie={candidate.movie} note={<ReasonText reason={reason} runtime={candidate.runtime} query={query} />} />
-              ))}
-            </MovieGrid>
-            <p className="flex flex-wrap gap-6">
-              <Link href={link({ round: query.round + 1, seed: null })}>{t("more")}</Link>
-              {query.round > 0 ? <Link href={link({ round: 0, seed: null })}>{t("restart")}</Link> : null}
-            </p>
-          </>
-        ) : (
-          <div className="flex flex-col gap-2 rounded-card border border-border bg-surface p-5">
-            <p>{query.round > 0 ? t("noMore") : t("none", { time: query.time })}</p>
-            <p className="flex flex-wrap gap-6">
-              {query.round > 0 ? <Link href={link({ round: 0, seed: null })}>{t("restart")}</Link> : null}
-              {longer && query.round === 0 ? <Link href={link({ time: longer, round: 0, seed: null })}>{t("tryLonger", { time: longer })}</Link> : null}
-            </p>
-          </div>
-        )}
-      </section>
+      </div>
     </div>
   );
 }

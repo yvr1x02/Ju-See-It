@@ -283,6 +283,9 @@
     "randomFromList": "{count, plural, one {La única película adecuada de tu lista.} other {Elegida entre # películas adecuadas de tu lista.}}",
     "randomFromTmdb": "Ninguna película adecuada en tu lista: elegida entre {count} películas conocidas de TMDB.",
     "randomNone": "Ninguna película adecuada, ni siquiera en TMDB. Prueba con menos filtros.",
-    "another": "Otra"
+    "another": "Otra",
+    "genresChosen": "{count, plural, one {# elegido} other {# elegidos}}",
+    "genresAll": "todos",
+    "changeChoices": "↑ Cambiar tiempo y géneros"
   }
 }

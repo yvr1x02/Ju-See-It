@@ -26,6 +26,9 @@ test.describe("without login, on the demo list", () => {
 
   test("draws a random film among the chosen genres, the same for the same draw", async ({ page }) => {
     await page.goto("/it/tonight");
+    // Genres are folded away until needed.
+    await expect(page.getByRole("checkbox", { name: "Dramma" })).toBeHidden();
+    await page.locator("summary", { hasText: "Generi" }).click();
     await page.getByRole("checkbox", { name: "Dramma" }).check();
     await page.getByRole("radio", { name: "Serata intera" }).check();
     await page.getByRole("button", { name: "Un film a caso" }).click();
@@ -41,6 +44,21 @@ test.describe("without login, on the demo list", () => {
     const draw = page.getByRole("region", { name: "Estratto a caso" });
     await expect(draw.getByText("Nessun film adatto nella tua lista: estratto tra 1 film noti di TMDB.")).toBeVisible();
     await expect(draw.getByRole("link", { name: /Tutti a tavola/ })).toBeVisible();
+  });
+});
+
+test.describe("on a phone", () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  test("lands on the drawn film and draws another without scrolling back up", async ({ page }) => {
+    await page.goto("/it/tonight?genre=3");
+    await expect(page.locator("summary", { hasText: "Generi" })).toContainText("(1 scelto)");
+    await page.getByRole("radio", { name: "Serata intera" }).check();
+    await page.getByRole("button", { name: "Un film a caso" }).click();
+    await expect(page).toHaveURL(/seed=\d+.*#results$/);
+    const draw = page.getByRole("region", { name: "Estratto a caso" });
+    await expect(draw.getByRole("link", { name: /La stella del mattino/ })).toBeInViewport();
+    await expect(draw.getByRole("link", { name: "Un altro" })).toHaveAttribute("href", /#results$/);
   });
 });
 

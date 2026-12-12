@@ -283,6 +283,9 @@
     "randomFromList": "{count, plural, one {Jedyny pasujący film z Twojej listy.} few {Wylosowany spośród # pasujących filmów z Twojej listy.} many {Wylosowany spośród # pasujących filmów z Twojej listy.} other {Wylosowany spośród # pasującego filmu z Twojej listy.}}",
     "randomFromTmdb": "Brak pasujących filmów na Twojej liście: wylosowany spośród {count} znanych filmów z TMDB.",
     "randomNone": "Brak pasujących filmów, nawet w TMDB. Spróbuj z mniejszą liczbą filtrów.",
-    "another": "Inny"
+    "another": "Inny",
+    "genresChosen": "{count, plural, one {# wybrany} few {# wybrane} many {# wybranych} other {# wybranego}}",
+    "genresAll": "wszystkie",
+    "changeChoices": "↑ Zmień czas i gatunki"
   }
 }

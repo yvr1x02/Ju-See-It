@@ -128,6 +128,7 @@ Calcolate dalla lista dei Visti.
 
 ### 9. Cosa guardo stasera?
 
+- Su telefono niente su e giù (richiesta del 2026-12-12): i generi stanno in un pannello chiuso che dice quanti ne hai scelti, i pulsanti "Proponi" e "Un film a caso" restano in vista sopra la barra in basso, l'invio porta dritto ai risultati e "Un altro" estrae di nuovo restando lì; un link riporta alle scelte.
 - L'utente indica il tempo: 1 ora e mezza, 2 ore, 2 ore e mezza, serata intera (oltre 2 ore e mezza).
 - Propone **2–3 film dalla watchlist** che stanno nel tempo, ognuno con il motivo:
   1. **Sulle tue piattaforme, sta nel tempo:** "Incluso in Netflix, 1 ora e 52 minuti: sta nelle tue 2 ore".

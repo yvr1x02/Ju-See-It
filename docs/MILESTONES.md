@@ -72,7 +72,7 @@ Esito del 2026-12-12:
 - **Stessa premessa** sulla scheda del film: fino a 3 parole chiave che descrivono la storia (scartate fonti, fatti di produzione, decenni, luoghi), poi i film più votati con quelle parole, prima quelli di un altro genere; ogni film dice il legame. Arriva dopo il resto della pagina (streaming) e sparisce se TMDB non risponde.
 - Costo (ADR-0003): "Stasera" legge i primi 40 film della watchlist con 2 richieste ciascuno (dettaglio 7 giorni, piattaforme 6 ore), al massimo 80 la prima volta; "Stessa premessa" 4 richieste per film, 7 giorni.
 - Fuori ambito, annotato: le parole chiave di TMDB sono in inglese e non sempre descrivono la premessa; l'elenco di quelle da scartare andrà rivisto con i dati veri.
-- Rivisto il 2026-12-12 dopo la prova dell'utente: "Stessa premessa" dava film senza legame reale (bastava una parola chiave qualsiasi). Ora pesa le parole chiave per rarità, scarta quelle troppo comuni e chiede due legami o uno raro; la scheda mostra fino a due legami. La Ricerca mostra solo la barra; i filtri sono in un pannello che si apre.
+- Rivisto il 2026-12-12 dopo la prova dell'utente: "Stessa premessa" dava film senza legame reale (bastava una parola chiave qualsiasi). Ora pesa le parole chiave per rarità, scarta quelle troppo comuni e chiede due legami o uno raro; la scheda mostra fino a due legami. La Ricerca mostra solo la barra; i filtri sono in un pannello che si apre. Stesso principio per "Stasera": generi in un pannello, pulsanti sempre in vista su telefono, l'invio e "Un altro" portano ai risultati.
 - Decisione del 2026-12-12 (ADR-0004): il paese è sempre l'Italia, in tutte le lingue. Tolta la scelta del paese dalle preferenze; un vecchio cookie `region` viene ignorato.
 
 ## M5 — Uscite
