@@ -1,16 +1,16 @@
 # SPEC — Ju see it? v1
 
-**Stato:** approvata il 2026-12-11 (il paese selezionabile è implementato in M1 ma ancora da confermare)
+**Stato:** approvata il 2026-12-11; il 2026-12-12 deciso il paese fisso (solo Italia)
 
 ## Obiettivo
 
-Un client non ufficiale e complementare di TMDB per seguire i propri film e sapere **dove vederli** nel proprio paese. È la versione per i film di [Anime Tracker](https://github.com/yvr1x02/anime-tracker), con lo stesso approccio: progetto-esercizio per il portfolio, dove conta la qualità dell'esecuzione (codice, interfaccia, accessibilità, documentazione), non il numero di funzioni. Interfaccia in italiano, inglese, polacco e spagnolo.
+Un client non ufficiale e complementare di TMDB per seguire i propri film e sapere **dove vederli** in Italia. È la versione per i film di [Anime Tracker](https://github.com/yvr1x02/anime-tracker), con lo stesso approccio: progetto-esercizio per il portfolio, dove conta la qualità dell'esecuzione (codice, interfaccia, accessibilità, documentazione), non il numero di funzioni. Interfaccia in italiano, inglese, polacco e spagnolo.
 
 ## Ambito della v1
 
 - **Solo film.** Le serie TV sono rimandate a una versione successiva.
 - **Quattro lingue** (decisione del 2026-12-11): italiano (lingua di partenza), inglese, polacco, spagnolo. Un selettore nell'header; la lingua sta nell'indirizzo (`/it/...`, `/en/...`, `/pl/...`, `/es/...`) e la prima volta si propone quella del browser. Titoli e trame arrivano da TMDB nella lingua scelta (`language=it-IT`, `en-US`, `pl-PL`, `es-ES`), con l'inglese come ripiego quando manca la traduzione.
-- **Paese** (proposta implementata in M1, da confermare): uscite, classificazioni e piattaforme seguono il paese scelto dall'utente (`region`, `watch_region`), di default quello della lingua (Italia, Stati Uniti, Polonia, Spagna) e modificabile accanto a "Le mie piattaforme". Nel resto di questa SPEC "Italia" vale come esempio del paese scelto.
+- **Paese** (deciso il 2026-12-12): uscite, classificazioni e piattaforme sono sempre quelle dell'**Italia** (`region=IT`, `watch_region=IT`), in tutte e quattro le lingue. Il paese non si sceglie: le preferenze hanno solo "Le mie piattaforme". Il nome del paese si mostra nella lingua dell'interfaccia (Italia, Italy, Włochy, Italia).
 - **Niente film per adulti:** tutte le richieste usano `include_adult=false`; il Dettaglio di un film per adulti risponde con la pagina 404.
 - **Login con TMDB, facoltativo.** La lista personale è quella dell'account TMDB dell'utente: l'app la mostra e la modifica, senza database e senza copie ([ADR-0002](adr/0002-lista-su-tmdb.md)).
 
@@ -54,6 +54,8 @@ TMDB non ha stati come AniList: la lista si compone di tre elenchi dell'account.
 - **In uscita questa settimana:** striscia con i film che escono in Italia nei prossimi 7 giorni, al cinema o in digitale (sostituisce "In onda ora").
 - **Dalla tua watchlist, ora sulle tue piattaforme** (con login e piattaforme scelte): i film in watchlist inclusi nell'abbonamento di una delle tue piattaforme, al massimo 6, con il logo della piattaforma (sostituisce "Continua a guardare").
 - **Cosa guardo stasera?** subito sotto l'intestazione.
+- **Sfoglia per genere:** i generi di TMDB, ognuno porta alla Ricerca con quel genere.
+- Le righe sono dell'Italia; la Home si costruisce a ogni visita (saluto, watchlist, piattaforme dell'utente), con le risposte di TMDB dalla cache del server.
 
 ### 2. Ricerca
 
@@ -133,7 +135,15 @@ Calcolate dalla lista dei Visti.
   3. **Nella lista da tanto:** la seconda riga dice "È nella tua watchlist da 5 mesi": TMDB v3 non dà la data (verificato in M2), quindi vale l'ordine di aggiunta: "tra i primi che hai messo in watchlist".
 - Filtri rapidi: genere, "solo sulle mie piattaforme" (attivo di default se l'utente ne ha scelte).
 - "Altre proposte" e "Ricomincia dalle prime" come in Anime Tracker.
+- **A caso** (richiesta del 2026-12-12): l'utente sceglie uno o più generi e l'app estrae un film a caso tra quelli adatti (dalla watchlist, o da tutto TMDB se la watchlist non ne ha), con "Un altro" per estrarre di nuovo.
 - **Niente di adatto:** "Niente nella tua watchlist sta in 1 ora e mezza." con il pulsante per la durata successiva e un invito a "Di tendenza sulle tue piattaforme" (`/discover/movie` con le piattaforme dell'utente e la durata massima).
+
+### 10. Stessa premessa (richiesta del 2026-12-12)
+
+- Sulla scheda del film, oltre ai "Film simili" per genere, una riga di film **legati dallo stesso espediente narrativo, premessa o tropo**, anche di generi diversi (high concept): per esempio un loop temporale, un colpo, uno scambio di corpi, un'unica location.
+- Fonte: le **parole chiave** di TMDB del film (`/movie/{id}/keywords`), che spesso descrivono proprio la premessa. Si scartano quelle generiche (luoghi, "basato su un romanzo", nomi), e si cercano altri film con le stesse (`/discover/movie?with_keywords=`), preferendo quelli di un genere diverso.
+- Ogni proposta dice il legame: "Stessa premessa: loop temporale".
+- Fatto in M4: l'elenco delle parole chiave da scartare è in `src/lib/premise.ts`; costa 4 richieste per film, in cache 7 giorni. Le parole chiave sono in inglese in tutte le lingue (TMDB non le traduce) e sono marcate `lang="en"`.
 
 ## Fuori dalla v1
 
@@ -152,4 +162,5 @@ Calcolate dalla lista dei Visti.
 - Immagini (locandine, foto, loghi) dagli URL di TMDB, mai nel repository.
 - Rispetto dei limiti di TMDB (circa 40 richieste al secondo per IP): cache lato server per i dati uguali per tutti, niente polling, 429 gestiti, ricerca con attesa tra un tasto e l'altro.
 - Accessibilità WCAG 2.2 AA, controlli axe su ogni pagina, come in Anime Tracker.
+- **Telefono** (richiesta del 2026-12-12): header su una riga (logo, ricerca, lingua, accesso), i collegamenti principali in una barra in basso (Home, Cerca, La mia lista, Preferenze), righe di film che scorrono di lato, locandina piccola accanto al titolo nella scheda del film. Test e axe anche a 390 px.
 - Nessun uso commerciale: niente pubblicità, pagamenti o raccolta di dati degli utenti.

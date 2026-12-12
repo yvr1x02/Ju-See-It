@@ -1,0 +1,90 @@
+"use client";
+
+import { useTranslations } from "next-intl";
+import { Link, usePathname } from "@/i18n/navigation";
+
+type Item = { href: "/" | "/search" | "/tonight" | "/list" | "/settings"; label: "navHome" | "navSearch" | "navTonight" | "list" | "settings"; icon: React.ReactNode };
+
+const stroke = { fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
+
+const items: Item[] = [
+  { href: "/", label: "navHome", icon: <path {...stroke} d="M4 11l8-7 8 7v9h-5v-6H9v6H4z" /> },
+  {
+    href: "/search",
+    label: "navSearch",
+    icon: (
+      <>
+        <circle {...stroke} cx="11" cy="11" r="7" />
+        <path {...stroke} d="M20 20l-3.5-3.5" />
+      </>
+    ),
+  },
+  { href: "/tonight", label: "navTonight", icon: <path {...stroke} d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" /> },
+  { href: "/list", label: "list", icon: <path {...stroke} d="M7 3h10v18l-5-4-5 4z" /> },
+  {
+    href: "/settings",
+    label: "settings",
+    icon: (
+      <>
+        <path {...stroke} d="M4 7h10M18 7h2M4 17h4M12 17h8" />
+        <circle {...stroke} cx="16" cy="7" r="2" />
+        <circle {...stroke} cx="10" cy="17" r="2" />
+      </>
+    ),
+  },
+];
+
+function isCurrent(pathname: string, href: Item["href"]) {
+  return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
+}
+
+/** The main links in the header, from tablets up. */
+export function HeaderNav() {
+  const t = useTranslations("Layout");
+  const pathname = usePathname();
+  return (
+    <nav aria-label={t("mainNav")} className="hidden sm:block">
+      <ul className="flex items-center">
+        {items
+          .filter((item) => item.href === "/tonight" || item.href === "/list" || item.href === "/settings")
+          .map((item) => (
+            <li key={item.href}>
+              <Link
+                href={item.href}
+                aria-current={isCurrent(pathname, item.href) ? "page" : undefined}
+                className="flex min-h-11 items-center rounded-full px-4 text-small font-semibold text-ink no-underline hover:bg-raised aria-[current=page]:text-pistachio"
+              >
+                {t(item.label)}
+              </Link>
+            </li>
+          ))}
+      </ul>
+    </nav>
+  );
+}
+
+/** On the phone, the same links at the bottom of the screen, within reach of the thumb. */
+export function BottomNav() {
+  const t = useTranslations("Layout");
+  const pathname = usePathname();
+  return (
+    <nav aria-label={t("mainNav")} className="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-bg/95 pb-[env(safe-area-inset-bottom)] backdrop-blur sm:hidden">
+      <ul className="grid grid-cols-5">
+        {items.map((item) => (
+          <li key={item.href}>
+            <Link
+              href={item.href}
+              aria-current={isCurrent(pathname, item.href) ? "page" : undefined}
+              className="flex min-h-14 flex-col items-center justify-center gap-0.5 px-0.5 text-center text-[0.6875rem] leading-tight font-semibold text-ink-muted no-underline aria-[current=page]:text-pistachio"
+            >
+              <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24">
+                {item.icon}
+              </svg>
+              {t(item.label)}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}

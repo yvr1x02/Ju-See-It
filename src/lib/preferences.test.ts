@@ -1,17 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parsePlatforms, parseRegion, serializePlatforms } from "./preferences";
-
-describe("parseRegion", () => {
-  it("keeps a valid country code", () => {
-    expect(parseRegion("GB", "it")).toBe("GB");
-  });
-
-  it("falls back to the language's country", () => {
-    expect(parseRegion(undefined, "pl")).toBe("PL");
-    expect(parseRegion("italy", "it")).toBe("IT");
-    expect(parseRegion("es", "es")).toBe("ES");
-  });
-});
+import { parsePlatforms, serializePlatforms } from "./preferences";
 
 describe("parsePlatforms", () => {
   it("reads ids, drops junk and duplicates", () => {

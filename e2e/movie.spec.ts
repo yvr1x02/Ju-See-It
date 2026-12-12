@@ -26,11 +26,12 @@ test.describe("movie page", () => {
     await expect(page.getByText("Scegli le tue piattaforme")).toHaveCount(0);
   });
 
-  test("follows the country chosen in the preferences", async ({ page, context, baseURL }) => {
+  test("always shows the platforms in Italy, whatever the language", async ({ page, context, baseURL }) => {
+    // An old country cookie from before the choice was removed is ignored.
     await context.addCookies([{ name: "region", value: "PL", url: baseURL! }]);
-    await page.goto("/it/movie/101");
-    const where = page.getByRole("region", { name: "Dove vederlo in Polonia" });
-    await expect(where.getByRole("listitem")).toHaveText(["AAmazon Prime Video"]);
+    await page.goto("/pl/movie/101");
+    await expect(page.getByRole("listitem").filter({ hasText: "Netflix" }).first()).toBeVisible();
+    await expect(page.getByText("Amazon Prime Video")).toHaveCount(0);
   });
 
   test("an upcoming film says when it reaches cinemas", async ({ page }) => {
@@ -43,6 +44,15 @@ test.describe("movie page", () => {
     await page.goto("/it/movie/103");
     await expect(page.getByText("La trama non è disponibile in italiano")).toBeVisible();
     await expect(page.getByText("A night train, a missing letter.")).toHaveAttribute("lang", "en");
+  });
+
+  test("same premise: films linked by a keyword, other genres first, noise dropped", async ({ page }) => {
+    await page.goto("/it/movie/101");
+    const row = page.getByRole("list", { name: "Stessa premessa" });
+    await expect(row.getByRole("listitem")).toHaveCount(2);
+    await expect(row.getByRole("listitem").first()).toContainText("Notte d'ottobre");
+    await expect(row.getByRole("listitem").first()).toContainText("Legame: homecoming");
+    await expect(row.getByText("based on novel or book")).toHaveCount(0);
   });
 
   test("an unknown film is a 404", async ({ page }) => {

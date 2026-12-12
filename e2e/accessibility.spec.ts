@@ -16,8 +16,10 @@ const pages = [
   "/pl/settings",
   "/it/list",
   "/pl/list",
+  "/it/tonight?time=long&seed=3",
+  "/pl/tonight",
 ];
-const widths = [1280, 320];
+const widths = [1280, 390, 320];
 
 for (const path of pages) {
   for (const width of widths) {

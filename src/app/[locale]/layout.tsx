@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { AccountMenu } from "@/components/account-menu";
+import { BottomNav, HeaderNav } from "@/components/site-nav";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { QueryProvider } from "@/components/query-provider";
 import { QuickSearch } from "@/components/quick-search";
@@ -15,8 +16,6 @@ import "../globals.css";
 // latin-ext for Polish and Spanish (DESIGN).
 const fraunces = Fraunces({ subsets: ["latin", "latin-ext"], display: "swap", variable: "--font-fraunces" });
 const inter = Inter({ subsets: ["latin", "latin-ext"], display: "swap", variable: "--font-inter" });
-
-const navLink = "flex min-h-11 items-center rounded-full px-4 text-small font-semibold text-ink no-underline hover:bg-raised";
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -47,7 +46,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
 
   return (
     <html lang={locale} className={`${fraunces.variable} ${inter.variable}`}>
-      <body className="flex min-h-dvh flex-col">
+      <body className="flex min-h-dvh flex-col pb-[calc(3.5rem+env(safe-area-inset-bottom))] sm:pb-0">
         <NextIntlClientProvider>
           <QueryProvider>
           <a
@@ -57,7 +56,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
             {t("skipToContent")}
           </a>
           <header className="border-b border-border">
-            <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-5 py-3 sm:px-8">
+            <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-4 py-2 sm:gap-3 sm:px-8 sm:py-3">
               <Link
                 href="/"
                 aria-label={t("home")}
@@ -65,31 +64,19 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
               >
                 Ju see it<span className="text-pistachio">?</span>
               </Link>
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex items-center gap-1 sm:gap-2">
                 <QuickSearch />
-                <nav aria-label={t("mainNav")}>
-                  <ul className="flex items-center">
-                    <li>
-                      <Link href="/list" className={navLink}>
-                        {t("list")}
-                      </Link>
-                    </li>
-                    <li>
-                      <Link href="/settings" className={navLink}>
-                        {t("settings")}
-                      </Link>
-                    </li>
-                  </ul>
-                </nav>
+                <HeaderNav />
                 <LanguageSwitcher />
                 <AccountMenu />
               </div>
             </div>
           </header>
-          <main id="content" tabIndex={-1} className="mx-auto w-full max-w-7xl flex-1 px-5 py-10 outline-none sm:px-8">
+          <main id="content" tabIndex={-1} className="mx-auto w-full max-w-7xl flex-1 px-5 pt-8 pb-10 outline-none sm:px-8 sm:pt-10">
             {children}
           </main>
           <SiteFooter />
+          <BottomNav />
           </QueryProvider>
         </NextIntlClientProvider>
       </body>

@@ -67,7 +67,7 @@ export default async function SearchPage({ params, searchParams }: PageProps<"/[
   const locale = rawLocale as Locale;
   setRequestLocale(locale);
   const filters = parseSearchFilters(await searchParams);
-  const { region, platforms: mine } = await getPreferences(locale);
+  const { region, platforms: mine } = await getPreferences();
   const t = await getTranslations("Search");
 
   const [outcome, genres, regionPlatforms] = await Promise.all([
@@ -86,7 +86,7 @@ export default async function SearchPage({ params, searchParams }: PageProps<"/[
     <div className="flex flex-col gap-8">
       <h1 className="font-display text-h1 font-bold">{t("title")}</h1>
 
-      <form action="" method="get" role="search" className="flex flex-col gap-5 rounded-card border border-border bg-surface p-5">
+      <form key={JSON.stringify(filters)} action="" method="get" role="search" className="flex flex-col gap-5 rounded-card border border-border bg-surface p-5">
         <div className="flex flex-col gap-2">
           <label htmlFor="q" className="font-semibold">
             {t("query")}

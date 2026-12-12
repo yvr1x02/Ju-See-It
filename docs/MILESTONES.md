@@ -4,7 +4,7 @@ Si lavora su **una milestone alla volta**: quella segnata come attiva. Ogni mile
 
 **Regola per ogni milestone:** ogni nuova pagina entra nel controllo di accessibilità (axe, WCAG 2.2 AA) nello stesso commit che la aggiunge, in italiano e in polacco.
 
-**Milestone attiva:** M2 (M1 e M2 in revisione nelle pull request; M0 resta aperta solo per Vercel e il logo TMDB)
+**Milestone attiva:** M4 (M3 e M4 in revisione nelle pull request; M0 resta aperta solo per il logo TMDB)
 
 ## M0 — Fondamenta (lavoro fatto il 2026-12-11; chiusura dopo la pubblicazione su Vercel)
 
@@ -29,13 +29,13 @@ Esito del 2026-12-11:
 - Dettaglio del film con **Dove vederlo** e le attribuzioni.
 - Pagina della persona con la filmografia come regista e come attore.
 - Filtri della Ricerca: regista, attore, genere, decennio, piattaforma (con regista + attore insieme).
-- Le mie piattaforme e il paese, nelle preferenze.
+- Le mie piattaforme, nelle preferenze (il paese è sempre l'Italia, deciso il 2026-12-12).
 
 Esito del 2026-12-11:
 
 - Fatto: client TMDB con gli errori tipizzati (404, 429 con `Retry-After`, altri); ricerca rapida (⌘K / Ctrl+K, frecce e Invio, risultati mentre si scrive) e pagina Ricerca per titolo o con i filtri regista, attore, genere, decennio e piattaforme in abbonamento; scheda del film con dati, regia, cast, trailer, uscite nel paese, film simili e **Dove vederlo** (abbonamento, gratis, noleggio, acquisto; le piattaforme dell'utente per prime, in pistacchio; link alla pagina di TMDB e attribuzione JustWatch); pagina della persona con la filmografia da regista o da attore, ordinata per anno o voto, con il filtro "solo sulle mie piattaforme"; preferenze con il paese e le piattaforme, in cookie `HttpOnly`. Trama e biografia in inglese quando manca la traduzione, segnate con `lang="en"`.
 - Test: 52 unitari (compresa la sintassi ICU dei testi nelle quattro lingue) e 70 end-to-end sul finto TMDB, con axe a 1280 e 320 px su tutte le pagine in italiano e polacco, anche con il menu delle lingue e la ricerca rapida aperti.
-- Fuori ambito, annotato: il paese selezionabile è implementato ma la SPEC lo segna ancora come proposta, da confermare; i loghi delle piattaforme arrivano da TMDB (nei test non ci sono e si vede l'iniziale); il filtro "solo sulle mie piattaforme" della persona controlla i primi 20 film per non moltiplicare le richieste.
+- Fuori ambito, annotato: il paese selezionabile era implementato come proposta; il 2026-12-12 è stato tolto (solo Italia, in M4); i loghi delle piattaforme arrivano da TMDB (nei test non ci sono e si vede l'iniziale); il filtro "solo sulle mie piattaforme" della persona controlla i primi 20 film per non moltiplicare le richieste.
 
 ## M2 — Login e La mia lista
 
@@ -50,11 +50,29 @@ Esito del 2026-12-11:
 - **Aperto:** scegliere la lista pubblica per la demo e metterne l'id in `TMDB_DEMO_LIST_ID` su Vercel.
 - Fuori ambito, annotato: il segno "visto / in watchlist" sulle card di Ricerca e Persone (servirebbe una richiesta per film o le liste intere); TMDB v3 non dà le date di aggiunta.
 
-## M3 — Home
+## M3 — Home e telefono
 
 - Ora al cinema, di tendenza, in uscita questa settimana, "Dalla tua watchlist, ora sulle tue piattaforme".
 
+Esito del 2026-12-12:
+
+- Fatto: Home con il saluto, il film in evidenza al cinema, "Dalla tua watchlist, ora sulle tue piattaforme" (con login e piattaforme: i primi 20 film della watchlist, al massimo 6 proposte), Ora al cinema, Di tendenza, In uscita questa settimana nel paese, generi che portano alla Ricerca. Ogni riga gestisce da sola i problemi di TMDB.
+- Telefono (richiesta del 2026-12-12): header su una riga, barra di navigazione in basso, righe che scorrono di lato, scheda del film più compatta, "Film simili" in riga. axe anche a 390 px.
+- Fuori ambito, annotato: "Cosa guardo stasera?" resta per M4.
+
 ## M4 — Cosa guardo stasera?
+
+- Il suggerimento per tempo disponibile, come nella SPEC.
+- **A caso per generi scelti** (richiesta del 2026-12-12).
+- **Stessa premessa:** film legati dallo stesso espediente narrativo o tropo, anche di generi diversi, dalle parole chiave di TMDB (richiesta del 2026-12-12, SPEC sezione 10).
+
+Esito del 2026-12-12:
+
+- Fatto: pagina `/tonight` con il tempo (1 ora e mezza, 2 ore, 2 ore e mezza, serata intera), i generi (uno basta), "Solo sulle mie piattaforme" attivo di default se ne hai scelte; fino a 3 proposte con il motivo (sulle tue piattaforme, gratis o a noleggio, tra le prime in watchlist), "Altre proposte" e "Ricomincia dalle prime"; senza niente di adatto, il link alla durata successiva. **Un film a caso** tra i film adatti della lista, o tra 20 film noti di TMDB se la lista non ne ha; l'estrazione sta nell'indirizzo (`seed`), quindi un link mostra sempre lo stesso film, e "Un altro" ne estrae un altro. Senza login usa la lista demo. Voce "Stasera" nella navigazione e pulsante nella Home.
+- **Stessa premessa** sulla scheda del film: fino a 3 parole chiave che descrivono la storia (scartate fonti, fatti di produzione, decenni, luoghi), poi i film più votati con quelle parole, prima quelli di un altro genere; ogni film dice il legame. Arriva dopo il resto della pagina (streaming) e sparisce se TMDB non risponde.
+- Costo (ADR-0003): "Stasera" legge i primi 40 film della watchlist con 2 richieste ciascuno (dettaglio 7 giorni, piattaforme 6 ore), al massimo 80 la prima volta; "Stessa premessa" 4 richieste per film, 7 giorni.
+- Fuori ambito, annotato: le parole chiave di TMDB sono in inglese e non sempre descrivono la premessa; l'elenco di quelle da scartare andrà rivisto con i dati veri.
+- Decisione del 2026-12-12 (ADR-0004): il paese è sempre l'Italia, in tutte le lingue. Tolta la scelta del paese dalle preferenze; un vecchio cookie `region` viene ignorato.
 
 ## M5 — Uscite
 

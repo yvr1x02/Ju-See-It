@@ -8,7 +8,10 @@
     "mainNav": "Navegación principal",
     "language": "Idioma",
     "settings": "Preferencias",
-    "list": "Mi lista"
+    "list": "Mi lista",
+    "navHome": "Inicio",
+    "navSearch": "Buscar",
+    "navTonight": "Esta noche"
   },
   "Footer": {
     "unofficial": "Ju see it? es un cliente no oficial de TMDB, no afiliado a TMDB.",
@@ -22,11 +25,20 @@
       "withName": "{part, select, morning {Buenos días} afternoon {Buenas tardes} evening {Buenas noches} other {Hola}}, {name}"
     },
     "intro": "Sigue tus películas con tu cuenta de TMDB y descubre al momento en qué plataformas verlas.",
-    "comingSoon": "Próximamente: la portada con películas en cines y en tendencia. Mientras tanto, busca una película o una persona con Ctrl+K.",
-    "genresTitle": "Géneros",
-    "genresCount": "{count, plural, one {# género de TMDB} other {# géneros de TMDB}}",
-    "genresUnavailable": "Los datos de TMDB no están disponibles ahora mismo.",
-    "genresNotConfigured": "Los datos de TMDB no están configurados en este servidor."
+    "genresTitle": "Explorar por género",
+    "nowPlaying": "Ahora en cines en {country}",
+    "trending": "Tendencia esta semana",
+    "thisWeek": "Estrenos de esta semana en {country}",
+    "noneNowPlaying": "No hay películas en cines ahora mismo.",
+    "noneTrending": "No hay películas en tendencia ahora mismo.",
+    "noneThisWeek": "No hay estrenos en los próximos 7 días.",
+    "featured": "Destacada en cines",
+    "featuredCta": "Ver la película",
+    "watchlistOnPlatforms": "De tu lista por ver, ahora en tus plataformas",
+    "onPlatform": "En {platform}",
+    "watchlistNoneOnPlatforms": "Por ahora ninguna película de tu lista está en tus plataformas.",
+    "openList": "Abre tu lista",
+    "tonightCta": "¿Qué veo esta noche?"
   },
   "NotFound": {
     "title": "Página no encontrada",
@@ -53,7 +65,10 @@
     "noOverview": "Esta película aún no tiene sinopsis.",
     "cast": "Reparto",
     "collection": "Forma parte de: {name}",
-    "recommended": "Películas similares"
+    "recommended": "Películas similares",
+    "samePremise": "Misma premisa",
+    "samePremiseHint": "Películas unidas por el mismo recurso narrativo, también de otros géneros. El vínculo sale de las palabras clave de TMDB, en inglés.",
+    "premiseLink": "Vínculo:"
   },
   "Person": {
     "department": "{department, select, Directing {Dirección} Acting {Interpretación} Writing {Guion} Production {Producción} Sound {Música y sonido} Camera {Fotografía} Editing {Montaje} other {{department}}}",
@@ -151,12 +166,8 @@
   },
   "Settings": {
     "title": "Preferencias",
-    "intro": "Elige tu país y las plataformas que usas: las fichas de las películas las mostrarán primero.",
-    "savedRegion": "País guardado.",
+    "intro": "Elige las plataformas que usas: las fichas de las películas las mostrarán primero. Las plataformas son las disponibles en Italia.",
     "savedPlatforms": "Plataformas guardadas.",
-    "country": "País",
-    "countryHint": "Las plataformas cambian de un país a otro. Al cambiar de país se borran las plataformas elegidas.",
-    "saveCountry": "Guardar país",
     "platforms": "Tus plataformas en {country}",
     "platformsHint": "{count, plural, =0 {Ninguna plataforma elegida.} one {# plataforma elegida.} other {# plataformas elegidas.}}",
     "savePlatforms": "Guardar plataformas",
@@ -164,7 +175,8 @@
   },
   "Account": {
     "login": "Entrar con TMDB",
-    "logout": "Salir"
+    "logout": "Salir",
+    "loginShort": "Entrar"
   },
   "List": {
     "title": "Mi lista",
@@ -236,5 +248,39 @@
     "errorLogin": "Tu acceso a TMDB ha caducado: vuelve a entrar.",
     "errorRateLimit": "TMDB está recibiendo demasiadas solicitudes: inténtalo de nuevo en un momento.",
     "errorAction": "El cambio no ha funcionado. Inténtalo de nuevo."
+  },
+  "Tonight": {
+    "title": "¿Qué veo esta noche?",
+    "intro": "Dime cuánto tiempo tienes: te propongo películas de tu lista, cada una con su motivo. O saca una película al azar de los géneros que elijas.",
+    "demoNotice": "Estás usando la lista de demostración. <link>Entra con TMDB</link> para recibir propuestas de tu lista.",
+    "timeLegend": "¿Cuánto tiempo tienes?",
+    "time": {
+      "90": "Hora y media",
+      "120": "2 horas",
+      "150": "2 horas y media",
+      "long": "Toda la noche"
+    },
+    "genresLegend": "Géneros",
+    "genresHint": "Ninguno elegido: todos los géneros. Más de uno: basta con que la película tenga uno.",
+    "mineLabel": "Solo en mis plataformas",
+    "submit": "Proponer",
+    "random": "Una película al azar",
+    "suggestionsTitle": "{time, select, long {Para toda la noche} 90 {Para hora y media} 120 {Para 2 horas} other {Para 2 horas y media}}",
+    "reason": {
+      "mine": "Incluida en {platform}, {duration}{time, select, long {} 90 {: cabe en tu hora y media} 120 {: cabe en tus 2 horas} other {: cabe en tus 2 horas y media}}",
+      "cheap": "{kind, select, free {Gratis} other {En alquiler}} en {platform}, {duration}",
+      "oldest": "De las primeras que pusiste en tu lista, {duration}"
+    },
+    "unknownRuntime": "duración desconocida",
+    "more": "Más propuestas",
+    "restart": "Volver a las primeras",
+    "noMore": "No hay más propuestas.",
+    "none": "Nada de tu lista cabe en {time, select, long {toda la noche} 90 {hora y media} 120 {2 horas} other {2 horas y media}} con estos filtros.",
+    "tryLonger": "Prueba con {time, select, long {toda la noche} 120 {2 horas} other {2 horas y media}}",
+    "randomTitle": "Elegida al azar",
+    "randomFromList": "{count, plural, one {La única película adecuada de tu lista.} other {Elegida entre # películas adecuadas de tu lista.}}",
+    "randomFromTmdb": "Ninguna película adecuada en tu lista: elegida entre {count} películas conocidas de TMDB.",
+    "randomNone": "Ninguna película adecuada, ni siquiera en TMDB. Prueba con menos filtros.",
+    "another": "Otra"
   }
 }

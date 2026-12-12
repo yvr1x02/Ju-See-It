@@ -16,13 +16,8 @@ export const tmdbLanguage: Record<Locale, string> = {
   es: "es-ES",
 };
 
-/** Default country for releases, ratings and streaming platforms (ADR-0004: selectable later). */
-export const defaultRegion: Record<Locale, string> = {
-  it: "IT",
-  en: "US",
-  pl: "PL",
-  es: "ES",
-};
+/** Country for releases, ratings and streaming platforms: Italy for every language (ADR-0004). */
+export const region = "IT";
 
 /** Each language's name in that language, for the language switcher. */
 export const localeNames: Record<Locale, string> = {

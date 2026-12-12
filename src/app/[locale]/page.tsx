@@ -1,63 +1,182 @@
+import Image from "next/image";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { use } from "react";
 import { Greeting } from "@/components/greeting";
-import { TmdbNotConfiguredError } from "@/lib/tmdb/client";
-import { getMovieGenres, type Genre } from "@/lib/tmdb/genres";
+import { MovieCard } from "@/components/movie-card";
+import { MovieRow } from "@/components/movie-row";
+import { TmdbProblem } from "@/components/tmdb-problem";
+import { Link } from "@/i18n/navigation";
+import { watchlistOnMyPlatforms } from "@/lib/home";
 import type { Locale } from "@/lib/locales";
+import { getPreferences } from "@/lib/preferences-server";
+import { getSession } from "@/lib/session-server";
+import { getListPage } from "@/lib/tmdb/account";
+import { getNowPlaying, getReleasesThisWeek, getTrending, type FeaturedMovie } from "@/lib/tmdb/discovery";
+import { getMovieGenres } from "@/lib/tmdb/genres";
+import { tmdbImage } from "@/lib/tmdb/images";
+import { getSubscriptionProviders } from "@/lib/tmdb/movie";
+import { getCountries } from "@/lib/tmdb/providers";
+import type { MovieSummary } from "@/lib/tmdb/types";
 
-// Rebuilt at most every 6 hours (ADR-0003), so a TMDB outage at build time does not stay for 7 days.
-export const revalidate = 21600;
+// The Home (SPEC, section 1). It follows the visitor's country and platforms (cookies), so it is rendered
+// per request; TMDB's answers still come from the shared cache (ADR-0003).
 
-// M0: the shell of the Home. Genres prove the TMDB client, its cache and the interface language end to end.
-async function loadGenres(locale: Locale): Promise<{ genres: Genre[] } | { problem: "notConfigured" | "unavailable" }> {
-  try {
-    return { genres: await getMovieGenres(locale) };
-  } catch (error) {
-    return { problem: error instanceof TmdbNotConfiguredError ? "notConfigured" : "unavailable" };
-  }
-}
+type Settled<T> = { ok: true; value: T } | { ok: false; error: unknown };
+const settle = <T,>(promise: Promise<T>): Promise<Settled<T>> =>
+  promise.then(
+    (value) => ({ ok: true as const, value }),
+    (error: unknown) => ({ ok: false as const, error }),
+  );
 
-export default function HomePage({ params }: PageProps<"/[locale]">) {
-  const { locale } = use(params) as { locale: Locale };
+/** How many watchlist films are checked against the platforms: one request each (ADR-0003). */
+const watchlistCheckLimit = 20;
+
+export default async function HomePage({ params }: PageProps<"/[locale]">) {
+  const { locale: rawLocale } = await params;
+  const locale = rawLocale as Locale;
   setRequestLocale(locale);
-  return <Home locale={locale} />;
-}
-
-async function Home({ locale }: { locale: Locale }) {
+  const { region, platforms } = await getPreferences();
+  const session = await getSession();
   const t = await getTranslations("Home");
-  const result = await loadGenres(locale);
+
+  const [nowPlaying, trending, releases, genres, countries] = await Promise.all([
+    settle(getNowPlaying(region, locale)),
+    settle(getTrending(locale)),
+    settle(getReleasesThisWeek(region, locale)),
+    settle(getMovieGenres(locale)),
+    getCountries(locale).catch(() => []),
+  ]);
+  const country = countries.find((candidate) => candidate.code === region)?.name ?? region;
+  const featured = nowPlaying.ok ? nowPlaying.value.featured : null;
 
   return (
     <div className="flex flex-col gap-12">
-      <section className="flex max-w-3xl flex-col gap-4">
+      <section className="flex max-w-3xl flex-col gap-3">
         <h1 className="font-display text-h1 font-bold">
           <Greeting />
         </h1>
         <p className="text-ink-muted">{t("intro")}</p>
-        <p className="text-small text-ink-muted">{t("comingSoon")}</p>
+        <Link
+          href="/tonight"
+          className="flex min-h-11 items-center gap-2 self-start rounded-control bg-rust px-5 font-semibold text-white no-underline hover:brightness-110"
+        >
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+            <path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" />
+          </svg>
+          {t("tonightCta")}
+        </Link>
       </section>
+
+      {featured ? <Featured movie={featured} /> : null}
+
+      {session && platforms.length ? <WatchlistOnPlatforms locale={locale} region={region} platforms={platforms} /> : null}
+
+      <Row id="now-playing" title={t("nowPlaying", { country })} result={nowPlaying.ok ? { ok: true, value: nowPlaying.value.movies } : nowPlaying} empty={t("noneNowPlaying")} />
+      <Row id="trending" title={t("trending")} result={trending} empty={t("noneTrending")} />
+      <Row id="this-week" title={t("thisWeek", { country })} result={releases} empty={t("noneThisWeek")} />
 
       <section aria-labelledby="genres-title" className="flex flex-col gap-4">
         <h2 id="genres-title" className="font-display text-h2 font-semibold">
           {t("genresTitle")}
         </h2>
-        {"genres" in result ? (
-          <>
-            <p className="text-small text-ink-muted">{t("genresCount", { count: result.genres.length })}</p>
-            <ul className="flex flex-wrap gap-2">
-              {result.genres.map((genre) => (
-                <li key={genre.id} className="rounded-full bg-olive px-4 py-2 text-small font-semibold text-ink">
+        {genres.ok ? (
+          <ul className="flex flex-wrap gap-2">
+            {genres.value.map((genre) => (
+              <li key={genre.id}>
+                <Link
+                  href={`/search?genre=${genre.id}`}
+                  className="flex min-h-11 items-center rounded-full bg-olive px-4 text-small font-semibold text-ink no-underline hover:brightness-125"
+                >
                   {genre.name}
-                </li>
-              ))}
-            </ul>
-          </>
+                </Link>
+              </li>
+            ))}
+          </ul>
         ) : (
-          <p role="status" className="text-ink-muted">
-            {t(result.problem === "notConfigured" ? "genresNotConfigured" : "genresUnavailable")}
-          </p>
+          <TmdbProblem error={genres.error} />
         )}
       </section>
     </div>
+  );
+}
+
+async function Featured({ movie }: { movie: FeaturedMovie }) {
+  const t = await getTranslations("Home");
+  const backdrop = tmdbImage(movie.backdropPath, "w1280");
+  return (
+    <section aria-labelledby="featured-title" className="relative overflow-hidden rounded-card border border-border bg-surface">
+      {backdrop ? (
+        <Image src={backdrop} alt="" fill unoptimized priority sizes="100vw" className="object-cover opacity-40" />
+      ) : (
+        <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-br from-plum via-crimson to-rust opacity-60" />
+      )}
+      <div className="relative flex max-w-2xl flex-col gap-3 bg-gradient-to-r from-bg/90 via-bg/70 to-transparent p-6 sm:p-10">
+        <p className="text-small font-semibold uppercase tracking-wide text-pistachio">{t("featured")}</p>
+        <h2 id="featured-title" className="font-display text-h2 font-bold">
+          {movie.title}
+        </h2>
+        {movie.overview ? <p className="line-clamp-4 text-ink">{movie.overview}</p> : null}
+        <Link
+          href={`/movie/${movie.id}`}
+          aria-label={`${t("featuredCta")}: ${movie.title}`}
+          className="flex min-h-11 items-center self-start rounded-control bg-wine px-5 font-semibold text-white no-underline hover:brightness-110"
+        >
+          {t("featuredCta")}
+        </Link>
+      </div>
+    </section>
+  );
+}
+
+async function Row({ id, title, result, empty }: { id: string; title: string; result: Settled<MovieSummary[]>; empty: string }) {
+  return (
+    <section aria-labelledby={`${id}-title`} className="flex flex-col gap-4">
+      <h2 id={`${id}-title`} className="font-display text-h2 font-semibold">
+        {title}
+      </h2>
+      {!result.ok ? (
+        <TmdbProblem error={result.error} />
+      ) : result.value.length ? (
+        <MovieRow label={title}>
+          {result.value.slice(0, 20).map((movie) => (
+            <MovieCard key={movie.id} movie={movie} />
+          ))}
+        </MovieRow>
+      ) : (
+        <p className="text-ink-muted">{empty}</p>
+      )}
+    </section>
+  );
+}
+
+async function WatchlistOnPlatforms({ locale, region, platforms }: { locale: Locale; region: string; platforms: number[] }) {
+  const t = await getTranslations("Home");
+  const session = await getSession();
+  if (!session) return null;
+  let matches: ReturnType<typeof watchlistOnMyPlatforms<MovieSummary, Awaited<ReturnType<typeof getSubscriptionProviders>>[number]>>;
+  try {
+    const watchlist = (await getListPage(session, "watchlist", locale, 1)).movies.slice(0, watchlistCheckLimit);
+    const providers = await Promise.all(watchlist.map((movie) => getSubscriptionProviders(movie.id, region).catch(() => [])));
+    matches = watchlistOnMyPlatforms(watchlist, providers, platforms);
+  } catch {
+    // The rest of the Home doesn't depend on the list: this row just stays out.
+    return null;
+  }
+  return (
+    <section aria-labelledby="watchlist-title" className="flex flex-col gap-4">
+      <h2 id="watchlist-title" className="font-display text-h2 font-semibold">
+        {t("watchlistOnPlatforms")}
+      </h2>
+      {matches.length ? (
+        <MovieRow label={t("watchlistOnPlatforms")}>
+          {matches.map(({ movie, platform }) => (
+            <MovieCard key={movie.id} movie={movie} note={t("onPlatform", { platform: platform.name })} />
+          ))}
+        </MovieRow>
+      ) : (
+        <p className="text-ink-muted">
+          {t("watchlistNoneOnPlatforms")} <Link href="/list">{t("openList")}</Link>
+        </p>
+      )}
+    </section>
   );
 }
