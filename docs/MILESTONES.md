@@ -4,7 +4,7 @@ Si lavora su **una milestone alla volta**: quella segnata come attiva. Ogni mile
 
 **Regola per ogni milestone:** ogni nuova pagina entra nel controllo di accessibilità (axe, WCAG 2.2 AA) nello stesso commit che la aggiunge, in italiano e in polacco.
 
-**Milestone attiva:** M1 (in revisione nella pull request; M0 resta aperta solo per Vercel e il logo TMDB)
+**Milestone attiva:** M2 (M1 e M2 in revisione nelle pull request; M0 resta aperta solo per Vercel e il logo TMDB)
 
 ## M0 — Fondamenta (lavoro fatto il 2026-12-11; chiusura dopo la pubblicazione su Vercel)
 
@@ -43,6 +43,12 @@ Esito del 2026-12-11:
 - Login TMDB e verifiche di [ADR-0002](adr/0002-lista-su-tmdb.md).
 - La mia lista: Da vedere, Visti, Preferiti; voto, filtri per voto e per piattaforma.
 - Modalità demo.
+
+Esito del 2026-12-11:
+
+- Fatto: login con TMDB (sessione v3, [ADR-0002](adr/0002-lista-su-tmdb.md)), "Accedi con TMDB" ed "Esci" nell'header, il nome dell'account nel saluto ("Buonasera, Julia") senza rendere dinamica la Home (lo chiede il browser a `/api/account`); La mia lista con Da vedere, Visti, Preferiti, filtro per voto (`?rating=8`), pagine, "Togli" con focus sul titolo e annuncio; sulla scheda del film i pulsanti Da vedere e Preferito (`aria-pressed`) e il voto da 0,5 a 10, che toglie il film da Da vedere; modalità demo con una lista pubblica. Il finto TMDB ha la pagina di approvazione e un account per ogni login.
+- **Aperto:** scegliere la lista pubblica per la demo e metterne l'id in `TMDB_DEMO_LIST_ID` su Vercel.
+- Fuori ambito, annotato: il segno "visto / in watchlist" sulle card di Ricerca e Persone (servirebbe una richiesta per film o le liste intere); TMDB v3 non dà le date di aggiunta.
 
 ## M3 — Home
 

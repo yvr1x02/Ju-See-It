@@ -15,6 +15,7 @@ describe("tmdbApiUrl", () => {
 describe("assertRealTmdbOnVercel", () => {
   it("refuses a fake TMDB on Vercel", () => {
     expect(() => assertRealTmdbOnVercel({ VERCEL: "1", TMDB_API_URL: "http://localhost:3998" })).toThrow();
+    expect(() => assertRealTmdbOnVercel({ VERCEL: "1", TMDB_AUTH_URL: "http://localhost:3998/authenticate" })).toThrow();
   });
 
   it("accepts the real TMDB on Vercel and anything locally", () => {

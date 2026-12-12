@@ -28,7 +28,12 @@ export default defineConfig({
     {
       command: `rm -rf .next/cache/fetch-cache && npm run build && npm run start -- --port ${port}`,
       url: `${baseURL}/it`,
-      env: { TMDB_API_URL: `http://localhost:${fakeTmdbPort}`, TMDB_API_READ_TOKEN: e2eToken },
+      env: {
+        TMDB_API_URL: `http://localhost:${fakeTmdbPort}`,
+        TMDB_AUTH_URL: `http://localhost:${fakeTmdbPort}/authenticate`,
+        TMDB_API_READ_TOKEN: e2eToken,
+        TMDB_DEMO_LIST_ID: "7001",
+      },
       reuseExistingServer: false,
       timeout: 180_000,
     },

@@ -1,0 +1,53 @@
+"use client";
+
+import { useTranslations } from "next-intl";
+import { useState, useTransition } from "react";
+import { useRouter } from "@/i18n/navigation";
+import type { ListTab } from "@/lib/list";
+import { AccountActionError, sendMovieAction } from "./account-actions";
+import { useAnnounce } from "./list-status";
+
+// Takes a film out of the list shown. The card then leaves the page: the focus goes to the list's heading
+// and the live region says what happened, as in Anime Tracker.
+export function ListRemoveButton({ movieId, title, tab }: { movieId: number; title: string; tab: ListTab }) {
+  const t = useTranslations("List");
+  const router = useRouter();
+  const announce = useAnnounce();
+  const [pending, startTransition] = useTransition();
+  const [error, setError] = useState("");
+
+  async function remove() {
+    setError("");
+    try {
+      await sendMovieAction(
+        movieId,
+        tab === "watchlist" ? { action: "watchlist", value: false } : tab === "favorites" ? { action: "favorite", value: false } : { action: "unrate" },
+      );
+      announce(t(`removed.${tab}`, { title }));
+      document.getElementById("list-title")?.focus();
+      startTransition(() => router.refresh());
+    } catch (cause) {
+      setError(cause instanceof AccountActionError && cause.reason === "login" ? t("errorLogin") : t("errorAction"));
+    }
+  }
+
+  return (
+    <div className="flex flex-col gap-1">
+      <button
+        type="button"
+        onClick={remove}
+        disabled={pending}
+        // The visible text, then the film: each card's button has its own name.
+        aria-label={`${t(`remove.${tab}`)}: ${title}`}
+        className="min-h-11 self-start rounded-full border border-border-strong px-3 text-small font-semibold text-ink hover:bg-raised disabled:opacity-60"
+      >
+        {t(`remove.${tab}`)}
+      </button>
+      {error ? (
+        <p role="alert" className="text-small text-amber">
+          {error}
+        </p>
+      ) : null}
+    </div>
+  );
+}

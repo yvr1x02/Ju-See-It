@@ -5,11 +5,12 @@ import type { MovieSummary } from "@/lib/tmdb/types";
 import { Poster } from "./poster";
 
 // The whole card is one link, named by the title; the poster is decoration next to it.
-export function MovieCard({ movie, note }: { movie: MovieSummary; note?: string }) {
+// `children` go below the link, for actions on the card (La mia lista).
+export function MovieCard({ movie, note, children }: { movie: MovieSummary; note?: string; children?: React.ReactNode }) {
   const t = useTranslations("Movie");
   const year = yearOf(movie.releaseDate);
   return (
-    <li>
+    <li className="flex flex-col gap-2">
       <Link href={`/movie/${movie.id}`} className="group flex h-full flex-col gap-2 rounded-xl text-ink no-underline">
         <Poster path={movie.posterPath} size="w342" alt="" className="transition-transform group-hover:-translate-y-1 motion-reduce:transition-none motion-reduce:group-hover:translate-y-0" />
         <span className="font-semibold leading-snug group-hover:underline">{movie.title}</span>
@@ -24,6 +25,7 @@ export function MovieCard({ movie, note }: { movie: MovieSummary; note?: string 
         </span>
         {note ? <span className="text-small font-semibold text-pistachio">{note}</span> : null}
       </Link>
+      {children}
     </li>
   );
 }

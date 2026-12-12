@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
 
-const { TmdbError, TmdbNotFoundError, TmdbRateLimitError, unwrap } = await import("./client");
+const { TmdbError, TmdbNotFoundError, TmdbRateLimitError, TmdbUnauthorizedError, unwrap } = await import("./client");
 
 function result(status: number, data?: unknown, headers: Record<string, string> = {}) {
   return { data, response: new Response(null, { status, headers }) };
@@ -15,6 +15,10 @@ describe("unwrap", () => {
 
   it("turns 404 into TmdbNotFoundError", () => {
     expect(() => unwrap(result(404), "il film")).toThrow(TmdbNotFoundError);
+  });
+
+  it("turns 401 into TmdbUnauthorizedError: the session is no longer valid", () => {
+    expect(() => unwrap(result(401), "la lista")).toThrow(TmdbUnauthorizedError);
   });
 
   it("turns 429 into TmdbRateLimitError with Retry-After", () => {

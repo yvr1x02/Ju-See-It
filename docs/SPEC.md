@@ -29,7 +29,7 @@ TMDB non ha stati come AniList: la lista si compone di tre elenchi dell'account.
 - **Segna come visto:** chiede il voto. TMDB non permette "visto senza voto"; se l'utente non vuole votare, il film resta fuori da "Visti" (da verificare in M2 se conviene un voto "senza voto" o una lista TMDB dedicata ai visti).
 - **Voto:** da 0,5 a 10 con passi di 0,5, come TMDB.
 - Quando un film in watchlist riceve un voto, l'app lo toglie dalla watchlist (con annuncio per i lettori di schermo).
-- Niente note e niente data di visione: TMDB non le conserva. Da verificare in M2 se le API v4 danno la data del voto, utile per "visto di recente".
+- Niente note e niente data di visione: TMDB non le conserva. Verificato in M2: con la sessione v3 le liste non danno date, solo l'ordine di aggiunta ([ADR-0002](adr/0002-lista-su-tmdb.md)).
 
 ### Preferenze locali
 
@@ -39,7 +39,7 @@ TMDB non ha stati come AniList: la lista si compone di tre elenchi dell'account.
 ## Con e senza login
 
 - **Senza login** Home, Ricerca, Dettaglio, Persone e Uscite funzionano per intero. "Le mie piattaforme" funziona. Il pulsante "+" delle card spiega che serve l'accesso.
-- La mia lista, Statistiche e "Cosa guardo stasera?" sono in **modalità demo**: una lista pubblica TMDB dimostrativa, in sola lettura, con l'avviso (da verificare in M2 che TMDB esponga una lista pubblica adatta).
+- La mia lista, Statistiche e "Cosa guardo stasera?" sono in **modalità demo**: una lista pubblica TMDB dimostrativa, in sola lettura, con l'avviso. È una lista pubblica TMDB scelta con `TMDB_DEMO_LIST_ID` (verificato in M2).
 - **Con login** si aggiunge e toglie dalla watchlist e dai preferiti, si vota e si toglie il voto.
 - **Login:** autenticazione utente di TMDB gestita dal server Next.js; il token resta in un cookie `__Host-` `HttpOnly`, come in Anime Tracker.
 
@@ -130,7 +130,7 @@ Calcolate dalla lista dei Visti.
 - Propone **2–3 film dalla watchlist** che stanno nel tempo, ognuno con il motivo:
   1. **Sulle tue piattaforme, sta nel tempo:** "Incluso in Netflix, 1 ora e 52 minuti: sta nelle tue 2 ore".
   2. **Gratis o a noleggio, sta nel tempo:** "A noleggio su Apple TV, 1 ora e 40 minuti".
-  3. **Nella lista da tanto:** la seconda riga dice "È nella tua watchlist da 5 mesi", se TMDB dà la data (da verificare in M2).
+  3. **Nella lista da tanto:** la seconda riga dice "È nella tua watchlist da 5 mesi": TMDB v3 non dà la data (verificato in M2), quindi vale l'ordine di aggiunta: "tra i primi che hai messo in watchlist".
 - Filtri rapidi: genere, "solo sulle mie piattaforme" (attivo di default se l'utente ne ha scelte).
 - "Altre proposte" e "Ricomincia dalle prime" come in Anime Tracker.
 - **Niente di adatto:** "Niente nella tua watchlist sta in 1 ora e mezza." con il pulsante per la durata successiva e un invito a "Di tendenza sulle tue piattaforme" (`/discover/movie` con le piattaforme dell'utente e la durata massima).

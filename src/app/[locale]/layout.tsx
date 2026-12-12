@@ -3,6 +3,7 @@ import { Fraunces, Inter } from "next/font/google";
 import { notFound } from "next/navigation";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { AccountMenu } from "@/components/account-menu";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { QueryProvider } from "@/components/query-provider";
 import { QuickSearch } from "@/components/quick-search";
@@ -14,6 +15,8 @@ import "../globals.css";
 // latin-ext for Polish and Spanish (DESIGN).
 const fraunces = Fraunces({ subsets: ["latin", "latin-ext"], display: "swap", variable: "--font-fraunces" });
 const inter = Inter({ subsets: ["latin", "latin-ext"], display: "swap", variable: "--font-inter" });
+
+const navLink = "flex min-h-11 items-center rounded-full px-4 text-small font-semibold text-ink no-underline hover:bg-raised";
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -65,14 +68,21 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
               <div className="flex flex-wrap items-center gap-2">
                 <QuickSearch />
                 <nav aria-label={t("mainNav")}>
-                  <Link
-                    href="/settings"
-                    className="flex min-h-11 items-center rounded-full px-4 text-small font-semibold text-ink no-underline hover:bg-raised"
-                  >
-                    {t("settings")}
-                  </Link>
+                  <ul className="flex items-center">
+                    <li>
+                      <Link href="/list" className={navLink}>
+                        {t("list")}
+                      </Link>
+                    </li>
+                    <li>
+                      <Link href="/settings" className={navLink}>
+                        {t("settings")}
+                      </Link>
+                    </li>
+                  </ul>
                 </nav>
                 <LanguageSwitcher />
+                <AccountMenu />
               </div>
             </div>
           </header>
