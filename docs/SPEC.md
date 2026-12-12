@@ -49,9 +49,9 @@ TMDB non ha stati come AniList: la lista si compone di tre elenchi dell'account.
 
 - **Saluto** (decisione del 2026-12-11, al posto del titolo): "Buongiorno" dalle 5 alle 12, "Buon pomeriggio" dalle 12 alle 18, "Buonasera" dalle 18 alle 5, all'ora del browser, nelle quattro lingue. Con il login, il nome dell'account TMDB: "Buonasera, Julia" (M2).
 - **In evidenza:** il film più popolare tra quelli ora al cinema in Italia.
-- **Ora al cinema** in Italia (`/movie/now_playing`, `region=IT`).
+- **Ora al cinema** in Italia (`/movie/now_playing`, `region=IT`), con ogni film **verificato** sulle sue date di uscita italiane (`/movie/{id}/release_dates`): resta solo se è uscito in sala in Italia (tipo 2 o 3) nelle ultime 8 settimane, e la scheda dice "Al cinema dal …" (richiesta del 2026-12-12).
 - **Di tendenza** questa settimana (`/trending/movie/week`).
-- **In uscita questa settimana:** striscia con i film che escono in Italia nei prossimi 7 giorni, al cinema o in digitale (sostituisce "In onda ora").
+- **Nuovi in streaming in Italia** (richiesta del 2026-12-12, sostituisce "In uscita questa settimana"): uscite digitali in Italia (tipo 4) degli ultimi 45 giorni che sono in abbonamento o gratis su una piattaforma italiana. TMDB non sa quando un film entra in un catalogo, quindi la data di uscita digitale è il segnale migliore; se sono meno di 6, si aggiungono i film usciti negli ultimi 4 mesi che sono già su una piattaforma.
 - **Dalla tua watchlist, ora sulle tue piattaforme** (con login e piattaforme scelte): i film in watchlist inclusi nell'abbonamento di una delle tue piattaforme, al massimo 6, con il logo della piattaforma (sostituisce "Continua a guardare").
 - **Cosa guardo stasera?** subito sotto l'intestazione.
 - **Sfoglia per genere:** i generi di TMDB, ognuno porta alla Ricerca con quel genere.
@@ -59,7 +59,7 @@ TMDB non ha stati come AniList: la lista si compone di tre elenchi dell'account.
 
 ### 2. Ricerca
 
-- Pagina `/it/search?q=` e **ricerca rapida** ⌘K / Ctrl+K come in Anime Tracker, al massimo 8 risultati.
+- Pagina `/it/search?q=` e **ricerca rapida** ⌘K / Ctrl+K come in Anime Tracker, al massimo 8 risultati. Nella pagina i risultati compaiono **mentre scrivi** (dopo una pausa di 350 ms e almeno 2 lettere), senza perdere il cursore; senza JavaScript resta un normale modulo (richiesta del 2026-12-12).
 - Cerca **film e persone** insieme: i film con locandina, titolo e anno; le persone con foto e ruolo noto ("Regista", "Attore", "Attrice").
 - **Filtri della pagina** (facoltativi, combinabili): regista, attore o attrice, genere, decennio, **disponibile su** (una o più piattaforme, solo in abbonamento). Con i filtri la pagina usa `/discover/movie` con `region=IT` e `watch_region=IT`. La pagina mostra solo la barra di ricerca; i filtri stanno in un pannello "Filtri" chiuso, che si apre a richiesta o da solo se l'indirizzo ne usa già (richiesta del 2026-12-12).
 - **Regista e attore insieme:** "film di Sorrentino con Toni Servillo" = `with_crew` + `with_cast`. Poiché `with_crew` vale per ogni ruolo, il risultato si restringe ai film in cui la persona è regista, con i suoi crediti.
@@ -126,6 +126,10 @@ Calcolate dalla lista dei Visti.
 - **La tua watchlist, per piattaforma:** quanti film della watchlist sono in abbonamento su ogni piattaforma, per capire quale abbonamento conviene.
 - **Richieste:** la lista TMDB non porta durata, regista e cast. Serve il dettaglio di ogni film visto (`append_to_response=credits`), con la cache lato server di 7 giorni per film (dati uguali per tutti). Con centinaia di film la prima visita è lenta: la pagina mostra l'avanzamento (da misurare in M6, ADR sulle richieste).
 
+### Orari al cinema (richiesta del 2026-12-12)
+
+- Sulla scheda di un film uscito in sala in Italia nelle ultime 8 settimane, o in uscita entro 2 settimane: link a UCI Cinemas, The Space Cinema e una ricerca "titolo orari cinema" che mostra i cinema vicini. Nessun circuito offre un'API pubblica degli orari, e copiarli dai loro siti violerebbe le loro condizioni: per questo sono link e non orari dentro l'app.
+
 ### 9. Cosa guardo stasera?
 
 - Su telefono niente su e giù (richiesta del 2026-12-12): i generi stanno in un pannello chiuso che dice quanti ne hai scelti, i pulsanti "Proponi" e "Un film a caso" restano in vista sopra la barra in basso, l'invio porta dritto ai risultati e "Un altro" estrae di nuovo restando lì; un link riporta alle scelte.
@@ -136,7 +140,7 @@ Calcolate dalla lista dei Visti.
   3. **Nella lista da tanto:** la seconda riga dice "È nella tua watchlist da 5 mesi": TMDB v3 non dà la data (verificato in M2), quindi vale l'ordine di aggiunta: "tra i primi che hai messo in watchlist".
 - Filtri rapidi: genere, "solo sulle mie piattaforme" (attivo di default se l'utente ne ha scelte).
 - "Altre proposte" e "Ricomincia dalle prime" come in Anime Tracker.
-- **A caso** (richiesta del 2026-12-12): l'utente sceglie uno o più generi e l'app estrae un film a caso tra quelli adatti (dalla watchlist, o da tutto TMDB se la watchlist non ne ha), con "Un altro" per estrarre di nuovo.
+- **A caso** (richiesta del 2026-12-12): l'utente sceglie uno o più generi e l'app estrae un film a caso tra quelli adatti con "Un altro" per estrarre di nuovo. Rivisto il 2026-12-12 perché proponeva sempre gli stessi film: di default estrae tra i film adatti della lista **e** quelli noti di TMDB (una delle prime 5 pagine, scelta dall'estrazione), con la scelta "Solo la mia lista"; "Un altro" non ripropone il film appena uscito.
 - **Niente di adatto:** "Niente nella tua watchlist sta in 1 ora e mezza." con il pulsante per la durata successiva e un invito a "Di tendenza sulle tue piattaforme" (`/discover/movie` con le piattaforme dell'utente e la durata massima).
 
 ### 10. Stessa premessa (richiesta del 2026-12-12)

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { MovieCard, MovieGrid } from "@/components/movie-card";
 import { PersonCard } from "@/components/person-card";
+import { SearchInput } from "@/components/search-input";
 import { TmdbProblem } from "@/components/tmdb-problem";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/lib/locales";
@@ -87,17 +88,10 @@ export default async function SearchPage({ params, searchParams }: PageProps<"/[
     <div className="flex flex-col gap-8">
       <h1 className="font-display text-h1 font-bold">{t("title")}</h1>
 
-      <form key={JSON.stringify(filters)} action="" method="get" role="search" className="flex flex-col gap-3">
+      {/* The key remounts the filters when a link changes them, but not while typing: the bar keeps focus. */}
+      <form key={JSON.stringify({ ...filters, q: "" })} action="" method="get" role="search" className="flex flex-col gap-3">
         <div className="flex gap-2">
-          <input
-            id="q"
-            name="q"
-            type="search"
-            defaultValue={filters.q}
-            aria-label={t("query")}
-            placeholder={t("queryHint")}
-            className="min-h-12 min-w-0 flex-1 rounded-control border border-border-strong bg-surface px-4 text-ink placeholder:text-ink-muted"
-          />
+          <SearchInput defaultValue={filters.q} label={t("query")} placeholder={t("queryHint")} />
           <button type="submit" className="min-h-12 shrink-0 rounded-control bg-wine px-5 font-semibold text-white hover:brightness-110">
             {t("submit")}
           </button>

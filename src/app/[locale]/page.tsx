@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { getTranslations, setRequestLocale } from "next-intl/server";
+import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
 import { Greeting } from "@/components/greeting";
 import { MovieCard } from "@/components/movie-card";
 import { MovieRow } from "@/components/movie-row";
@@ -10,7 +10,7 @@ import type { Locale } from "@/lib/locales";
 import { getPreferences } from "@/lib/preferences-server";
 import { getSession } from "@/lib/session-server";
 import { getListPage } from "@/lib/tmdb/account";
-import { getNowPlaying, getReleasesThisWeek, getTrending, type FeaturedMovie } from "@/lib/tmdb/discovery";
+import { getNewOnStreaming, getNowPlaying, getTrending, type CinemaMovie, type FeaturedMovie } from "@/lib/tmdb/discovery";
 import { getMovieGenres } from "@/lib/tmdb/genres";
 import { tmdbImage } from "@/lib/tmdb/images";
 import { getSubscriptionProviders } from "@/lib/tmdb/movie";
@@ -38,10 +38,10 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
   const session = await getSession();
   const t = await getTranslations("Home");
 
-  const [nowPlaying, trending, releases, genres, countries] = await Promise.all([
+  const [nowPlaying, trending, streaming, genres, countries] = await Promise.all([
     settle(getNowPlaying(region, locale)),
     settle(getTrending(locale)),
-    settle(getReleasesThisWeek(region, locale)),
+    settle(getNewOnStreaming(region, locale)),
     settle(getMovieGenres(locale)),
     getCountries(locale).catch(() => []),
   ]);
@@ -72,7 +72,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
 
       <Row id="now-playing" title={t("nowPlaying", { country })} result={nowPlaying.ok ? { ok: true, value: nowPlaying.value.movies } : nowPlaying} empty={t("noneNowPlaying")} />
       <Row id="trending" title={t("trending")} result={trending} empty={t("noneTrending")} />
-      <Row id="this-week" title={t("thisWeek", { country })} result={releases} empty={t("noneThisWeek")} />
+      <Row id="new-on-streaming" title={t("newOnStreaming", { country })} result={streaming} empty={t("noneNewOnStreaming")} />
 
       <section aria-labelledby="genres-title" className="flex flex-col gap-4">
         <h2 id="genres-title" className="font-display text-h2 font-semibold">
@@ -127,7 +127,11 @@ async function Featured({ movie }: { movie: FeaturedMovie }) {
   );
 }
 
-async function Row({ id, title, result, empty }: { id: string; title: string; result: Settled<MovieSummary[]>; empty: string }) {
+async function Row({ id, title, result, empty }: { id: string; title: string; result: Settled<(MovieSummary | CinemaMovie)[]>; empty: string }) {
+  const t = await getTranslations("Home");
+  const format = await getFormatter();
+  // Dates without a time: shown as the calendar day TMDB gives, whatever the time zone.
+  const day = (date: string) => format.dateTime(new Date(`${date}T00:00:00Z`), { day: "numeric", month: "short", timeZone: "UTC" });
   return (
     <section aria-labelledby={`${id}-title`} className="flex flex-col gap-4">
       <h2 id={`${id}-title`} className="font-display text-h2 font-semibold">
@@ -138,7 +142,7 @@ async function Row({ id, title, result, empty }: { id: string; title: string; re
       ) : result.value.length ? (
         <MovieRow label={title}>
           {result.value.slice(0, 20).map((movie) => (
-            <MovieCard key={movie.id} movie={movie} />
+            <MovieCard key={movie.id} movie={movie} note={"inCinemasSince" in movie ? t("inCinemasSince", { date: day(movie.inCinemasSince) }) : undefined} />
           ))}
         </MovieRow>
       ) : (

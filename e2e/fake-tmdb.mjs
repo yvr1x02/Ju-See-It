@@ -52,6 +52,8 @@ const people = {
   },
 };
 
+const daysFromNow = (days) => new Date(Date.now() + days * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+
 const movies = {
   101: {
     id: 101,
@@ -65,7 +67,8 @@ const movies = {
     vote_count: 1840,
     directors: [201],
     cast: [[202, "Luca"]],
-    release_dates: { IT: [{ type: 3, certification: "T", release_date: "2021-04-09T00:00:00.000Z" }] },
+    // In Italian cinemas since 20 days ago: "Ora al cinema" and the showtimes.
+    release_dates: { IT: [{ type: 3, certification: "T", release_date: `${daysFromNow(-20)}T00:00:00.000Z` }] },
     providers: {
       IT: { flatrate: offer(337, 8), rent: offer(2), buy: offer(2) },
       PL: { flatrate: offer(119) },
@@ -133,7 +136,8 @@ movies[105] = {
   title: { "it-IT": "Tutti a tavola", "en-US": "Everyone to the Table" },
   original_title: "Tutti a tavola",
   overview: { "it-IT": "Una cena di famiglia che va storta.", "en-US": "A family dinner that goes wrong." },
-  release_date: "2012-06-01",
+  // New on streaming in Italy: a digital release 10 days ago.
+  release_date: daysFromNow(-10),
   runtime: 88,
   genres: [2],
   vote_average: 6.4,
@@ -354,7 +358,8 @@ function route(url) {
     const query = params.get("query") ?? "";
     return page(Object.values(people).filter((person) => matches(person.name, query)).map(personSummary));
   }
-  if (path === "/3/discover/movie") return page(discover(params, language));
+  // One page is enough for the invented films: later pages are empty, as past the end on TMDB.
+  if (path === "/3/discover/movie") return page(Number(params.get("page") ?? 1) > 1 ? [] : discover(params, language));
   if (path === "/3/movie/now_playing") return page([101, 103].map((id) => movieSummary(movies[id], language)));
   if (path === "/3/trending/movie/week") return page([103, 101, 102].map((id) => movieSummary(movies[id], language)));
   if (path === `/3/list/${demoListId}`) {

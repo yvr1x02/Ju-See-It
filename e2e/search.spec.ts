@@ -9,7 +9,19 @@ test.describe("search page", () => {
     await expect(page.getByText("Stella polare")).toHaveCount(0);
   });
 
-  test("filters by director, keeping only the films they directed", async ({ page }) => {
+  test("results appear while typing, and the bar keeps the focus", async ({ page }) => {
+    await page.goto("/it/search");
+    const bar = page.getByRole("searchbox", { name: "Titolo o nome" });
+    await bar.pressSequentially("stel", { delay: 40 });
+    await expect(page).toHaveURL(/q=stel/);
+    await expect(page.getByRole("status")).toHaveText("1 risultato per «stel»");
+    await expect(bar).toBeFocused();
+    await bar.pressSequentially("la");
+    await expect(page.getByRole("status")).toHaveText("1 risultato per «stella»");
+    await expect(bar).toHaveValue("stella");
+  });
+
+    test("filters by director, keeping only the films they directed", async ({ page }) => {
     await page.goto("/it/search");
     // Only the search bar shows; the filters open on request.
     await expect(page.getByLabel("Regista")).toBeHidden();

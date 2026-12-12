@@ -28,17 +28,18 @@
     "genresTitle": "Browse by genre",
     "nowPlaying": "Now in cinemas in {country}",
     "trending": "Trending this week",
-    "thisWeek": "Out this week in {country}",
     "noneNowPlaying": "No films in cinemas right now.",
     "noneTrending": "No trending films right now.",
-    "noneThisWeek": "No releases in the next 7 days.",
     "featured": "In the spotlight at the cinema",
     "featuredCta": "See the film",
     "watchlistOnPlatforms": "From your watchlist, now on your platforms",
     "onPlatform": "On {platform}",
     "watchlistNoneOnPlatforms": "None of your watchlist films is on your platforms yet.",
     "openList": "Open your list",
-    "tonightCta": "What shall I watch tonight?"
+    "tonightCta": "What shall I watch tonight?",
+    "newOnStreaming": "New on streaming in {country}",
+    "noneNewOnStreaming": "Nothing new on streaming right now.",
+    "inCinemasSince": "In cinemas since {date}"
   },
   "NotFound": {
     "title": "Page not found",
@@ -68,7 +69,10 @@
     "recommended": "Similar films",
     "samePremise": "Same premise",
     "samePremiseHint": "Films linked by the same narrative device, even across genres. The link comes from TMDB keywords.",
-    "premiseLink": "Link:"
+    "premiseLink": "Link:",
+    "showtimes": "Cinema showtimes",
+    "showtimesHint": "Cinemas don't share their showtimes with other apps: find them on the chain's site or with a search near you.",
+    "showtimesSearch": "Search showtimes near you"
   },
   "Person": {
     "department": "{department, select, Directing {Directing} Acting {Acting} Writing {Writing} Production {Production} Sound {Music and sound} Camera {Cinematography} Editing {Editing} other {{department}}}",
@@ -286,6 +290,13 @@
     "another": "Another one",
     "genresChosen": "{count, plural, other {# chosen}}",
     "genresAll": "all",
-    "changeChoices": "↑ Change time and genres"
+    "changeChoices": "↑ Change time and genres",
+    "sourceLegend": "Random film from",
+    "source": {
+      "all": "All films",
+      "list": "Only my list"
+    },
+    "randomFromAll": "{count, plural, one {The only suitable film.} other {Drawn from # suitable films, from your list and TMDB.}}",
+    "inList": "It's on your watchlist."
   }
 }

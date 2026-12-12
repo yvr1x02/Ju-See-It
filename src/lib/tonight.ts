@@ -3,7 +3,20 @@
 export const timeChoices = ["90", "120", "150", "long"] as const;
 export type TimeChoice = (typeof timeChoices)[number];
 
-export type TonightQuery = { time: TimeChoice; genres: number[]; mine: boolean; round: number; seed: number | null };
+/** Where "Un film a caso" draws from: all well-known films (with the list's) or only the list. */
+export const drawSources = ["all", "list"] as const;
+export type DrawSource = (typeof drawSources)[number];
+
+export type TonightQuery = {
+  time: TimeChoice;
+  genres: number[];
+  mine: boolean;
+  round: number;
+  seed: number | null;
+  source: DrawSource;
+  /** The film drawn last: "Un altro" does not draw it again. */
+  skip: number | null;
+};
 
 type Params = Record<string, string | string[] | undefined>;
 const all = (value: string | string[] | undefined) => (Array.isArray(value) ? value : value === undefined ? [] : [value]);
@@ -17,12 +30,15 @@ export function parseTonightQuery(params: Params, hasPlatforms: boolean): Tonigh
   const mineParam = all(params.mine).at(-1);
   const round = Number(first(params.round));
   const seed = Number(first(params.seed));
+  const skip = Number(first(params.skip));
   return {
     time,
     genres,
     mine: hasPlatforms && (mineParam === undefined ? true : mineParam === "1"),
     round: Number.isInteger(round) && round >= 0 && round < 50 ? round : 0,
     seed: Number.isInteger(seed) && seed > 0 && seed < 2 ** 31 ? seed : null,
+    source: drawSources.find((source) => source === first(params.source)) ?? "all",
+    skip: Number.isInteger(skip) && skip > 0 ? skip : null,
   };
 }
 
@@ -112,4 +128,30 @@ export function seeded(seed: number): () => number {
 export function pickRandom<T>(items: T[], seed: number): T | null {
   if (!items.length) return null;
   return items[Math.floor(seeded(seed)() * items.length)];
+}
+
+/** TMDB pages a draw may come from: 5 pages of 20 well-known films, one per draw, chosen by the seed. */
+export const randomPages = 5;
+export function randomPage(seed: number): number {
+  return 1 + (seed % randomPages);
+}
+
+export type DrawEntry<M> = { movie: M; inList: boolean };
+
+/**
+ * The films a draw picks from: the list's films and TMDB's, without duplicates, and without the film
+ * drawn last when there is anything else.
+ */
+export function drawPool<M extends { id: number }>(list: M[], tmdb: M[], skip: number | null): DrawEntry<M>[] {
+  const seen = new Set<number>();
+  const pool: DrawEntry<M>[] = [];
+  for (const [movies, inList] of [[list, true], [tmdb, false]] as const) {
+    for (const movie of movies) {
+      if (seen.has(movie.id)) continue;
+      seen.add(movie.id);
+      pool.push({ movie, inList });
+    }
+  }
+  const fresh = pool.filter((entry) => entry.movie.id !== skip);
+  return fresh.length ? fresh : pool;
 }

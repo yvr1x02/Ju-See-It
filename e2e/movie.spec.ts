@@ -55,7 +55,17 @@ test.describe("movie page", () => {
     await expect(row.getByText("based on novel or book")).toHaveCount(0);
   });
 
-  test("an unknown film is a 404", async ({ page }) => {
+  test("a film in cinemas links to the showtimes; an old one does not", async ({ page }) => {
+    await page.goto("/it/movie/101");
+    const showtimes = page.getByRole("region", { name: "Orari al cinema" });
+    await expect(showtimes.getByRole("link", { name: "UCI Cinemas" })).toHaveAttribute("href", "https://ucicinemas.it/");
+    await expect(showtimes.getByRole("link", { name: "The Space Cinema" })).toBeVisible();
+    await expect(showtimes.getByRole("link", { name: "Cerca gli orari vicino a te" })).toHaveAttribute("href", /google\.com\/search\?q=La\+stella/);
+    await page.goto("/it/movie/103");
+    await expect(page.getByRole("region", { name: "Orari al cinema" })).toHaveCount(0);
+  });
+
+    test("an unknown film is a 404", async ({ page }) => {
     const response = await page.goto("/it/movie/999");
     expect(response?.status()).toBe(404);
   });

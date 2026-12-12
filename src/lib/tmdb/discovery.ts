@@ -1,5 +1,5 @@
 import "server-only";
-import { weekRange, pickFeatured } from "@/lib/home";
+import { cinemaReleaseNow, pickFeatured, recentRange } from "@/lib/home";
 import { tmdbLanguage, type Locale } from "@/lib/locales";
 import { cacheFor, tmdbClient, unwrap } from "./client";
 import { compact, toMovieSummary, type MovieSummary } from "./types";
@@ -10,19 +10,46 @@ type RawMovie = Parameters<typeof toMovieSummary>[0] & { popularity?: number; ba
 
 export type FeaturedMovie = MovieSummary & { backdropPath: string | null; overview: string };
 
-export async function getNowPlaying(region: string, locale: Locale): Promise<{ movies: MovieSummary[]; featured: FeaturedMovie | null }> {
+export type CinemaMovie = MovieSummary & { inCinemasSince: string };
+
+/** The film's release dates, shared with the movie page's own request (same URL, same cache). */
+async function releaseDates(id: number) {
+  const data = unwrap(
+    await tmdbClient(cacheFor.sixHours).GET("/3/movie/{movie_id}/release_dates", { params: { path: { movie_id: id } } }),
+    "le date di uscita",
+  );
+  return data.results;
+}
+
+/**
+ * In cinemas in the country: TMDB's "now playing", each film checked against its own release dates in
+ * the country (cinema, in the last weeks), so a film released only elsewhere or long ago is left out.
+ * 1 + 20 requests, shared cache 6 hours (ADR-0003).
+ */
+export async function getNowPlaying(
+  region: string,
+  locale: Locale,
+  today = new Date(),
+): Promise<{ movies: CinemaMovie[]; featured: (FeaturedMovie & { inCinemasSince: string }) | null }> {
   const data = unwrap(
     await tmdbClient(cacheFor.sixHours).GET("/3/movie/now_playing", {
       params: { query: { language: tmdbLanguage[locale], region, page: 1 } },
     }),
     "i film al cinema",
   );
-  const raw = ((data.results ?? []) as RawMovie[]).filter((movie) => !movie.adult);
-  const best = pickFeatured(raw);
-  const summary = best ? toMovieSummary(best) : null;
+  const raw = ((data.results ?? []) as RawMovie[]).filter((movie) => !movie.adult && typeof movie.id === "number");
+  const since = await Promise.all(raw.map((movie) => releaseDates(movie.id!).then((dates) => cinemaReleaseNow(dates, region, today)).catch(() => null)));
+  const confirmed = raw.flatMap((movie, index) => {
+    const summary = toMovieSummary(movie);
+    return summary && since[index] ? [{ raw: movie, movie: { ...summary, inCinemasSince: since[index]! } }] : [];
+  });
+  const best = pickFeatured(confirmed.map(({ raw: movie }) => movie));
+  const featured = confirmed.find(({ raw: movie }) => movie === best);
   return {
-    movies: compact(raw.map(toMovieSummary)),
-    featured: best && summary ? { ...summary, backdropPath: best.backdrop_path ?? null, overview: best.overview?.trim() ?? "" } : null,
+    movies: confirmed.map(({ movie }) => movie),
+    featured: featured
+      ? { ...featured.movie, backdropPath: featured.raw.backdrop_path ?? null, overview: featured.raw.overview?.trim() ?? "" }
+      : null,
   };
 }
 
@@ -36,28 +63,49 @@ export async function getTrending(locale: Locale): Promise<MovieSummary[]> {
   return compact(((data.results ?? []) as RawMovie[]).map(toMovieSummary));
 }
 
+/** How far back "Nuovi in streaming" looks. */
+export const streamingDays = 45;
+
 /**
- * Films coming out in the country in the next 7 days, in cinemas (types 2, 3) or digital (4), most popular
- * first. "Today" is the server's UTC day: at most a few hours off the visitor's.
+ * New on streaming in the country: digital releases (type 4) of the last weeks that are on a
+ * subscription or free platform there. TMDB has no "added to Netflix on" date, so the release date is
+ * the best signal; when the country has too few digital dates, recent films on a platform fill in.
  */
-export async function getReleasesThisWeek(region: string, locale: Locale, today = new Date()): Promise<MovieSummary[]> {
-  const { from, to } = weekRange(today);
-  const data = unwrap(
-    await tmdbClient(cacheFor.sixHours).GET("/3/discover/movie", {
+export async function getNewOnStreaming(region: string, locale: Locale, today = new Date()): Promise<MovieSummary[]> {
+  const client = tmdbClient(cacheFor.sixHours);
+  const common = {
+    include_adult: false,
+    language: tmdbLanguage[locale],
+    sort_by: "popularity.desc" as const,
+    watch_region: region,
+    with_watch_monetization_types: "flatrate|free|ads",
+  };
+  const recent = recentRange(today, streamingDays);
+  const digital = unwrap(
+    await client.GET("/3/discover/movie", {
       params: {
         query: {
-          include_adult: false,
-          language: tmdbLanguage[locale],
+          ...common,
           region,
-          sort_by: "popularity.desc",
-          "release_date.gte": from,
-          "release_date.lte": to,
-          // The schema types it as one number, but TMDB documents "|" for OR between types.
-          with_release_type: "2|3|4" as unknown as number,
+          "release_date.gte": recent.from,
+          "release_date.lte": recent.to,
+          // The schema types it as one number; TMDB takes the type as given.
+          with_release_type: 4,
         },
       },
     }),
-    "le uscite della settimana",
+    "le novità in streaming",
   );
-  return compact(((data.results ?? []) as RawMovie[]).map(toMovieSummary));
+  const movies = compact(((digital.results ?? []) as RawMovie[]).map(toMovieSummary));
+  if (movies.length >= 6) return movies;
+
+  const older = recentRange(today, 120);
+  const filler = unwrap(
+    await client.GET("/3/discover/movie", {
+      params: { query: { ...common, "primary_release_date.gte": older.from, "primary_release_date.lte": older.to } },
+    }),
+    "le novità in streaming",
+  );
+  const seen = new Set(movies.map((movie) => movie.id));
+  return [...movies, ...compact(((filler.results ?? []) as RawMovie[]).map(toMovieSummary)).filter((movie) => !seen.has(movie.id))];
 }

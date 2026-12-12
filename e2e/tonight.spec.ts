@@ -31,6 +31,7 @@ test.describe("without login, on the demo list", () => {
     await page.locator("summary", { hasText: "Generi" }).click();
     await page.getByRole("checkbox", { name: "Dramma" }).check();
     await page.getByRole("radio", { name: "Serata intera" }).check();
+    await page.getByRole("radio", { name: "Solo la mia lista" }).check();
     await page.getByRole("button", { name: "Un film a caso" }).click();
     await expect(page).toHaveURL(/seed=\d+/);
     const draw = page.getByRole("region", { name: "Estratto a caso" });
@@ -40,10 +41,21 @@ test.describe("without login, on the demo list", () => {
   });
 
   test("when the list has nothing, draws from TMDB", async ({ page }) => {
-    await page.goto("/it/tonight?time=90&genre=2&seed=7");
+    await page.goto("/it/tonight?time=90&genre=2&seed=7&source=list");
     const draw = page.getByRole("region", { name: "Estratto a caso" });
     await expect(draw.getByText("Nessun film adatto nella tua lista: estratto tra 1 film noti di TMDB.")).toBeVisible();
     await expect(draw.getByRole("link", { name: /Tutti a tavola/ })).toBeVisible();
+  });
+
+  test("by default draws from the list and TMDB together, and never the same film twice in a row", async ({ page }) => {
+    // Drama for a whole evening: La stella del mattino (list) and the drama films of the fake TMDB.
+    await page.goto("/it/tonight?time=long&genre=3&seed=11");
+    const draw = page.getByRole("region", { name: "Estratto a caso" });
+    await expect(draw.getByText(/dalla tua lista e da TMDB/)).toBeVisible();
+    const first = await draw.getByRole("listitem").getByRole("link").first().getAttribute("href");
+    await draw.getByRole("link", { name: "Un altro" }).click();
+    await expect(page).toHaveURL(/skip=\d+/);
+    await expect(draw.getByRole("listitem").getByRole("link").first()).not.toHaveAttribute("href", first!);
   });
 });
 
@@ -57,7 +69,7 @@ test.describe("on a phone", () => {
     await page.getByRole("button", { name: "Un film a caso" }).click();
     await expect(page).toHaveURL(/seed=\d+.*#results$/);
     const draw = page.getByRole("region", { name: "Estratto a caso" });
-    await expect(draw.getByRole("link", { name: /La stella del mattino/ })).toBeInViewport();
+    await expect(draw.getByRole("listitem").getByRole("link").first()).toBeInViewport();
     await expect(draw.getByRole("link", { name: "Un altro" })).toHaveAttribute("href", /#results$/);
   });
 });

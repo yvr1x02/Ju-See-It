@@ -9,6 +9,36 @@ export function weekRange(today: Date): { from: string; to: string } {
   return { from: day(0), to: day(6) };
 }
 
+/** The last `days` days up to today, as TMDB's YYYY-MM-DD dates ("Nuovi in streaming"). */
+export function recentRange(today: Date, days: number): { from: string; to: string } {
+  const day = (offset: number) => new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate() + offset)).toISOString().slice(0, 10);
+  return { from: day(-days), to: day(0) };
+}
+
+/** How long after its release a film still counts as "al cinema". */
+export const cinemaWeeks = 8;
+
+type CountryReleases = { iso_3166_1?: string; release_dates?: { type?: number; release_date?: string }[] }[];
+
+/**
+ * The film's cinema release in the country (types 2 and 3: limited or wide) if it came out in the last
+ * `cinemaWeeks` weeks, else null: TMDB's "now playing" is checked against the country's own dates.
+ */
+export function cinemaReleaseNow(results: CountryReleases | undefined, region: string, today: Date): string | null {
+  const dates = results?.find((entry) => entry.iso_3166_1 === region)?.release_dates ?? [];
+  const now = today.getTime();
+  const earliest = now - cinemaWeeks * 7 * 24 * 60 * 60 * 1000;
+  const found = dates
+    .filter((entry) => (entry.type === 2 || entry.type === 3) && entry.release_date)
+    .map((entry) => entry.release_date!)
+    .filter((date) => {
+      const time = Date.parse(date);
+      return time <= now && time >= earliest;
+    })
+    .sort();
+  return found[0]?.slice(0, 10) ?? null;
+}
+
 type Popular = { popularity?: number; backdrop_path?: string | null };
 
 /** The film in the spotlight: the most popular in cinemas that has a wide image to show. */

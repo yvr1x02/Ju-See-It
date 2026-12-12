@@ -10,7 +10,7 @@ import { TmdbProblem } from "@/components/tmdb-problem";
 import { WhereToWatch } from "@/components/where-to-watch";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/lib/locales";
-import { yearOf } from "@/lib/movie-facts";
+import { inCinemaWindow, showtimeLinks, yearOf } from "@/lib/movie-facts";
 import { getPreferences } from "@/lib/preferences-server";
 import { getSession } from "@/lib/session-server";
 import { getAccountStates } from "@/lib/tmdb/account";
@@ -151,6 +151,28 @@ export default async function MoviePage({ params }: PageProps<"/[locale]/movie/[
         hasPlatforms={platforms.length > 0}
         notStreamingNote={nextCinema ? t("inCinemasFrom", { date: day(nextCinema.date) }) : null}
       />
+
+      {inCinemaWindow(movie.releases, today) ? (
+        <section aria-labelledby="showtimes-title" className="flex flex-col gap-3 rounded-card border border-border bg-surface p-5">
+          <h2 id="showtimes-title" className="font-display text-h2 font-semibold">
+            {t("showtimes")}
+          </h2>
+          <p className="text-small text-ink-muted">{t("showtimesHint")}</p>
+          <ul className="flex flex-wrap gap-2">
+            {showtimeLinks(movie.title).map((site) => (
+              <li key={site.name}>
+                <a
+                  href={site.href}
+                  rel="noopener noreferrer"
+                  className="flex min-h-11 items-center rounded-full border border-border-strong px-4 text-small font-semibold text-ink no-underline hover:bg-raised"
+                >
+                  {site.name === "Google" ? t("showtimesSearch") : site.name}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
 
       <section aria-labelledby="overview-title" className="flex max-w-3xl flex-col gap-3">
         <h2 id="overview-title" className="font-display text-h2 font-semibold">

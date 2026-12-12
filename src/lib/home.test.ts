@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { pickFeatured, watchlistOnMyPlatforms, weekRange } from "./home";
+import { cinemaReleaseNow, pickFeatured, recentRange, watchlistOnMyPlatforms, weekRange } from "./home";
 
 describe("weekRange", () => {
   it("covers today and the next six days", () => {
@@ -47,5 +47,29 @@ describe("watchlistOnMyPlatforms", () => {
 
   it("is empty without platforms", () => {
     expect(watchlistOnMyPlatforms(["a"], [[netflix]], [])).toEqual([]);
+  });
+});
+
+describe("recentRange", () => {
+  it("goes back the given days, up to today", () => {
+    expect(recentRange(new Date("2026-01-10T12:00:00Z"), 45)).toEqual({ from: "2025-11-26", to: "2026-01-10" });
+  });
+});
+
+describe("cinemaReleaseNow", () => {
+  const today = new Date("2026-12-12T12:00:00Z");
+  const it_ = (type: number, date: string) => [{ iso_3166_1: "IT", release_dates: [{ type, release_date: `${date}T00:00:00.000Z` }] }];
+
+  it("keeps a cinema release in Italy of the last weeks", () => {
+    expect(cinemaReleaseNow(it_(3, "2026-12-04"), "IT", today)).toBe("2026-12-04");
+    expect(cinemaReleaseNow(it_(2, "2026-11-01"), "IT", today)).toBe("2026-11-01");
+  });
+
+  it("drops old, future, digital and foreign releases", () => {
+    expect(cinemaReleaseNow(it_(3, "2026-09-01"), "IT", today)).toBeNull();
+    expect(cinemaReleaseNow(it_(3, "2026-12-20"), "IT", today)).toBeNull();
+    expect(cinemaReleaseNow(it_(4, "2026-12-04"), "IT", today)).toBeNull();
+    expect(cinemaReleaseNow([{ iso_3166_1: "US", release_dates: [{ type: 3, release_date: "2026-12-04" }] }], "IT", today)).toBeNull();
+    expect(cinemaReleaseNow(undefined, "IT", today)).toBeNull();
   });
 });

@@ -29,6 +29,29 @@ export function releasesFor(results: ReleaseDates | undefined, region: string): 
   return releases;
 }
 
+/**
+ * Whether to offer cinema showtimes: the film came out in the country's cinemas in the last 8 weeks or
+ * comes out within 2 weeks. Dates are YYYY-MM-DD, so they compare as strings.
+ */
+export function inCinemaWindow(releases: Release[], today: string): boolean {
+  const shift = (days: number) => {
+    const date = new Date(`${today}T00:00:00Z`);
+    date.setUTCDate(date.getUTCDate() + days);
+    return date.toISOString().slice(0, 10);
+  };
+  const cinema = releases.find((release) => release.kind === "cinema");
+  return Boolean(cinema && cinema.date >= shift(-56) && cinema.date <= shift(14));
+}
+
+/** Where to look for showtimes: no cinema chain has a public API, so the app links to their sites. */
+export function showtimeLinks(title: string): { name: string; href: string }[] {
+  return [
+    { name: "UCI Cinemas", href: "https://ucicinemas.it/" },
+    { name: "The Space Cinema", href: "https://www.thespacecinema.it/" },
+    { name: "Google", href: `https://www.google.com/search?${new URLSearchParams({ q: `${title} orari cinema` })}` },
+  ];
+}
+
 type Video = { site?: string; type?: string; key?: string; official?: boolean; iso_639_1?: string };
 
 /** The YouTube trailer to link: official first, then any trailer, then a teaser. */

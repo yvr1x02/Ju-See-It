@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { eligible, fitsTime, parseTonightQuery, pickRandom, suggest, type Candidate } from "./tonight";
+import { drawPool, eligible, fitsTime, parseTonightQuery, pickRandom, randomPage, randomPages, suggest, type Candidate } from "./tonight";
 
 const netflix = { id: 8, name: "Netflix" };
 const disney = { id: 337, name: "Disney Plus" };
@@ -12,19 +12,29 @@ function film(id: number, runtime: number | null, extra: Partial<Candidate> = {}
 
 describe("parseTonightQuery", () => {
   it("defaults to 2 hours, all genres, and the user's platforms when there are some", () => {
-    expect(parseTonightQuery({}, true)).toEqual({ time: "120", genres: [], mine: true, round: 0, seed: null });
+    expect(parseTonightQuery({}, true)).toEqual({ time: "120", genres: [], mine: true, round: 0, seed: null, source: "all", skip: null });
     expect(parseTonightQuery({}, false).mine).toBe(false);
   });
 
   it("reads the choices and drops bad values", () => {
-    expect(parseTonightQuery({ time: "long", genre: ["18", "18", "x", "35"], mine: "0", round: "2", seed: "42" }, true)).toEqual({
+    expect(parseTonightQuery({ time: "long", genre: ["18", "18", "x", "35"], mine: "0", round: "2", seed: "42", source: "list", skip: "7" }, true)).toEqual({
       time: "long",
       genres: [18, 35],
       mine: false,
       round: 2,
       seed: 42,
+      source: "list",
+      skip: 7,
     });
-    expect(parseTonightQuery({ time: "45", round: "-1", seed: "0" }, false)).toEqual({ time: "120", genres: [], mine: false, round: 0, seed: null });
+    expect(parseTonightQuery({ time: "45", round: "-1", seed: "0" }, false)).toEqual({
+      time: "120",
+      genres: [],
+      mine: false,
+      round: 0,
+      seed: null,
+      source: "all",
+      skip: null,
+    });
   });
 });
 
@@ -76,5 +86,30 @@ describe("pickRandom", () => {
     expect(pickRandom(items, 42)).toBe(pickRandom(items, 42));
     expect(new Set([1, 2, 3, 4, 5, 6, 7, 8].map((seed) => pickRandom(items, seed))).size).toBeGreaterThan(1);
     expect(pickRandom([], 1)).toBeNull();
+  });
+});
+
+describe("drawPool", () => {
+  const m = (id: number) => ({ id });
+
+  it("joins the list and TMDB without duplicates, marking the list's films", () => {
+    expect(drawPool([m(1), m(2)], [m(2), m(3)], null)).toEqual([
+      { movie: m(1), inList: true },
+      { movie: m(2), inList: true },
+      { movie: m(3), inList: false },
+    ]);
+  });
+
+  it("leaves out the film drawn last, unless it is the only one", () => {
+    expect(drawPool([m(1)], [m(3)], 1).map((entry) => entry.movie.id)).toEqual([3]);
+    expect(drawPool([m(1)], [], 1).map((entry) => entry.movie.id)).toEqual([1]);
+  });
+});
+
+describe("randomPage", () => {
+  it("spreads draws over the first TMDB pages", () => {
+    const pages = new Set(Array.from({ length: 20 }, (_, seed) => randomPage(seed + 1)));
+    expect(pages.size).toBe(randomPages);
+    expect(Math.min(...pages)).toBe(1);
   });
 });

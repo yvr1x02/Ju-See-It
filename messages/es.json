@@ -28,17 +28,18 @@
     "genresTitle": "Explorar por género",
     "nowPlaying": "Ahora en cines en {country}",
     "trending": "Tendencia esta semana",
-    "thisWeek": "Estrenos de esta semana en {country}",
     "noneNowPlaying": "No hay películas en cines ahora mismo.",
     "noneTrending": "No hay películas en tendencia ahora mismo.",
-    "noneThisWeek": "No hay estrenos en los próximos 7 días.",
     "featured": "Destacada en cines",
     "featuredCta": "Ver la película",
     "watchlistOnPlatforms": "De tu lista por ver, ahora en tus plataformas",
     "onPlatform": "En {platform}",
     "watchlistNoneOnPlatforms": "Por ahora ninguna película de tu lista está en tus plataformas.",
     "openList": "Abre tu lista",
-    "tonightCta": "¿Qué veo esta noche?"
+    "tonightCta": "¿Qué veo esta noche?",
+    "newOnStreaming": "Novedades en streaming en {country}",
+    "noneNewOnStreaming": "Ahora mismo no hay novedades en streaming.",
+    "inCinemasSince": "En cines desde el {date}"
   },
   "NotFound": {
     "title": "Página no encontrada",
@@ -68,7 +69,10 @@
     "recommended": "Películas similares",
     "samePremise": "Misma premisa",
     "samePremiseHint": "Películas unidas por el mismo recurso narrativo, también de otros géneros. El vínculo sale de las palabras clave de TMDB, en inglés.",
-    "premiseLink": "Vínculo:"
+    "premiseLink": "Vínculo:",
+    "showtimes": "Horarios en cines",
+    "showtimesHint": "Los cines no comparten sus horarios con otras apps: los encuentras en la web de la cadena o buscando cerca de ti.",
+    "showtimesSearch": "Buscar horarios cerca de ti"
   },
   "Person": {
     "department": "{department, select, Directing {Dirección} Acting {Interpretación} Writing {Guion} Production {Producción} Sound {Música y sonido} Camera {Fotografía} Editing {Montaje} other {{department}}}",
@@ -286,6 +290,13 @@
     "another": "Otra",
     "genresChosen": "{count, plural, one {# elegido} other {# elegidos}}",
     "genresAll": "todos",
-    "changeChoices": "↑ Cambiar tiempo y géneros"
+    "changeChoices": "↑ Cambiar tiempo y géneros",
+    "sourceLegend": "Película al azar de",
+    "source": {
+      "all": "Todas las películas",
+      "list": "Solo mi lista"
+    },
+    "randomFromAll": "{count, plural, one {La única película adecuada.} other {Elegida entre # películas adecuadas, de tu lista y de TMDB.}}",
+    "inList": "Está en tu lista de pendientes."
   }
 }

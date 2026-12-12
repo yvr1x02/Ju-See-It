@@ -1,6 +1,6 @@
 import "server-only";
 import { tmdbLanguage, type Locale } from "@/lib/locales";
-import { maxMinutes, type Candidate, type TonightQuery } from "@/lib/tonight";
+import { maxMinutes, randomPage, type Candidate, type TonightQuery } from "@/lib/tonight";
 import type { RawCountryProviders } from "@/lib/watch-providers";
 import { cacheFor, tmdbClient, unwrap } from "./client";
 import { compact, toMovieSummary, type MovieSummary } from "./types";
@@ -59,9 +59,16 @@ export async function getTonightCandidates(movies: MovieSummary[], region: strin
 
 /**
  * "A caso" beyond the watchlist: well-known films of the chosen genres (any of them) that fit the time,
- * on the user's platforms when asked. The draw happens on these 20.
+ * on the user's platforms when asked. Each draw reads one of the first pages (by the seed), so draws
+ * don't keep landing on the same 20 films; a page past the end falls back to the first.
  */
-export async function getRandomPool(query: TonightQuery, platforms: number[], region: string, locale: Locale): Promise<MovieSummary[]> {
+export async function getRandomPool(query: TonightQuery, platforms: number[], region: string, locale: Locale, seed: number): Promise<MovieSummary[]> {
+  const page = randomPage(seed);
+  const movies = await randomPoolPage(query, platforms, region, locale, page);
+  return movies.length || page === 1 ? movies : randomPoolPage(query, platforms, region, locale, 1);
+}
+
+async function randomPoolPage(query: TonightQuery, platforms: number[], region: string, locale: Locale, page: number): Promise<MovieSummary[]> {
   const max = maxMinutes(query.time);
   const data = unwrap(
     await tmdbClient(cacheFor.sixHours).GET("/3/discover/movie", {
@@ -71,6 +78,7 @@ export async function getRandomPool(query: TonightQuery, platforms: number[], re
           language: tmdbLanguage[locale],
           sort_by: "popularity.desc",
           "vote_count.gte": 200,
+          page,
           ...(query.genres.length ? { with_genres: query.genres.join("|") } : {}),
           ...(max ? { "with_runtime.lte": max, "with_runtime.gte": 60 } : {}),
           ...(query.mine && platforms.length

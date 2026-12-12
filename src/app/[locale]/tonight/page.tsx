@@ -6,7 +6,7 @@ import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/lib/locales";
 import { getPreferences } from "@/lib/preferences-server";
 import { getSession } from "@/lib/session-server";
-import { eligible, newSeed, parseTonightQuery, pickRandom, suggest, timeChoices, type Reason, type TonightQuery } from "@/lib/tonight";
+import { drawPool, drawSources, eligible, newSeed, parseTonightQuery, pickRandom, suggest, timeChoices, type Reason, type TonightQuery } from "@/lib/tonight";
 import { getDemoList, getListPage } from "@/lib/tmdb/account";
 import { getMovieGenres } from "@/lib/tmdb/genres";
 import { getRandomPool, getTonightCandidates, type TonightCandidate } from "@/lib/tmdb/tonight";
@@ -29,7 +29,7 @@ async function loadSource(locale: Locale): Promise<{ movies: MovieSummary[]; dem
   return { movies: (await getDemoList(locale))?.movies ?? [], demo: true };
 }
 
-type Draw = { movie: MovieSummary; from: "list" | "tmdb"; count: number } | { movie: null };
+type Draw = { movie: MovieSummary; from: "list" | "tmdb" | "all"; inList: boolean; count: number } | { movie: null };
 
 export default async function TonightPage({ params, searchParams }: PageProps<"/[locale]/tonight">) {
   const { locale: rawLocale } = await params;
@@ -57,13 +57,13 @@ export default async function TonightPage({ params, searchParams }: PageProps<"/
   const suggestions = suggest(candidates, query, platforms);
   let draw: Draw | null = null;
   if (query.seed !== null) {
-    const pool = eligible(candidates, query, platforms);
-    if (pool.length) draw = { movie: pickRandom(pool, query.seed)!.movie, from: "list", count: pool.length };
-    else {
-      const tmdbPool = await getRandomPool(query, platforms, region, locale).catch(() => []);
-      const movie = pickRandom(tmdbPool, query.seed);
-      draw = movie ? { movie, from: "tmdb", count: tmdbPool.length } : { movie: null };
-    }
+    const fromList = eligible(candidates, query, platforms).map((candidate) => candidate.movie);
+    // "Solo la mia lista" draws from the list, and from TMDB only when the list has nothing that fits.
+    const tmdb = query.source === "all" || !fromList.length ? await getRandomPool(query, platforms, region, locale, query.seed).catch(() => []) : [];
+    const pool = drawPool(fromList, tmdb, query.skip);
+    const picked = pickRandom(pool, query.seed);
+    const from = query.source === "list" ? (fromList.length ? "list" : "tmdb") : "all";
+    draw = picked ? { movie: picked.movie, inList: picked.inList, from, count: pool.length } : { movie: null };
   }
 
   const link = (next: Partial<TonightQuery>) => {
@@ -72,7 +72,9 @@ export default async function TonightPage({ params, searchParams }: PageProps<"/
     for (const genre of merged.genres) search.append("genre", String(genre));
     if (platforms.length) search.set("mine", merged.mine ? "1" : "0");
     if (merged.round) search.set("round", String(merged.round));
+    if (merged.source !== "all") search.set("source", merged.source);
     if (merged.seed) search.set("seed", String(merged.seed));
+    if (merged.seed && merged.skip) search.set("skip", String(merged.skip));
     return `/tonight?${search}`;
   };
   const longer = timeChoices[timeChoices.indexOf(query.time) + 1];
@@ -93,7 +95,7 @@ export default async function TonightPage({ params, searchParams }: PageProps<"/
           Sending lands on the results (#results), so on a phone nobody has to scroll down to them. */}
       <form
         id="choices"
-        key={JSON.stringify({ ...query, seed: null, round: 0 })}
+        key={JSON.stringify({ ...query, seed: null, round: 0, skip: null })}
         action="#results"
         method="get"
         className="flex scroll-mt-4 flex-col gap-5 rounded-card border border-border bg-surface p-4 sm:p-5"
@@ -133,6 +135,17 @@ export default async function TonightPage({ params, searchParams }: PageProps<"/
             </fieldset>
           </details>
         ) : null}
+        <fieldset className="flex flex-col gap-2">
+          <legend className="mb-2 font-semibold">{t("sourceLegend")}</legend>
+          <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+            {drawSources.map((source) => (
+              <label key={source} className="flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-border px-4 text-small has-[:checked]:border-pistachio has-[:checked]:bg-raised">
+                <input type="radio" name="source" value={source} defaultChecked={source === query.source} className="size-4 accent-[#b7c46a]" />
+                {t(`source.${source}`)}
+              </label>
+            ))}
+          </div>
+        </fieldset>
         {platforms.length ? (
           <label className="flex min-h-11 items-center gap-2">
             <input type="hidden" name="mine" value="0" />
@@ -163,7 +176,12 @@ export default async function TonightPage({ params, searchParams }: PageProps<"/
             {draw.movie ? (
               <>
                 <p role="status" className="text-ink-muted">
-                  {draw.from === "list" ? t("randomFromList", { count: draw.count }) : t("randomFromTmdb", { count: draw.count })}
+                  {draw.from === "list"
+                    ? t("randomFromList", { count: draw.count })
+                    : draw.from === "tmdb"
+                      ? t("randomFromTmdb", { count: draw.count })
+                      : t("randomFromAll", { count: draw.count })}
+                  {draw.inList ? ` ${t("inList")}` : null}
                 </p>
                 <MovieGrid>
                   <MovieCard movie={draw.movie} />
@@ -173,7 +191,7 @@ export default async function TonightPage({ params, searchParams }: PageProps<"/
               <p role="status">{t("randomNone")}</p>
             )}
             <Link
-              href={`${link({ seed: newSeed(), round: 0 })}#results`}
+              href={`${link({ seed: newSeed(), round: 0, skip: draw.movie?.id ?? null })}#results`}
               className="flex min-h-11 items-center justify-center self-stretch rounded-control bg-rust px-5 font-semibold text-white no-underline hover:brightness-110 sm:self-start"
             >
               {t("another")}
