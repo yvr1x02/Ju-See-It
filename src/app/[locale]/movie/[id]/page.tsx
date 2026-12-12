@@ -220,13 +220,13 @@ async function SamePremise({ id, genreIds, locale }: { id: number; genreIds: num
         <p className="text-small text-ink-muted">{t("samePremiseHint")}</p>
       </div>
       <MovieRow label={t("samePremise")}>
-        {matches.map(({ movie, keyword }) => (
+        {matches.map(({ movie, keywords }) => (
           <MovieCard
             key={movie.id}
             movie={movie}
             note={
               <>
-                {t("premiseLink")} <span lang="en">{keyword.name}</span>
+                {t("premiseLink")} <span lang="en">{keywords.map((keyword) => keyword.name).join(", ")}</span>
               </>
             }
           />

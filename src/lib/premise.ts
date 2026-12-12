@@ -82,33 +82,54 @@ export function isPremiseKeyword(keyword: Keyword): boolean {
   return true;
 }
 
-/** The first `max` premise keywords, in TMDB's order. */
-export function premiseKeywords(keywords: Keyword[], max = 3): Keyword[] {
+/** The first `max` premise keywords, in TMDB's order (the most relevant come first). */
+export function premiseKeywords(keywords: Keyword[], max = 6): Keyword[] {
   return keywords.filter(isPremiseKeyword).slice(0, max);
 }
 
-export type PremiseCandidate<M> = { movie: M & { id: number; genreIds: number[]; voteCount: number }; keyword: Keyword };
+/**
+ * How many well-known films (50+ votes) a keyword may have and still say something specific.
+ * "new york city" or "revenge" link hundreds of unrelated films; "time loop" a few dozen.
+ */
+export const broadKeyword = 400;
+/** A keyword this rare is enough on its own; a commoner one needs a second keyword in common. */
+export const narrowKeyword = 80;
+
+export type PremiseMovie = { id: number; genreIds: number[]; voteCount: number };
+/** The films found for one keyword, with TMDB's total count of films that have it. */
+export type KeywordGroup<M> = { keyword: Keyword; total: number; movies: (M & PremiseMovie)[] };
+export type PremiseMatch<M> = { movie: M & PremiseMovie; keywords: Keyword[] };
 
 /**
- * One list from the films found for each keyword: no duplicates, not the film itself, films of
- * another genre first (the point of the feature), then the best known. Each keeps the keyword that linked it.
+ * The films that share the premise, not just a word. Each keyword weighs more the rarer it is; a film
+ * must share two keywords, or one rare one. Then: most keywords in common, highest weight, another genre
+ * (the point of the feature), the best known. Each film keeps the keywords that link it, rarest first.
  */
-export function rankPremiseMatches<M>(
-  sourceId: number,
-  sourceGenres: number[],
-  found: PremiseCandidate<M>[],
-  limit = 12,
-): PremiseCandidate<M>[] {
-  const seen = new Set<number>([sourceId]);
-  const unique = found.filter(({ movie }) => {
-    if (seen.has(movie.id)) return false;
-    seen.add(movie.id);
-    return true;
-  });
-  const otherGenre = (candidate: PremiseCandidate<M>) => (candidate.movie.genreIds.some((genre) => sourceGenres.includes(genre)) ? 1 : 0);
-  return unique
-    .map((candidate, index) => ({ candidate, index }))
-    .sort((a, b) => otherGenre(a.candidate) - otherGenre(b.candidate) || b.candidate.movie.voteCount - a.candidate.movie.voteCount || a.index - b.index)
+export function rankPremiseMatches<M>(sourceId: number, sourceGenres: number[], groups: KeywordGroup<M>[], limit = 12): PremiseMatch<M>[] {
+  const useful = groups.filter((group) => group.total > 0 && group.total <= broadKeyword).sort((a, b) => a.total - b.total);
+  const byId = new Map<number, { movie: M & PremiseMovie; keywords: Keyword[]; weight: number; rare: boolean }>();
+  for (const group of useful) {
+    const weight = 1 / Math.log2(2 + group.total);
+    for (const movie of group.movies) {
+      if (movie.id === sourceId) continue;
+      const entry = byId.get(movie.id) ?? { movie, keywords: [], weight: 0, rare: false };
+      if (entry.keywords.some((keyword) => keyword.id === group.keyword.id)) continue;
+      entry.keywords.push(group.keyword);
+      entry.weight += weight;
+      entry.rare ||= group.total <= narrowKeyword;
+      byId.set(movie.id, entry);
+    }
+  }
+  const otherGenre = (movie: PremiseMovie) => (movie.genreIds.some((genre) => sourceGenres.includes(genre)) ? 1 : 0);
+  return [...byId.values()]
+    .filter((entry) => entry.keywords.length >= 2 || entry.rare)
+    .sort(
+      (a, b) =>
+        b.keywords.length - a.keywords.length ||
+        b.weight - a.weight ||
+        otherGenre(a.movie) - otherGenre(b.movie) ||
+        b.movie.voteCount - a.movie.voteCount,
+    )
     .slice(0, limit)
-    .map(({ candidate }) => candidate);
+    .map(({ movie, keywords }) => ({ movie, keywords }));
 }

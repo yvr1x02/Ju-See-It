@@ -162,7 +162,9 @@
     "queryIgnored": "Gdy filtry są włączone, tekst wyszukiwania nie jest używany.",
     "personNotFound": "Nie znaleziono: {names}.",
     "filtersCount": "{count, plural, =0 {Brak filmów dla tych filtrów.} one {# film dla tych filtrów.} few {# filmy dla tych filtrów.} many {# filmów dla tych filtrów.} other {# filmu dla tych filtrów.}}",
-    "filtersWithPeople": "{count, plural, =0 {Brak filmów} one {# film} few {# filmy} many {# filmów} other {# filmu}}{hasDirector, select, yes { w reżyserii: {director}} other {}}{hasActor, select, yes {, występuje: {actor}} other {}}."
+    "filtersWithPeople": "{count, plural, =0 {Brak filmów} one {# film} few {# filmy} many {# filmów} other {# filmu}}{hasDirector, select, yes { w reżyserii: {director}} other {}}{hasActor, select, yes {, występuje: {actor}} other {}}.",
+    "filtersActive": "{count, plural, one {# aktywny} few {# aktywne} many {# aktywnych} other {# aktywnego}}",
+    "applyFilters": "Zastosuj filtry"
   },
   "Settings": {
     "title": "Ustawienia",

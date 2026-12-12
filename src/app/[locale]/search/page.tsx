@@ -81,85 +81,93 @@ export default async function SearchPage({ params, searchParams }: PageProps<"/[
     ...regionPlatforms.filter((platform) => !mine.includes(platform.id)).slice(0, Math.max(0, 10 - mine.length)),
   ];
   const usingFilters = hasDiscoverFilters(filters);
+  const activeFilters = [filters.director, filters.actor, filters.genre, filters.decade].filter(Boolean).length + filters.platforms.length;
 
   return (
     <div className="flex flex-col gap-8">
       <h1 className="font-display text-h1 font-bold">{t("title")}</h1>
 
-      <form key={JSON.stringify(filters)} action="" method="get" role="search" className="flex flex-col gap-5 rounded-card border border-border bg-surface p-5">
-        <div className="flex flex-col gap-2">
-          <label htmlFor="q" className="font-semibold">
-            {t("query")}
-          </label>
+      <form key={JSON.stringify(filters)} action="" method="get" role="search" className="flex flex-col gap-3">
+        <div className="flex gap-2">
           <input
             id="q"
             name="q"
             type="search"
             defaultValue={filters.q}
-            aria-describedby="q-hint"
-            className="min-h-12 rounded-control border border-border-strong bg-bg px-4 text-ink"
+            aria-label={t("query")}
+            placeholder={t("queryHint")}
+            className="min-h-12 min-w-0 flex-1 rounded-control border border-border-strong bg-surface px-4 text-ink placeholder:text-ink-muted"
           />
-          <p id="q-hint" className="text-small text-ink-muted">
-            {t("queryHint")}
-          </p>
-        </div>
-
-        <fieldset className="flex flex-col gap-4">
-          <legend className="mb-2 font-semibold">{t("filters")}</legend>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="flex flex-col gap-2">
-              <label htmlFor="director">{t("director")}</label>
-              <input id="director" name="director" defaultValue={filters.director} className="min-h-11 rounded-control border border-border-strong bg-bg px-3 text-ink" />
-            </div>
-            <div className="flex flex-col gap-2">
-              <label htmlFor="actor">{t("actor")}</label>
-              <input id="actor" name="actor" defaultValue={filters.actor} className="min-h-11 rounded-control border border-border-strong bg-bg px-3 text-ink" />
-            </div>
-            <div className="flex flex-col gap-2">
-              <label htmlFor="genre">{t("genre")}</label>
-              <select id="genre" name="genre" defaultValue={filters.genre ?? ""} className="min-h-11 rounded-control border border-border-strong bg-bg px-3 text-ink">
-                <option value="">{t("any")}</option>
-                {genres.map((genre) => (
-                  <option key={genre.id} value={genre.id}>
-                    {genre.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div className="flex flex-col gap-2">
-              <label htmlFor="decade">{t("decade")}</label>
-              <select id="decade" name="decade" defaultValue={filters.decade ?? ""} className="min-h-11 rounded-control border border-border-strong bg-bg px-3 text-ink">
-                <option value="">{t("any")}</option>
-                {decades.map((decade) => (
-                  <option key={decade} value={decade}>
-                    {t("decadeOption", { decade: String(decade) })}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-          {platformChoices.length ? (
-            <fieldset>
-              <legend className="mb-2">{t("availableOn")}</legend>
-              <div className="flex flex-wrap gap-2">
-                {platformChoices.map((platform) => (
-                  <label key={platform.id} className="flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-border px-4 text-small has-[:checked]:border-pistachio has-[:checked]:bg-raised">
-                    <input type="checkbox" name="platform" value={platform.id} defaultChecked={filters.platforms.includes(platform.id)} className="size-4 accent-[#b7c46a]" />
-                    {platform.name}
-                    {mine.includes(platform.id) ? <span className="sr-only"> {t("yours")}</span> : null}
-                  </label>
-                ))}
-              </div>
-            </fieldset>
-          ) : null}
-        </fieldset>
-
-        <div className="flex flex-wrap items-center gap-4">
-          <button type="submit" className="min-h-11 rounded-control bg-wine px-6 font-semibold text-white hover:brightness-110">
+          <button type="submit" className="min-h-12 shrink-0 rounded-control bg-wine px-5 font-semibold text-white hover:brightness-110">
             {t("submit")}
           </button>
-          {filters.q || usingFilters ? <Link href="/search">{t("reset")}</Link> : null}
         </div>
+
+        {/* Filters stay folded until needed; they open by themselves when the address already uses them. */}
+        <details open={usingFilters} className="group rounded-card border border-border bg-surface">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 px-4 font-semibold [&::-webkit-details-marker]:hidden">
+            <span aria-hidden="true" className="inline-block transition-transform group-open:rotate-90">
+              ›
+            </span>
+            {t("filters")}
+            {activeFilters ? <span className="font-normal text-pistachio">({t("filtersActive", { count: activeFilters })})</span> : null}
+          </summary>
+          <fieldset className="flex flex-col gap-4 border-t border-border p-4">
+            <legend className="sr-only">{t("filters")}</legend>
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="flex flex-col gap-2">
+                <label htmlFor="director">{t("director")}</label>
+                <input id="director" name="director" defaultValue={filters.director} className="min-h-11 rounded-control border border-border-strong bg-bg px-3 text-ink" />
+              </div>
+              <div className="flex flex-col gap-2">
+                <label htmlFor="actor">{t("actor")}</label>
+                <input id="actor" name="actor" defaultValue={filters.actor} className="min-h-11 rounded-control border border-border-strong bg-bg px-3 text-ink" />
+              </div>
+              <div className="flex flex-col gap-2">
+                <label htmlFor="genre">{t("genre")}</label>
+                <select id="genre" name="genre" defaultValue={filters.genre ?? ""} className="min-h-11 rounded-control border border-border-strong bg-bg px-3 text-ink">
+                  <option value="">{t("any")}</option>
+                  {genres.map((genre) => (
+                    <option key={genre.id} value={genre.id}>
+                      {genre.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="flex flex-col gap-2">
+                <label htmlFor="decade">{t("decade")}</label>
+                <select id="decade" name="decade" defaultValue={filters.decade ?? ""} className="min-h-11 rounded-control border border-border-strong bg-bg px-3 text-ink">
+                  <option value="">{t("any")}</option>
+                  {decades.map((decade) => (
+                    <option key={decade} value={decade}>
+                      {t("decadeOption", { decade: String(decade) })}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+            {platformChoices.length ? (
+              <fieldset>
+                <legend className="mb-2">{t("availableOn")}</legend>
+                <div className="flex flex-wrap gap-2">
+                  {platformChoices.map((platform) => (
+                    <label key={platform.id} className="flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-border px-4 text-small has-[:checked]:border-pistachio has-[:checked]:bg-raised">
+                      <input type="checkbox" name="platform" value={platform.id} defaultChecked={filters.platforms.includes(platform.id)} className="size-4 accent-[#b7c46a]" />
+                      {platform.name}
+                      {mine.includes(platform.id) ? <span className="sr-only"> {t("yours")}</span> : null}
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+            ) : null}
+            <div className="flex flex-wrap items-center gap-4">
+              <button type="submit" className="min-h-11 rounded-control bg-wine px-6 font-semibold text-white hover:brightness-110">
+                {t("applyFilters")}
+              </button>
+              {filters.q || usingFilters ? <Link href="/search">{t("reset")}</Link> : null}
+            </div>
+          </fieldset>
+        </details>
       </form>
 
       <section aria-labelledby="results-title" className="flex flex-col gap-6">

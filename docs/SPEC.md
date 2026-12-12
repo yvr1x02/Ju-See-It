@@ -61,7 +61,7 @@ TMDB non ha stati come AniList: la lista si compone di tre elenchi dell'account.
 
 - Pagina `/it/search?q=` e **ricerca rapida** ⌘K / Ctrl+K come in Anime Tracker, al massimo 8 risultati.
 - Cerca **film e persone** insieme: i film con locandina, titolo e anno; le persone con foto e ruolo noto ("Regista", "Attore", "Attrice").
-- **Filtri della pagina** (facoltativi, combinabili): regista, attore o attrice, genere, decennio, **disponibile su** (una o più piattaforme, solo in abbonamento). Con i filtri la pagina usa `/discover/movie` con `region=IT` e `watch_region=IT`.
+- **Filtri della pagina** (facoltativi, combinabili): regista, attore o attrice, genere, decennio, **disponibile su** (una o più piattaforme, solo in abbonamento). Con i filtri la pagina usa `/discover/movie` con `region=IT` e `watch_region=IT`. La pagina mostra solo la barra di ricerca; i filtri stanno in un pannello "Filtri" chiuso, che si apre a richiesta o da solo se l'indirizzo ne usa già (richiesta del 2026-12-12).
 - **Regista e attore insieme:** "film di Sorrentino con Toni Servillo" = `with_crew` + `with_cast`. Poiché `with_crew` vale per ogni ruolo, il risultato si restringe ai film in cui la persona è regista, con i suoi crediti.
 - I filtri stanno nell'indirizzo, così la ricerca si condivide.
 
@@ -141,9 +141,9 @@ Calcolate dalla lista dei Visti.
 ### 10. Stessa premessa (richiesta del 2026-12-12)
 
 - Sulla scheda del film, oltre ai "Film simili" per genere, una riga di film **legati dallo stesso espediente narrativo, premessa o tropo**, anche di generi diversi (high concept): per esempio un loop temporale, un colpo, uno scambio di corpi, un'unica location.
-- Fonte: le **parole chiave** di TMDB del film (`/movie/{id}/keywords`), che spesso descrivono proprio la premessa. Si scartano quelle generiche (luoghi, "basato su un romanzo", nomi), e si cercano altri film con le stesse (`/discover/movie?with_keywords=`), preferendo quelli di un genere diverso.
+- Fonte: le **parole chiave** di TMDB del film (`/movie/{id}/keywords`), che spesso descrivono proprio la premessa. Si scartano quelle generiche (luoghi, "basato su un romanzo", nomi), e si cercano altri film con le stesse (`/discover/movie?with_keywords=`). Una parola chiave vale di più quanto più è rara; quelle con più di 400 film noti ("new york city", "revenge") non contano. Un film entra solo se condivide **due parole chiave**, o una rara (al massimo 80 film); vengono prima i film con più legami, poi quelli di un genere diverso.
 - Ogni proposta dice il legame: "Stessa premessa: loop temporale".
-- Fatto in M4: l'elenco delle parole chiave da scartare è in `src/lib/premise.ts`; costa 4 richieste per film, in cache 7 giorni. Le parole chiave sono in inglese in tutte le lingue (TMDB non le traduce) e sono marcate `lang="en"`.
+- Fatto in M4: l'elenco delle parole chiave da scartare è in `src/lib/premise.ts`; costa fino a 7 richieste per film (le parole chiave e una ricerca per ciascuna delle prime 6), in cache 7 giorni. Rivisto il 2026-12-12: la prima versione, con un solo legame per film, dava risultati senza senso sui dati veri. Le parole chiave sono in inglese in tutte le lingue (TMDB non le traduce) e sono marcate `lang="en"`.
 
 ## Fuori dalla v1
 
