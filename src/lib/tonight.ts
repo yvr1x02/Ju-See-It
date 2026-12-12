@@ -1,0 +1,115 @@
+// "Cosa guardo stasera?" and "A caso" (SPEC, section 9). Pure and tested: the page fetches, these decide.
+
+export const timeChoices = ["90", "120", "150", "long"] as const;
+export type TimeChoice = (typeof timeChoices)[number];
+
+export type TonightQuery = { time: TimeChoice; genres: number[]; mine: boolean; round: number; seed: number | null };
+
+type Params = Record<string, string | string[] | undefined>;
+const all = (value: string | string[] | undefined) => (Array.isArray(value) ? value : value === undefined ? [] : [value]);
+const first = (value: string | string[] | undefined) => all(value)[0];
+
+/** "Solo sulle mie piattaforme" is on by default when the user has chosen platforms (SPEC). */
+export function parseTonightQuery(params: Params, hasPlatforms: boolean): TonightQuery {
+  const time = timeChoices.find((choice) => choice === first(params.time)) ?? "120";
+  const genres = [...new Set(all(params.genre).map(Number).filter((id) => Number.isInteger(id) && id > 0))].slice(0, 10);
+  // The form sends a hidden "0" before the checkbox's "1": the last value wins.
+  const mineParam = all(params.mine).at(-1);
+  const round = Number(first(params.round));
+  const seed = Number(first(params.seed));
+  return {
+    time,
+    genres,
+    mine: hasPlatforms && (mineParam === undefined ? true : mineParam === "1"),
+    round: Number.isInteger(round) && round >= 0 && round < 50 ? round : 0,
+    seed: Number.isInteger(seed) && seed > 0 && seed < 2 ** 31 ? seed : null,
+  };
+}
+
+/** A new draw for "Un film a caso" and "Un altro". */
+export function newSeed(): number {
+  return 1 + Math.floor(Math.random() * (2 ** 31 - 2));
+}
+
+export function maxMinutes(time: TimeChoice): number | null {
+  return time === "long" ? null : Number(time);
+}
+
+/** A film fits when its runtime is known and within the time; "serata intera" takes anything. */
+export function fitsTime(runtime: number | null, time: TimeChoice): boolean {
+  const max = maxMinutes(time);
+  if (max === null) return true;
+  return runtime !== null && runtime > 0 && runtime <= max;
+}
+
+export type Offer = { id: number; name: string };
+export type Candidate = {
+  id: number;
+  runtime: number | null;
+  genreIds: number[];
+  subscription: Offer[];
+  cheap: (Offer & { kind: "free" | "rent" })[];
+  /** Position in the watchlist: 0 is the film added last. */
+  order: number;
+};
+
+export type Reason = { kind: "mine"; platform: Offer } | { kind: "cheap"; offer: Offer & { kind: "free" | "rent" } } | { kind: "oldest" };
+export type Suggestion<C extends Candidate> = { candidate: C; reason: Reason };
+
+function onMine<C extends Candidate>(candidate: C, platforms: number[]): Offer | null {
+  return candidate.subscription.find((offer) => platforms.includes(offer.id)) ?? null;
+}
+
+/** The films that fit the time and the genres (any of them), and the user's platforms when asked. */
+export function eligible<C extends Candidate>(candidates: C[], query: TonightQuery, platforms: number[]): C[] {
+  return candidates.filter(
+    (candidate) =>
+      fitsTime(candidate.runtime, query.time) &&
+      (!query.genres.length || candidate.genreIds.some((genre) => query.genres.includes(genre))) &&
+      (!query.mine || onMine(candidate, platforms) !== null),
+  );
+}
+
+/**
+ * Up to three films, each with its reason (SPEC): on your platforms, free or to rent, in the watchlist
+ * the longest. `round` moves to the next film of each kind ("Altre proposte").
+ */
+export function suggest<C extends Candidate>(candidates: C[], query: TonightQuery, platforms: number[]): Suggestion<C>[] {
+  const pool = eligible(candidates, query, platforms);
+  const used = new Set<number>();
+  const take = <T>(list: T[], id: (item: T) => number): T | null => {
+    const fresh = list.filter((item) => !used.has(id(item)));
+    const item = fresh[query.round] ?? null;
+    if (item) used.add(id(item));
+    return item;
+  };
+  const result: Suggestion<C>[] = [];
+
+  const mine = take(pool.filter((candidate) => onMine(candidate, platforms)), (candidate) => candidate.id);
+  if (mine) result.push({ candidate: mine, reason: { kind: "mine", platform: onMine(mine, platforms)! } });
+
+  const cheap = take(pool.filter((candidate) => candidate.cheap.length), (candidate) => candidate.id);
+  if (cheap) result.push({ candidate: cheap, reason: { kind: "cheap", offer: cheap.cheap.find((offer) => offer.kind === "free") ?? cheap.cheap[0] } });
+
+  const oldest = take([...pool].sort((a, b) => b.order - a.order), (candidate) => candidate.id);
+  if (oldest) result.push({ candidate: oldest, reason: { kind: "oldest" } });
+
+  return result;
+}
+
+/** Mulberry32: the same seed always draws the same film, so a link to a draw shows the same film again. */
+export function seeded(seed: number): () => number {
+  let state = seed >>> 0;
+  return () => {
+    state = (state + 0x6d2b79f5) >>> 0;
+    let value = state;
+    value = Math.imul(value ^ (value >>> 15), value | 1);
+    value ^= value + Math.imul(value ^ (value >>> 7), value | 61);
+    return ((value ^ (value >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+export function pickRandom<T>(items: T[], seed: number): T | null {
+  if (!items.length) return null;
+  return items[Math.floor(seeded(seed)() * items.length)];
+}

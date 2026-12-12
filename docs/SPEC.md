@@ -143,7 +143,7 @@ Calcolate dalla lista dei Visti.
 - Sulla scheda del film, oltre ai "Film simili" per genere, una riga di film **legati dallo stesso espediente narrativo, premessa o tropo**, anche di generi diversi (high concept): per esempio un loop temporale, un colpo, uno scambio di corpi, un'unica location.
 - Fonte: le **parole chiave** di TMDB del film (`/movie/{id}/keywords`), che spesso descrivono proprio la premessa. Si scartano quelle generiche (luoghi, "basato su un romanzo", nomi), e si cercano altri film con le stesse (`/discover/movie?with_keywords=`), preferendo quelli di un genere diverso.
 - Ogni proposta dice il legame: "Stessa premessa: loop temporale".
-- Da progettare in M4: l'elenco delle parole chiave da scartare e quante richieste costa (ADR-0003).
+- Fatto in M4: l'elenco delle parole chiave da scartare è in `src/lib/premise.ts`; costa 4 richieste per film, in cache 7 giorni. Le parole chiave sono in inglese in tutte le lingue (TMDB non le traduce) e sono marcate `lang="en"`.
 
 ## Fuori dalla v1
 

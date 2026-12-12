@@ -55,6 +55,15 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
           <Greeting />
         </h1>
         <p className="text-ink-muted">{t("intro")}</p>
+        <Link
+          href="/tonight"
+          className="flex min-h-11 items-center gap-2 self-start rounded-control bg-rust px-5 font-semibold text-white no-underline hover:brightness-110"
+        >
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+            <path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" />
+          </svg>
+          {t("tonightCta")}
+        </Link>
       </section>
 
       {featured ? <Featured movie={featured} /> : null}

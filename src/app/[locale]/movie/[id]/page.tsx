@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
 import { MovieCard } from "@/components/movie-card";
 import { MovieRow } from "@/components/movie-row";
+import { getPremiseMatches } from "@/lib/tmdb/premise";
+import { Suspense } from "react";
 import { Poster } from "@/components/poster";
 import { TmdbProblem } from "@/components/tmdb-problem";
 import { WhereToWatch } from "@/components/where-to-watch";
@@ -184,6 +186,10 @@ export default async function MoviePage({ params }: PageProps<"/[locale]/movie/[
         <p className="text-ink-muted">{t("collection", { name: movie.collection.name })}</p>
       ) : null}
 
+      <Suspense fallback={null}>
+        <SamePremise id={movie.id} genreIds={movie.genres.map((genre) => genre.id)} locale={locale} />
+      </Suspense>
+
       {movie.recommendations.length ? (
         <section aria-labelledby="recommended-title" className="flex flex-col gap-4">
           <h2 id="recommended-title" className="font-display text-h2 font-semibold">
@@ -197,5 +203,35 @@ export default async function MoviePage({ params }: PageProps<"/[locale]/movie/[
         </section>
       ) : null}
     </article>
+  );
+}
+
+// "Stessa premessa" (SPEC, section 10): streamed after the rest of the page, and left out if TMDB fails.
+async function SamePremise({ id, genreIds, locale }: { id: number; genreIds: number[]; locale: Locale }) {
+  const matches = await getPremiseMatches(id, genreIds, locale).catch(() => []);
+  if (!matches.length) return null;
+  const t = await getTranslations("Movie");
+  return (
+    <section aria-labelledby="premise-title" className="flex flex-col gap-4">
+      <div className="flex flex-col gap-1">
+        <h2 id="premise-title" className="font-display text-h2 font-semibold">
+          {t("samePremise")}
+        </h2>
+        <p className="text-small text-ink-muted">{t("samePremiseHint")}</p>
+      </div>
+      <MovieRow label={t("samePremise")}>
+        {matches.map(({ movie, keyword }) => (
+          <MovieCard
+            key={movie.id}
+            movie={movie}
+            note={
+              <>
+                {t("premiseLink")} <span lang="en">{keyword.name}</span>
+              </>
+            }
+          />
+        ))}
+      </MovieRow>
+    </section>
   );
 }

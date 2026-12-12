@@ -4,7 +4,7 @@ Si lavora su **una milestone alla volta**: quella segnata come attiva. Ogni mile
 
 **Regola per ogni milestone:** ogni nuova pagina entra nel controllo di accessibilità (axe, WCAG 2.2 AA) nello stesso commit che la aggiunge, in italiano e in polacco.
 
-**Milestone attiva:** M3 (in revisione nella pull request; M0 resta aperta solo per il logo TMDB)
+**Milestone attiva:** M4 (M3 e M4 in revisione nelle pull request; M0 resta aperta solo per il logo TMDB)
 
 ## M0 — Fondamenta (lavoro fatto il 2026-12-11; chiusura dopo la pubblicazione su Vercel)
 
@@ -65,6 +65,13 @@ Esito del 2026-12-12:
 - Il suggerimento per tempo disponibile, come nella SPEC.
 - **A caso per generi scelti** (richiesta del 2026-12-12).
 - **Stessa premessa:** film legati dallo stesso espediente narrativo o tropo, anche di generi diversi, dalle parole chiave di TMDB (richiesta del 2026-12-12, SPEC sezione 10).
+
+Esito del 2026-12-12:
+
+- Fatto: pagina `/tonight` con il tempo (1 ora e mezza, 2 ore, 2 ore e mezza, serata intera), i generi (uno basta), "Solo sulle mie piattaforme" attivo di default se ne hai scelte; fino a 3 proposte con il motivo (sulle tue piattaforme, gratis o a noleggio, tra le prime in watchlist), "Altre proposte" e "Ricomincia dalle prime"; senza niente di adatto, il link alla durata successiva. **Un film a caso** tra i film adatti della lista, o tra 20 film noti di TMDB se la lista non ne ha; l'estrazione sta nell'indirizzo (`seed`), quindi un link mostra sempre lo stesso film, e "Un altro" ne estrae un altro. Senza login usa la lista demo. Voce "Stasera" nella navigazione e pulsante nella Home.
+- **Stessa premessa** sulla scheda del film: fino a 3 parole chiave che descrivono la storia (scartate fonti, fatti di produzione, decenni, luoghi), poi i film più votati con quelle parole, prima quelli di un altro genere; ogni film dice il legame. Arriva dopo il resto della pagina (streaming) e sparisce se TMDB non risponde.
+- Costo (ADR-0003): "Stasera" legge i primi 40 film della watchlist con 2 richieste ciascuno (dettaglio 7 giorni, piattaforme 6 ore), al massimo 80 la prima volta; "Stessa premessa" 4 richieste per film, 7 giorni.
+- Fuori ambito, annotato: le parole chiave di TMDB sono in inglese e non sempre descrivono la premessa; l'elenco di quelle da scartare andrà rivisto con i dati veri.
 
 ## M5 — Uscite
 

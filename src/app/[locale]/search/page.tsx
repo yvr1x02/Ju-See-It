@@ -86,7 +86,7 @@ export default async function SearchPage({ params, searchParams }: PageProps<"/[
     <div className="flex flex-col gap-8">
       <h1 className="font-display text-h1 font-bold">{t("title")}</h1>
 
-      <form action="" method="get" role="search" className="flex flex-col gap-5 rounded-card border border-border bg-surface p-5">
+      <form key={JSON.stringify(filters)} action="" method="get" role="search" className="flex flex-col gap-5 rounded-card border border-border bg-surface p-5">
         <div className="flex flex-col gap-2">
           <label htmlFor="q" className="font-semibold">
             {t("query")}

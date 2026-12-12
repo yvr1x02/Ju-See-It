@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
 
-type Item = { href: "/" | "/search" | "/list" | "/settings"; label: "navHome" | "navSearch" | "list" | "settings"; icon: React.ReactNode };
+type Item = { href: "/" | "/search" | "/tonight" | "/list" | "/settings"; label: "navHome" | "navSearch" | "navTonight" | "list" | "settings"; icon: React.ReactNode };
 
 const stroke = { fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
 
@@ -19,6 +19,7 @@ const items: Item[] = [
       </>
     ),
   },
+  { href: "/tonight", label: "navTonight", icon: <path {...stroke} d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" /> },
   { href: "/list", label: "list", icon: <path {...stroke} d="M7 3h10v18l-5-4-5 4z" /> },
   {
     href: "/settings",
@@ -45,7 +46,7 @@ export function HeaderNav() {
     <nav aria-label={t("mainNav")} className="hidden sm:block">
       <ul className="flex items-center">
         {items
-          .filter((item) => item.href === "/list" || item.href === "/settings")
+          .filter((item) => item.href === "/tonight" || item.href === "/list" || item.href === "/settings")
           .map((item) => (
             <li key={item.href}>
               <Link
@@ -68,13 +69,13 @@ export function BottomNav() {
   const pathname = usePathname();
   return (
     <nav aria-label={t("mainNav")} className="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-bg/95 pb-[env(safe-area-inset-bottom)] backdrop-blur sm:hidden">
-      <ul className="grid grid-cols-4">
+      <ul className="grid grid-cols-5">
         {items.map((item) => (
           <li key={item.href}>
             <Link
               href={item.href}
               aria-current={isCurrent(pathname, item.href) ? "page" : undefined}
-              className="flex min-h-14 flex-col items-center justify-center gap-0.5 text-xs font-semibold text-ink-muted no-underline aria-[current=page]:text-pistachio"
+              className="flex min-h-14 flex-col items-center justify-center gap-0.5 px-0.5 text-center text-[0.6875rem] leading-tight font-semibold text-ink-muted no-underline aria-[current=page]:text-pistachio"
             >
               <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24">
                 {item.icon}

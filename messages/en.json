@@ -10,7 +10,8 @@
     "settings": "Preferences",
     "list": "My list",
     "navHome": "Home",
-    "navSearch": "Search"
+    "navSearch": "Search",
+    "navTonight": "Tonight"
   },
   "Footer": {
     "unofficial": "Ju see it? is an unofficial TMDB client, not affiliated with TMDB.",
@@ -36,7 +37,8 @@
     "watchlistOnPlatforms": "From your watchlist, now on your platforms",
     "onPlatform": "On {platform}",
     "watchlistNoneOnPlatforms": "None of your watchlist films is on your platforms yet.",
-    "openList": "Open your list"
+    "openList": "Open your list",
+    "tonightCta": "What shall I watch tonight?"
   },
   "NotFound": {
     "title": "Page not found",
@@ -63,7 +65,10 @@
     "noOverview": "There is no plot for this film yet.",
     "cast": "Cast",
     "collection": "Part of: {name}",
-    "recommended": "Similar films"
+    "recommended": "Similar films",
+    "samePremise": "Same premise",
+    "samePremiseHint": "Films linked by the same narrative device, even across genres. The link comes from TMDB keywords.",
+    "premiseLink": "Link:"
   },
   "Person": {
     "department": "{department, select, Directing {Directing} Acting {Acting} Writing {Writing} Production {Production} Sound {Music and sound} Camera {Cinematography} Editing {Editing} other {{department}}}",
@@ -247,5 +252,39 @@
     "errorLogin": "Your TMDB sign-in has expired: sign in again.",
     "errorRateLimit": "TMDB is receiving too many requests: try again shortly.",
     "errorAction": "The change didn't go through. Try again."
+  },
+  "Tonight": {
+    "title": "What shall I watch tonight?",
+    "intro": "Tell me how much time you have: I'll suggest films from your watchlist, each with a reason. Or draw a random film from the genres you choose.",
+    "demoNotice": "You are using the demo list. <link>Sign in with TMDB</link> for suggestions from your watchlist.",
+    "timeLegend": "How much time do you have?",
+    "time": {
+      "90": "1 hour and a half",
+      "120": "2 hours",
+      "150": "2 hours and a half",
+      "long": "Whole evening"
+    },
+    "genresLegend": "Genres",
+    "genresHint": "None chosen: all genres. More than one: the film needs just one of them.",
+    "mineLabel": "Only on my platforms",
+    "submit": "Suggest",
+    "random": "A random film",
+    "suggestionsTitle": "{time, select, long {For a whole evening} 90 {For 1 hour and a half} 120 {For 2 hours} other {For 2 hours and a half}}",
+    "reason": {
+      "mine": "Included in {platform}, {duration}{time, select, long {} 90 {: fits your hour and a half} 120 {: fits your 2 hours} other {: fits your 2 hours and a half}}",
+      "cheap": "{kind, select, free {Free} other {To rent}} on {platform}, {duration}",
+      "oldest": "Among the first you put in your watchlist, {duration}"
+    },
+    "unknownRuntime": "unknown length",
+    "more": "More suggestions",
+    "restart": "Back to the first ones",
+    "noMore": "There are no more suggestions.",
+    "none": "Nothing in your watchlist fits {time, select, long {a whole evening} 90 {1 hour and a half} 120 {2 hours} other {2 hours and a half}} with these filters.",
+    "tryLonger": "Try {time, select, long {a whole evening} 120 {2 hours} other {2 hours and a half}}",
+    "randomTitle": "Random pick",
+    "randomFromList": "{count, plural, one {The only suitable film in your list.} other {Drawn from # suitable films in your list.}}",
+    "randomFromTmdb": "No suitable film in your list: drawn from {count} well-known TMDB films.",
+    "randomNone": "No suitable film, not even on TMDB. Try fewer filters.",
+    "another": "Another one"
   }
 }

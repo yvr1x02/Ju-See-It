@@ -10,7 +10,8 @@
     "settings": "Ustawienia",
     "list": "Moja lista",
     "navHome": "Start",
-    "navSearch": "Szukaj"
+    "navSearch": "Szukaj",
+    "navTonight": "Wieczór"
   },
   "Footer": {
     "unofficial": "Ju see it? to nieoficjalny klient TMDB, niepowiązany z TMDB.",
@@ -36,7 +37,8 @@
     "watchlistOnPlatforms": "Z Twojej listy do obejrzenia, teraz na Twoich platformach",
     "onPlatform": "Na {platform}",
     "watchlistNoneOnPlatforms": "Na razie żaden film z Twojej listy nie jest na Twoich platformach.",
-    "openList": "Otwórz swoją listę"
+    "openList": "Otwórz swoją listę",
+    "tonightCta": "Co obejrzeć dziś wieczorem?"
   },
   "NotFound": {
     "title": "Nie znaleziono strony",
@@ -63,7 +65,10 @@
     "noOverview": "Ten film nie ma jeszcze opisu fabuły.",
     "cast": "Obsada",
     "collection": "Część serii: {name}",
-    "recommended": "Podobne filmy"
+    "recommended": "Podobne filmy",
+    "samePremise": "Ta sama przesłanka",
+    "samePremiseHint": "Filmy połączone tym samym zabiegiem fabularnym, także z innych gatunków. Powiązanie pochodzi ze słów kluczowych TMDB, po angielsku.",
+    "premiseLink": "Powiązanie:"
   },
   "Person": {
     "department": "{department, select, Directing {Reżyseria} Acting {Aktorstwo} Writing {Scenariusz} Production {Produkcja} Sound {Muzyka i dźwięk} Camera {Zdjęcia} Editing {Montaż} other {{department}}}",
@@ -247,5 +252,39 @@
     "errorLogin": "Logowanie do TMDB wygasło: zaloguj się ponownie.",
     "errorRateLimit": "TMDB otrzymuje zbyt wiele zapytań: spróbuj ponownie za chwilę.",
     "errorAction": "Zmiana się nie powiodła. Spróbuj ponownie."
+  },
+  "Tonight": {
+    "title": "Co obejrzeć dziś wieczorem?",
+    "intro": "Powiedz, ile masz czasu: zaproponuję filmy z Twojej listy, każdy z powodem. Albo wylosuj film z wybranych gatunków.",
+    "demoNotice": "Korzystasz z listy demonstracyjnej. <link>Zaloguj się przez TMDB</link>, aby dostać propozycje z Twojej listy.",
+    "timeLegend": "Ile masz czasu?",
+    "time": {
+      "90": "Półtorej godziny",
+      "120": "2 godziny",
+      "150": "2,5 godziny",
+      "long": "Cały wieczór"
+    },
+    "genresLegend": "Gatunki",
+    "genresHint": "Brak wyboru: wszystkie gatunki. Kilka: wystarczy, że film ma jeden z nich.",
+    "mineLabel": "Tylko na moich platformach",
+    "submit": "Zaproponuj",
+    "random": "Losowy film",
+    "suggestionsTitle": "{time, select, long {Na cały wieczór} 90 {Na półtorej godziny} 120 {Na 2 godziny} other {Na 2,5 godziny}}",
+    "reason": {
+      "mine": "W ramach {platform}, {duration}{time, select, long {} 90 {: mieści się w półtorej godziny} 120 {: mieści się w 2 godzinach} other {: mieści się w 2,5 godziny}}",
+      "cheap": "{kind, select, free {Za darmo} other {Do wypożyczenia}} na {platform}, {duration}",
+      "oldest": "Jeden z pierwszych na Twojej liście, {duration}"
+    },
+    "unknownRuntime": "długość nieznana",
+    "more": "Więcej propozycji",
+    "restart": "Wróć do pierwszych",
+    "noMore": "Nie ma więcej propozycji.",
+    "none": "Nic z Twojej listy nie mieści się w {time, select, long {całym wieczorze} 90 {półtorej godziny} 120 {2 godzinach} other {2,5 godziny}} z tymi filtrami.",
+    "tryLonger": "Spróbuj: {time, select, long {cały wieczór} 120 {2 godziny} other {2,5 godziny}}",
+    "randomTitle": "Wylosowany",
+    "randomFromList": "{count, plural, one {Jedyny pasujący film z Twojej listy.} few {Wylosowany spośród # pasujących filmów z Twojej listy.} many {Wylosowany spośród # pasujących filmów z Twojej listy.} other {Wylosowany spośród # pasującego filmu z Twojej listy.}}",
+    "randomFromTmdb": "Brak pasujących filmów na Twojej liście: wylosowany spośród {count} znanych filmów z TMDB.",
+    "randomNone": "Brak pasujących filmów, nawet w TMDB. Spróbuj z mniejszą liczbą filtrów.",
+    "another": "Inny"
   }
 }
