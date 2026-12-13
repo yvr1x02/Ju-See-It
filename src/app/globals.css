@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* Tokens from docs/DESIGN.md ("Orchidea, oliva e ruggine"). Motion tokens arrive with the first animation. */
+/* Tokens from docs/DESIGN.md ("Orchidea, oliva e ruggine"). */
 @theme {
   --color-bg: #140a12;
   --color-surface: #20111c;
@@ -35,6 +35,8 @@
 
   --radius-control: 0.75rem;
   --radius-card: 1.25rem;
+
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
 @layer base {
@@ -62,5 +64,77 @@
   :focus-visible {
     outline: 3px solid var(--color-pistachio);
     outline-offset: 3px;
+  }
+}
+
+/*
+ * Controls (DESIGN, "Componenti"): the same buttons and chips on every page.
+ * btn-primary: wine, one per screen. btn-accent: rust, the coloured second action. btn-outline: the rest.
+ * chip: a choice (filter, tab, option); chosen = plum, as the active navigation, whether by aria-current or a checked input.
+ */
+@utility btn {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: var(--radius-control);
+  padding-inline: 1.25rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    filter 150ms var(--ease-out),
+    background-color 150ms var(--ease-out),
+    transform 100ms var(--ease-out);
+  &:hover {
+    filter: brightness(1.1);
+  }
+  &:disabled {
+    cursor: default;
+    opacity: 0.6;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    &:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+  }
+}
+@utility btn-primary {
+  background-color: var(--color-wine);
+  color: #fff;
+}
+@utility btn-accent {
+  background-color: var(--color-rust);
+  color: #fff;
+}
+@utility btn-outline {
+  border: 1px solid var(--color-border-strong);
+  color: var(--color-ink);
+  &:hover {
+    filter: none;
+    background-color: var(--color-raised);
+  }
+}
+@utility chip {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.5rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 9999px;
+  padding-inline: 1rem;
+  font-size: var(--text-small);
+  font-weight: 600;
+  color: var(--color-ink);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 150ms var(--ease-out);
+  &:hover {
+    background-color: var(--color-raised);
+  }
+  &:is([aria-current]:not([aria-current="false"]), :has(input:checked)) {
+    border-color: var(--color-plum);
+    background-color: var(--color-plum);
   }
 }

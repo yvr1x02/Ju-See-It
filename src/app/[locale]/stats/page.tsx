@@ -48,7 +48,7 @@ export default async function StatsPage({ params }: PageProps<"/[locale]/stats">
       ) : (
         <div className="flex flex-col gap-3 rounded-card border border-pistachio bg-surface p-5">
           <p className="font-semibold">{t("loginNotice")}</p>
-          <a href={loginHref(locale)} className="flex min-h-11 items-center self-start rounded-control bg-wine px-5 font-semibold text-white no-underline hover:brightness-110">
+          <a href={loginHref(locale)} className="btn btn-primary self-start">
             {t("loginCta")}
           </a>
         </div>
@@ -156,7 +156,7 @@ async function UserStatsView({ session, locale }: { session: Session; locale: Lo
         <p className="text-ink-muted">{t("platformsIntro")}</p>
         {data.byPlatform.length ? (
           <Ranking
-            items={data.byPlatform.map((platform) => ({ key: platform.id, label: platform.mine ? t("yours", { name: platform.name }) : platform.name, count: platform.count }))}
+            items={data.byPlatform.map((platform) => ({ key: platform.id, label: platform.mine ? t("yours", { name: platform.name }) : platform.name, count: platform.count, yours: platform.mine }))}
             max={maxPlatform}
             films={(count) => t("films", { count })}
           />
@@ -180,16 +180,16 @@ function Section({ id, title, children }: { id: string; title: string; children:
   );
 }
 
-/** A bar for the eye only: the number next to it says the same. */
-function Bar({ value, max }: { value: number; max: number }) {
+/** A bar for the eye only: the number next to it says the same. Pistachio only for what is yours (DESIGN). */
+function Bar({ value, max, yours = false }: { value: number; max: number; yours?: boolean }) {
   return (
     <span aria-hidden="true" className="block h-3 overflow-hidden rounded-full bg-raised">
-      <span className="block h-full rounded-full bg-pistachio" style={{ width: `${(value / max) * 100}%` }} />
+      <span className={`block h-full rounded-full ${yours ? "bg-pistachio" : "bg-fuchsia"}`} style={{ width: `${(value / max) * 100}%` }} />
     </span>
   );
 }
 
-type RankItem = { key: number; label: string; count: number; href?: string };
+type RankItem = { key: number; label: string; count: number; href?: string; yours?: boolean };
 
 function Ranking({ items, max, films }: { items: RankItem[]; max: number; films: (count: number) => string }) {
   return (
@@ -200,7 +200,7 @@ function Ranking({ items, max, films }: { items: RankItem[]; max: number; films:
             {item.href ? <Link href={item.href}>{item.label}</Link> : <span>{item.label}</span>}
             <span className="shrink-0 text-small text-ink-muted">{films(item.count)}</span>
           </span>
-          <Bar value={item.count} max={max} />
+          <Bar value={item.count} max={max} yours={item.yours} />
         </li>
       ))}
     </ol>

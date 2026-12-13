@@ -87,7 +87,7 @@ export default async function SettingsPage({ params, searchParams }: PageProps<"
           </div>
         </fieldset>
         <div>
-          <button type="submit" className="min-h-11 rounded-control bg-wine px-6 font-semibold text-white hover:brightness-110">
+          <button type="submit" className="btn btn-primary px-6">
             {t("savePlatforms")}
           </button>
         </div>

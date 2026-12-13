@@ -70,8 +70,6 @@ export default async function ReleasesPage({ params, searchParams }: PageProps<"
     return text ? `/releases?${text}` : "/releases";
   };
   const arrow = "flex size-11 shrink-0 items-center justify-center rounded-full border border-border-strong text-ink no-underline hover:bg-raised";
-  const pill =
-    "flex min-h-11 items-center rounded-full border border-border px-4 text-small text-ink no-underline aria-[current=true]:border-pistachio aria-[current=true]:bg-raised";
 
   return (
     <div className="flex flex-col gap-6">
@@ -105,10 +103,10 @@ export default async function ReleasesPage({ params, searchParams }: PageProps<"
 
       {mine !== null ? (
         <p className="flex flex-wrap gap-2">
-          <Link href={href({ mine: false })} aria-current={!onlyMine ? "true" : undefined} className={pill}>
+          <Link href={href({ mine: false })} aria-current={!onlyMine ? "true" : undefined} className="chip">
             {t("all")}
           </Link>
-          <Link href={href({ mine: true })} aria-current={onlyMine ? "true" : undefined} className={pill}>
+          <Link href={href({ mine: true })} aria-current={onlyMine ? "true" : undefined} className="chip">
             {t("mine")}
           </Link>
         </p>
@@ -125,7 +123,7 @@ export default async function ReleasesPage({ params, searchParams }: PageProps<"
                 <h2 id={`day-${value}`} className="font-display text-xl font-semibold first-letter:uppercase">
                   {title}
                 </h2>
-                {value === today ? <span className="rounded-full bg-pistachio px-2 py-0.5 text-[0.6875rem] font-bold uppercase text-bg">{t("today")}</span> : null}
+                {value === today ? <span className="rounded-full bg-pistachio px-2 py-0.5 text-[0.6875rem] font-bold uppercase text-on-accent">{t("today")}</span> : null}
                 <span className="text-small text-ink-muted">{items.length ? t("dayCount", { count: items.length }) : t("none")}</span>
               </div>
               {items.length ? (

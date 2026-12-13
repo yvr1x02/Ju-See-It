@@ -99,7 +99,7 @@ export default async function SearchPage({ params, searchParams }: PageProps<"/[
       <form key={JSON.stringify({ ...filters, q: "" })} action="" method="get" role="search" className="flex flex-col gap-3">
         <div className="flex gap-2">
           <SearchInput defaultValue={filters.q} label={t("query")} placeholder={t("queryHint")} />
-          <button type="submit" className="min-h-12 shrink-0 rounded-control bg-wine px-5 font-semibold text-white hover:brightness-110">
+          <button type="submit" className="btn btn-primary min-h-12 shrink-0">
             {t("submit")}
           </button>
         </div>
@@ -152,7 +152,7 @@ export default async function SearchPage({ params, searchParams }: PageProps<"/[
                 <legend className="mb-2">{t("availableOn")}</legend>
                 <div className="flex flex-wrap gap-2">
                   {platformChoices.map((platform) => (
-                    <label key={platform.id} className="flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-border px-4 text-small has-[:checked]:border-pistachio has-[:checked]:bg-raised">
+                    <label key={platform.id} className="chip">
                       <input type="checkbox" name="platform" value={platform.id} defaultChecked={filters.platforms.includes(platform.id)} className="size-4 accent-[#b7c46a]" />
                       {platform.name}
                       {mine.includes(platform.id) ? <span className="sr-only"> {t("yours")}</span> : null}
@@ -162,7 +162,7 @@ export default async function SearchPage({ params, searchParams }: PageProps<"/[
               </fieldset>
             ) : null}
             <div className="flex flex-wrap items-center gap-4">
-              <button type="submit" className="min-h-11 rounded-control bg-wine px-6 font-semibold text-white hover:brightness-110">
+              <button type="submit" className="btn btn-primary px-6">
                 {t("applyFilters")}
               </button>
               {filters.q || usingFilters ? <Link href="/search">{t("reset")}</Link> : null}

@@ -132,7 +132,7 @@ export default async function MoviePage({ params }: PageProps<"/[locale]/movie/[
                 href={movie.trailer}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex min-h-11 items-center gap-2 rounded-control bg-rust px-5 font-semibold text-white no-underline hover:brightness-110"
+                className="btn btn-accent"
               >
                 <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
                   <path d="M7 5v14l12-7z" />
@@ -144,9 +144,14 @@ export default async function MoviePage({ params }: PageProps<"/[locale]/movie/[
           </div>
           <MovieActions movieId={movie.id} title={movie.title} initial={states} loggedIn={session !== null} loginHref={login} />
           {movie.releases.length ? (
-            <ul className="flex flex-wrap gap-2 text-small">
+            // Facts, not controls: plain lines with a calendar mark, so they don't look like buttons.
+            <ul className="flex flex-col gap-1 text-small text-ink-muted">
               {movie.releases.map((release) => (
-                <li key={release.kind} className="rounded-full border border-border px-3 py-1 text-ink-muted">
+                <li key={release.kind} className="flex items-center gap-2">
+                  <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="shrink-0">
+                    <rect x="3.5" y="5" width="17" height="15.5" rx="2" />
+                    <path d="M3.5 10h17M8 3v4M16 3v4" />
+                  </svg>
                   {t(`release.${release.kind}`, { country: countryName, date: day(release.date) })}
                 </li>
               ))}
