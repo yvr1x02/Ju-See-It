@@ -153,7 +153,7 @@ movies[105] = {
 };
 const popularity = { 101: 80, 102: 5, 103: 60, 104: 30, 105: 20 };
 
-// Keywords: "homecoming" links three films of different genres ("Stessa premessa"); the rest is noise
+// Keywords: "psychological thriller" makes Notte d'ottobre psychological (search, Stasera); the rest is noise
 // that the app must drop.
 const keywords = {
   101: [

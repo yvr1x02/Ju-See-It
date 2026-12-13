@@ -75,6 +75,7 @@ Esito del 2026-12-12:
 - Rivisto il 2026-12-12 dopo la prova dell'utente: "Stessa premessa" dava film senza legame reale (bastava una parola chiave qualsiasi). Ora pesa le parole chiave per rarità, scarta quelle troppo comuni e chiede due legami o uno raro; la scheda mostra fino a due legami. La Ricerca mostra solo la barra; i filtri sono in un pannello che si apre. Stesso principio per "Stasera": generi in un pannello, pulsanti sempre in vista su telefono, l'invio e "Un altro" portano ai risultati.
 - Altre richieste del 2026-12-12 sera: ricerca con i risultati mentre scrivi; film a caso da lista e TMDB insieme, su 5 pagine e senza ripetere il precedente; "Nuovi in streaming in Italia" al posto di "In uscita questa settimana" (le uscite della settimana passano a M5); "Ora al cinema" verificato sulle date italiane, con la data; link agli orari dei cinema sulla scheda.
 - Sera del 2026-12-12: l'app si chiama "Ju saw it?" e diventa mobile first (header solo con nome e ricerca, lingua e accesso in Preferenze, riga "dove vederlo" sotto il titolo del film, introduzioni nascoste su telefono). Logo rimandato.
+- 2026-12-13: "Stessa premessa" tolta su richiesta dell'utente (i legami delle parole chiave non tornavano sui dati veri).
 - Decisione del 2026-12-12 (ADR-0004): il paese è sempre l'Italia, in tutte le lingue. Tolta la scelta del paese dalle preferenze; un vecchio cookie `region` viene ignorato.
 
 ## M5 — Uscite

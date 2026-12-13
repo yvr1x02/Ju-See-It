@@ -46,15 +46,6 @@ test.describe("movie page", () => {
     await expect(page.getByText("A night train, a missing letter.")).toHaveAttribute("lang", "en");
   });
 
-  test("same premise: films linked by a keyword, other genres first, noise dropped", async ({ page }) => {
-    await page.goto("/it/movie/101");
-    const row = page.getByRole("list", { name: "Stessa premessa" });
-    await expect(row.getByRole("listitem")).toHaveCount(2);
-    await expect(row.getByRole("listitem").first()).toContainText("Notte d'ottobre");
-    await expect(row.getByRole("listitem").first()).toContainText("Legame: homecoming");
-    await expect(row.getByText("based on novel or book")).toHaveCount(0);
-  });
-
   test("a film in cinemas links to the showtimes; an old one does not", async ({ page }) => {
     await page.goto("/it/movie/101");
     const showtimes = page.getByRole("region", { name: "Orari al cinema" });
