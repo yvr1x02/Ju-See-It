@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { AccountMenu } from "@/components/account-menu";
+import { LanguageSwitcher } from "@/components/language-switcher";
 import { TmdbProblem } from "@/components/tmdb-problem";
 import type { Locale } from "@/lib/locales";
 import { getPreferences } from "@/lib/preferences-server";
@@ -47,6 +49,21 @@ export default async function SettingsPage({ params, searchParams }: PageProps<"
           </p>
         ) : null}
       </div>
+
+      {/* The phone's header has no room for these: they live here (on larger screens they are in the header too). */}
+      <section aria-labelledby="account-title" className="flex flex-col gap-4 rounded-card border border-border bg-surface p-5">
+        <h2 id="account-title" className="font-display text-h2 font-semibold">
+          {t("accountTitle")}
+        </h2>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <span>{t("tmdbAccount")}</span>
+          <AccountMenu />
+        </div>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <span>{t("language")}</span>
+          <LanguageSwitcher />
+        </div>
+      </section>
 
       <form action={savePlatforms} className="flex flex-col gap-4 rounded-card border border-border bg-surface p-5">
         <input type="hidden" name="locale" value={locale} />

@@ -3,6 +3,7 @@ import { tmdbLanguage, type Locale } from "@/lib/locales";
 import { maxMinutes, randomPage, type Candidate, type TonightQuery } from "@/lib/tonight";
 import type { RawCountryProviders } from "@/lib/watch-providers";
 import { cacheFor, tmdbClient, unwrap } from "./client";
+import { getThemeKeywordIds } from "./discover";
 import { compact, toMovieSummary, type MovieSummary } from "./types";
 
 // "Cosa guardo stasera?" needs runtime, genres and platforms of each watchlist film: the lists don't carry
@@ -13,14 +14,18 @@ export const tonightCandidateLimit = 40;
 
 export type TonightCandidate = Candidate & { movie: MovieSummary };
 
-async function basics(id: number, locale: Locale): Promise<{ runtime: number | null; genreIds: number[] }> {
+// The keywords come in the same request (`append_to_response`), for "Psicologico": no extra cost.
+async function basics(id: number, locale: Locale): Promise<{ runtime: number | null; genreIds: number[]; keywords: string[] }> {
   const data = unwrap(
-    await tmdbClient(cacheFor.sevenDays).GET("/3/movie/{movie_id}", { params: { path: { movie_id: id }, query: { language: tmdbLanguage[locale] } } }),
+    await tmdbClient(cacheFor.sevenDays).GET("/3/movie/{movie_id}", {
+      params: { path: { movie_id: id }, query: { language: tmdbLanguage[locale], append_to_response: "keywords" } },
+    }),
     "il film",
-  );
+  ) as { runtime?: number; genres?: { id?: number }[]; keywords?: { keywords?: { name?: string }[] } };
   return {
     runtime: data.runtime || null,
     genreIds: (data.genres ?? []).flatMap((genre) => (typeof genre.id === "number" ? [genre.id] : [])),
+    keywords: (data.keywords?.keywords ?? []).flatMap((keyword) => (keyword.name ? [keyword.name.toLowerCase()] : [])),
   };
 }
 
@@ -63,12 +68,26 @@ export async function getTonightCandidates(movies: MovieSummary[], region: strin
  * don't keep landing on the same 20 films; a page past the end falls back to the first.
  */
 export async function getRandomPool(query: TonightQuery, platforms: number[], region: string, locale: Locale, seed: number): Promise<MovieSummary[]> {
+  // TMDB can't ask "these genres OR these keywords" at once: with both, one search each, joined.
+  const keywords = query.theme ? await getThemeKeywordIds(query.theme) : [];
+  const searches: Pick<Filter, "genres" | "keywords">[] = [];
+  if (query.genres.length || !query.theme) searches.push({ genres: query.genres, keywords: [] });
+  if (query.theme && keywords.length) searches.push({ genres: [], keywords });
   const page = randomPage(seed);
-  const movies = await randomPoolPage(query, platforms, region, locale, page);
-  return movies.length || page === 1 ? movies : randomPoolPage(query, platforms, region, locale, 1);
+  const results = await Promise.all(
+    searches.map(async (search) => {
+      const filter = { ...search, query, platforms, region, locale };
+      const movies = await randomPoolPage(filter, page);
+      return movies.length || page === 1 ? movies : randomPoolPage(filter, 1);
+    }),
+  );
+  const seen = new Set<number>();
+  return results.flat().filter((movie) => !seen.has(movie.id) && seen.add(movie.id));
 }
 
-async function randomPoolPage(query: TonightQuery, platforms: number[], region: string, locale: Locale, page: number): Promise<MovieSummary[]> {
+type Filter = { query: TonightQuery; genres: number[]; keywords: number[]; platforms: number[]; region: string; locale: Locale };
+
+async function randomPoolPage({ query, genres, keywords, platforms, region, locale }: Filter, page: number): Promise<MovieSummary[]> {
   const max = maxMinutes(query.time);
   const data = unwrap(
     await tmdbClient(cacheFor.sixHours).GET("/3/discover/movie", {
@@ -79,7 +98,8 @@ async function randomPoolPage(query: TonightQuery, platforms: number[], region: 
           sort_by: "popularity.desc",
           "vote_count.gte": 200,
           page,
-          ...(query.genres.length ? { with_genres: query.genres.join("|") } : {}),
+          ...(genres.length ? { with_genres: genres.join("|") } : {}),
+          ...(keywords.length ? { with_keywords: keywords.join("|") } : {}),
           ...(max ? { "with_runtime.lte": max, "with_runtime.gte": 60 } : {}),
           ...(query.mine && platforms.length
             ? { with_watch_providers: platforms.join("|"), watch_region: region, with_watch_monetization_types: "flatrate" }

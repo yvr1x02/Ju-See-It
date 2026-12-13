@@ -44,6 +44,7 @@ const people = {
   203: {
     id: 203,
     name: "Ada Brenner",
+    gender: 1,
     known_for_department: "Directing",
     birthday: "1950-01-20",
     deathday: "2019-06-30",
@@ -143,7 +144,8 @@ movies[105] = {
   vote_average: 6.4,
   vote_count: 400,
   directors: [203],
-  cast: [],
+  // A director who appears as herself: TMDB writes "Self".
+  cast: [[203, "Self"]],
   release_dates: {},
   providers: {},
   videos: [],
@@ -162,6 +164,7 @@ const keywords = {
   103: [
     { id: 9001, name: "homecoming" },
     { id: 9003, name: "night train" },
+    { id: 9010, name: "psychological thriller" },
   ],
   104: [{ id: 9001, name: "homecoming" }],
 };
@@ -185,7 +188,7 @@ function movieSummary(movie, language) {
 }
 
 function personSummary(person) {
-  return { id: person.id, name: person.name, profile_path: null, known_for_department: person.known_for_department, adult: false };
+  return { id: person.id, name: person.name, gender: person.gender ?? 0, profile_path: null, known_for_department: person.known_for_department, adult: false };
 }
 
 const page = (results) => ({ page: 1, results, total_pages: 1, total_results: results.length });
@@ -204,7 +207,7 @@ function discover(params, language) {
   const cast = Number(params.get("with_cast")) || null;
   const crew = Number(params.get("with_crew")) || null;
   const genres = (params.get("with_genres") ?? "").split("|").map(Number).filter(Boolean);
-  const keyword = Number(params.get("with_keywords")) || null;
+  const wantedKeywords = (params.get("with_keywords") ?? "").split("|").map(Number).filter(Boolean);
   const maxRuntime = Number(params.get("with_runtime.lte")) || null;
   const from = params.get("primary_release_date.gte") ?? params.get("release_date.gte");
   const to = params.get("primary_release_date.lte") ?? params.get("release_date.lte");
@@ -214,7 +217,7 @@ function discover(params, language) {
     .filter((movie) => !cast || movie.cast.some(([id]) => id === cast))
     .filter((movie) => !crew || movie.directors.includes(crew))
     .filter((movie) => !genres.length || movie.genres.some((id) => genres.includes(id)))
-    .filter((movie) => !keyword || (keywords[movie.id] ?? []).some((item) => item.id === keyword))
+    .filter((movie) => !wantedKeywords.length || (keywords[movie.id] ?? []).some((item) => wantedKeywords.includes(item.id)))
     .filter((movie) => !maxRuntime || movie.runtime <= maxRuntime)
     .filter((movie) => (!from || movie.release_date >= from) && (!to || movie.release_date <= to))
     .filter((movie) => !wanted.length || (movie.providers[region]?.flatrate ?? []).some((p) => wanted.includes(p.provider_id)))
@@ -337,6 +340,13 @@ function route(url) {
   const language = params.get("language") ?? "en-US";
   const path = url.pathname;
 
+  // TMDB's keyword search by name: only the invented keywords above.
+  if (path === "/3/search/keyword") {
+    const query = (params.get("query") ?? "").toLowerCase();
+    const all = Object.values(keywords).flat();
+    const found = [...new Map(all.filter((item) => item.name.includes(query)).map((item) => [item.id, item])).values()];
+    return page(found);
+  }
   if (path === "/3/genre/movie/list") {
     const names = genreNames[language] ?? genreNames["en-US"];
     return { genres: names.map((name, index) => ({ id: index + 1, name })) };
@@ -390,6 +400,7 @@ function route(url) {
           tagline: "",
           backdrop_path: null,
           runtime: movie.runtime,
+          ...((params.get("append_to_response") ?? "").split(",").includes("keywords") ? { keywords: { keywords: keywords[id] ?? [] } } : {}),
           vote_count: movie.vote_count,
           genres: movie.genres.map((genreId) => ({ id: genreId, name: (genreNames[language] ?? genreNames["en-US"])[genreId - 1] })),
           belongs_to_collection: null,
@@ -397,7 +408,7 @@ function route(url) {
       case "/credits":
         return {
           id,
-          cast: movie.cast.map(([personId, character]) => ({ id: personId, name: people[personId].name, character, profile_path: null })),
+          cast: movie.cast.map(([personId, character]) => ({ id: personId, name: people[personId].name, gender: people[personId].gender ?? 0, character, profile_path: null })),
           crew: movie.directors.map((personId) => ({ id: personId, name: people[personId].name, job: "Director", profile_path: null })),
         };
       case "/keywords":

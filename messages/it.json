@@ -4,7 +4,7 @@
   },
   "Layout": {
     "skipToContent": "Vai al contenuto",
-    "home": "Ju see it?, pagina iniziale",
+    "home": "Ju saw it?, pagina iniziale",
     "mainNav": "Navigazione principale",
     "language": "Lingua",
     "settings": "Preferenze",
@@ -14,7 +14,7 @@
     "navTonight": "Stasera"
   },
   "Footer": {
-    "unofficial": "Ju see it? è un client non ufficiale di TMDB, non affiliato a TMDB.",
+    "unofficial": "Ju saw it? è un client non ufficiale di TMDB, non affiliato a TMDB.",
     "tmdbNotice": "This product uses the TMDB API but is not endorsed or certified by TMDB.",
     "providers": "Dati sulle piattaforme forniti da JustWatch.",
     "noCommercial": "Nessun uso commerciale."
@@ -72,7 +72,9 @@
     "premiseLink": "Legame:",
     "showtimes": "Orari al cinema",
     "showtimesHint": "I cinema non condividono gli orari con altre app: li trovi sul sito del circuito o con una ricerca vicino a te.",
-    "showtimesSearch": "Cerca gli orari vicino a te"
+    "showtimesSearch": "Cerca gli orari vicino a te",
+    "streamingSummary": "{kind, select, subscription {In abbonamento su {names}} free {Gratis su {names}} rent {A noleggio su {names}} other {In acquisto su {names}}}",
+    "asSelf": "{gender, select, female {Nel ruolo di sé stessa} male {Nel ruolo di sé stesso} other {Nel ruolo di sé stesso/a}}"
   },
   "Person": {
     "department": "{department, select, Directing {Regia} Acting {Recitazione} Writing {Sceneggiatura} Production {Produzione} Sound {Musica e suono} Camera {Fotografia} Editing {Montaggio} other {{department}}}",
@@ -100,7 +102,8 @@
     "upcoming": "In uscita",
     "asCharacter": "nel ruolo di {character}",
     "noneMine": "Nessuno di questi film è sulle tue piattaforme.",
-    "none": "Nessun film in questo elenco."
+    "none": "Nessun film in questo elenco.",
+    "asSelf": "{gender, select, female {nel ruolo di sé stessa} male {nel ruolo di sé stesso} other {nel ruolo di sé stesso/a}}"
   },
   "Problems": {
     "unavailable": "I dati di TMDB non sono disponibili in questo momento. Riprova tra poco.",
@@ -168,7 +171,8 @@
     "filtersCount": "{count, plural, =0 {Nessun film con questi filtri.} one {# film con questi filtri.} other {# film con questi filtri.}}",
     "filtersWithPeople": "{count, plural, =0 {Nessun film} one {# film} other {# film}}{hasDirector, select, yes { diretti da {director}} other {}}{hasActor, select, yes { con {actor}} other {}}.",
     "filtersActive": "{count, plural, one {# attivo} other {# attivi}}",
-    "applyFilters": "Applica i filtri"
+    "applyFilters": "Applica i filtri",
+    "psychological": "Psicologico"
   },
   "Settings": {
     "title": "Preferenze",
@@ -177,7 +181,10 @@
     "platforms": "Le tue piattaforme in {country}",
     "platformsHint": "{count, plural, =0 {Nessuna piattaforma scelta.} one {# piattaforma scelta.} other {# piattaforme scelte.}}",
     "savePlatforms": "Salva le piattaforme",
-    "privacy": "Queste preferenze restano in un cookie del tuo browser e non vengono inviate a nessuno."
+    "privacy": "Queste preferenze restano in un cookie del tuo browser e non vengono inviate a nessuno.",
+    "accountTitle": "Account e lingua",
+    "tmdbAccount": "Account TMDB",
+    "language": "Lingua"
   },
   "Account": {
     "login": "Accedi con TMDB",
@@ -297,6 +304,7 @@
       "list": "Solo la mia lista"
     },
     "randomFromAll": "{count, plural, one {L'unico film adatto.} other {Estratto tra # film adatti, dalla tua lista e da TMDB.}}",
-    "inList": "È nella tua watchlist."
+    "inList": "È nella tua watchlist.",
+    "psychological": "Psicologico"
   }
 }

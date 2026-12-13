@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Pr
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "Metadata" });
   return {
-    title: { template: "%s · Ju see it?", default: "Ju see it?" },
+    title: { template: "%s · Ju saw it?", default: "Ju saw it?" },
     description: t("description"),
     alternates: {
       languages: Object.fromEntries(routing.locales.map((other) => [other, `/${other}`])),
@@ -62,13 +62,16 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
                 aria-label={t("home")}
                 className="flex min-h-11 items-center rounded-control font-display text-2xl font-bold text-ink no-underline"
               >
-                Ju see it<span className="text-pistachio">?</span>
+                Ju saw it<span className="text-pistachio">?</span>
               </Link>
               <div className="flex items-center gap-1 sm:gap-2">
                 <QuickSearch />
                 <HeaderNav />
-                <LanguageSwitcher />
-                <AccountMenu />
+                {/* On the phone the header keeps only the search: language and login are in Preferences. */}
+                <div className="hidden items-center gap-2 sm:flex">
+                  <LanguageSwitcher />
+                  <AccountMenu />
+                </div>
               </div>
             </div>
           </header>

@@ -10,6 +10,7 @@ import { TmdbProblem } from "@/components/tmdb-problem";
 import { WhereToWatch } from "@/components/where-to-watch";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/lib/locales";
+import { isSelf } from "@/lib/filmography";
 import { inCinemaWindow, showtimeLinks, yearOf } from "@/lib/movie-facts";
 import { getPreferences } from "@/lib/preferences-server";
 import { getSession } from "@/lib/session-server";
@@ -102,6 +103,18 @@ export default async function MoviePage({ params }: PageProps<"/[locale]/movie/[
               </>
             ) : null}
           </p>
+          {groups.length ? (
+            // The page's key fact, without scrolling: where it streams, linked to the full list below.
+            <a href="#where-title" className="self-start font-semibold text-pistachio">
+              {t("streamingSummary", {
+                kind: groups[0].kind,
+                names: groups[0].providers
+                  .slice(0, 3)
+                  .map((provider) => provider.name)
+                  .join(", "),
+              })}
+            </a>
+          ) : null}
           {movie.directors.length ? (
             <p>
               {t("directedBy")}{" "}
@@ -197,7 +210,7 @@ export default async function MoviePage({ params }: PageProps<"/[locale]/movie/[
                 <Link href={`/person/${person.id}`} className="font-semibold">
                   {person.name}
                 </Link>
-                {person.role ? <span className="text-small text-ink-muted">{person.role}</span> : null}
+                {person.role ? <span className="text-small text-ink-muted">{isSelf(person.role) ? t("asSelf", { gender: person.gender }) : person.role}</span> : null}
               </li>
             ))}
           </ul>

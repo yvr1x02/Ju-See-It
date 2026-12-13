@@ -70,6 +70,7 @@ export default async function TonightPage({ params, searchParams }: PageProps<"/
     const merged = { ...query, ...next };
     const search = new URLSearchParams({ time: merged.time });
     for (const genre of merged.genres) search.append("genre", String(genre));
+    if (merged.theme) search.append("genre", merged.theme);
     if (platforms.length) search.set("mine", merged.mine ? "1" : "0");
     if (merged.round) search.set("round", String(merged.round));
     if (merged.source !== "all") search.set("source", merged.source);
@@ -77,13 +78,19 @@ export default async function TonightPage({ params, searchParams }: PageProps<"/
     if (merged.seed && merged.skip) search.set("skip", String(merged.skip));
     return `/tonight?${search}`;
   };
+  // TMDB's genres plus "Psicologico" (keywords), in alphabetical order, as in the search.
+  const genreChoices = [
+    ...genres.map((genre) => ({ value: String(genre.id), name: genre.name, checked: query.genres.includes(genre.id) })),
+    { value: "psychological", name: t("psychological"), checked: query.theme === "psychological" },
+  ].sort((a, b) => a.name.localeCompare(b.name, locale));
+  const chosenGenres = query.genres.length + (query.theme ? 1 : 0);
   const longer = timeChoices[timeChoices.indexOf(query.time) + 1];
 
   return (
     <div className="flex flex-col gap-8">
       <div className="flex max-w-3xl flex-col gap-3">
         <h1 className="font-display text-h1 font-bold">{t("title")}</h1>
-        <p className="text-ink-muted">{t("intro")}</p>
+        <p className="hidden text-ink-muted sm:block">{t("intro")}</p>
         {source.demo ? (
           <p className="rounded-card border border-pistachio bg-surface p-4 text-small">
             {t.rich("demoNotice", { link: (chunks) => <a href={`/api/auth/login?${new URLSearchParams({ locale, next: `/${locale}/tonight` })}`}>{chunks}</a> })}
@@ -113,22 +120,22 @@ export default async function TonightPage({ params, searchParams }: PageProps<"/
         </fieldset>
         {genres.length ? (
           // Genres fold away like the search filters: the time and the buttons stay in view.
-          <details open={query.genres.length > 0} className="group rounded-control border border-border">
+          <details open={chosenGenres > 0} className="group rounded-control border border-border">
             <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 px-4 font-semibold [&::-webkit-details-marker]:hidden">
               <span aria-hidden="true" className="inline-block transition-transform group-open:rotate-90">
                 ›
               </span>
               {t("genresLegend")}
-              <span className="font-normal text-pistachio">({query.genres.length ? t("genresChosen", { count: query.genres.length }) : t("genresAll")})</span>
+              <span className="font-normal text-pistachio">({chosenGenres ? t("genresChosen", { count: chosenGenres }) : t("genresAll")})</span>
             </summary>
             <fieldset className="flex flex-col gap-2 border-t border-border p-4">
               <legend className="sr-only">{t("genresLegend")}</legend>
               <p className="text-small text-ink-muted">{t("genresHint")}</p>
               <div className="flex flex-wrap gap-2">
-                {genres.map((genre) => (
-                  <label key={genre.id} className="flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-border px-4 text-small has-[:checked]:border-pistachio has-[:checked]:bg-raised">
-                    <input type="checkbox" name="genre" value={genre.id} defaultChecked={query.genres.includes(genre.id)} className="size-4 accent-[#b7c46a]" />
-                    {genre.name}
+                {genreChoices.map((choice) => (
+                  <label key={choice.value} className="flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-border px-4 text-small has-[:checked]:border-pistachio has-[:checked]:bg-raised">
+                    <input type="checkbox" name="genre" value={choice.value} defaultChecked={choice.checked} className="size-4 accent-[#b7c46a]" />
+                    {choice.name}
                   </label>
                 ))}
               </div>

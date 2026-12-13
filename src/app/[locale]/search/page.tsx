@@ -8,7 +8,7 @@ import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/lib/locales";
 import { getPreferences } from "@/lib/preferences-server";
 import { decades, hasDiscoverFilters, parseSearchFilters, type SearchFilters } from "@/lib/search-filters";
-import { discoverMovies } from "@/lib/tmdb/discover";
+import { discoverMovies, getThemeKeywordIds } from "@/lib/tmdb/discover";
 import { getMovieGenres } from "@/lib/tmdb/genres";
 import { getDirectedMovieIds } from "@/lib/tmdb/person";
 import { getPlatforms } from "@/lib/tmdb/providers";
@@ -30,9 +30,10 @@ type Outcome =
 async function search(filters: SearchFilters, locale: Locale, region: string): Promise<Outcome> {
   try {
     if (hasDiscoverFilters(filters)) {
-      const [director, actor] = await Promise.all([
+      const [director, actor, keywords] = await Promise.all([
         filters.director ? findPerson(filters.director, "Directing", locale) : null,
         filters.actor ? findPerson(filters.actor, "Acting", locale) : null,
+        filters.theme ? getThemeKeywordIds(filters.theme) : undefined,
       ]);
       const missing = [
         ...(filters.director && !director ? [filters.director] : []),
@@ -45,6 +46,7 @@ async function search(filters: SearchFilters, locale: Locale, region: string): P
             directorId: director?.id,
             actorId: actor?.id,
             genre: filters.genre,
+            keywords,
             decade: filters.decade,
             platforms: filters.platforms,
             region,
@@ -82,7 +84,12 @@ export default async function SearchPage({ params, searchParams }: PageProps<"/[
     ...regionPlatforms.filter((platform) => !mine.includes(platform.id)).slice(0, Math.max(0, 10 - mine.length)),
   ];
   const usingFilters = hasDiscoverFilters(filters);
-  const activeFilters = [filters.director, filters.actor, filters.genre, filters.decade].filter(Boolean).length + filters.platforms.length;
+  // TMDB's genres plus "Psicologico", which is searched by keywords, in alphabetical order.
+  const genreChoices = [
+    ...genres.map((genre) => ({ value: String(genre.id), name: genre.name })),
+    { value: "psychological", name: t("psychological") },
+  ].sort((a, b) => a.name.localeCompare(b.name, locale));
+  const activeFilters = [filters.director, filters.actor, filters.genre ?? filters.theme, filters.decade].filter(Boolean).length + filters.platforms.length;
 
   return (
     <div className="flex flex-col gap-8">
@@ -119,11 +126,11 @@ export default async function SearchPage({ params, searchParams }: PageProps<"/[
               </div>
               <div className="flex flex-col gap-2">
                 <label htmlFor="genre">{t("genre")}</label>
-                <select id="genre" name="genre" defaultValue={filters.genre ?? ""} className="min-h-11 rounded-control border border-border-strong bg-bg px-3 text-ink">
+                <select id="genre" name="genre" defaultValue={filters.theme ?? filters.genre ?? ""} className="min-h-11 rounded-control border border-border-strong bg-bg px-3 text-ink">
                   <option value="">{t("any")}</option>
-                  {genres.map((genre) => (
-                    <option key={genre.id} value={genre.id}>
-                      {genre.name}
+                  {genreChoices.map((choice) => (
+                    <option key={choice.value} value={choice.value}>
+                      {choice.name}
                     </option>
                   ))}
                 </select>

@@ -65,7 +65,14 @@ test.describe("movie page", () => {
     await expect(page.getByRole("region", { name: "Orari al cinema" })).toHaveCount(0);
   });
 
-    test("an unknown film is a 404", async ({ page }) => {
+    test("someone playing themselves is not shown as the character \"Self\"", async ({ page }) => {
+    await page.goto("/it/movie/105");
+    const cast = page.getByRole("region", { name: "Cast" });
+    await expect(cast.getByText("Nel ruolo di sé stessa")).toBeVisible();
+    await expect(cast.getByText("Self", { exact: true })).toHaveCount(0);
+  });
+
+  test("an unknown film is a 404", async ({ page }) => {
     const response = await page.goto("/it/movie/999");
     expect(response?.status()).toBe(404);
   });

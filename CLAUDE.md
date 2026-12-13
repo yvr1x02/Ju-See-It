@@ -1,4 +1,4 @@
-# CLAUDE.md — Ju see it?
+# CLAUDE.md — Ju saw it?
 
 Istruzioni specifiche di questo progetto.
 

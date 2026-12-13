@@ -59,6 +59,17 @@ test.describe("without login, on the demo list", () => {
   });
 });
 
+test.describe("psychological", () => {
+  test("is a genre of the draw, matched through TMDB's keywords", async ({ page }) => {
+    // Only Notte d'ottobre (demo list) has "psychological thriller".
+    await page.goto("/it/tonight?time=long&genre=psychological&seed=5&source=list");
+    await expect(page.locator("summary", { hasText: "Generi" })).toContainText("(1 scelto)");
+    await expect(page.getByRole("checkbox", { name: "Psicologico" })).toBeChecked();
+    const draw = page.getByRole("region", { name: "Estratto a caso" });
+    await expect(draw.getByRole("link", { name: /Notte d'ottobre/ })).toBeVisible();
+  });
+});
+
 test.describe("on a phone", () => {
   test.use({ viewport: { width: 390, height: 844 } });
 

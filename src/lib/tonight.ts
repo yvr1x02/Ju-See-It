@@ -1,4 +1,5 @@
 // "Cosa guardo stasera?" and "A caso" (SPEC, section 9). Pure and tested: the page fetches, these decide.
+import { themeKeywords, themes, type Theme } from "./search-filters";
 
 export const timeChoices = ["90", "120", "150", "long"] as const;
 export type TimeChoice = (typeof timeChoices)[number];
@@ -10,6 +11,8 @@ export type DrawSource = (typeof drawSources)[number];
 export type TonightQuery = {
   time: TimeChoice;
   genres: number[];
+  /** "Psicologico", chosen among the genres: matched through TMDB's keywords. */
+  theme: Theme | null;
   mine: boolean;
   round: number;
   seed: number | null;
@@ -34,6 +37,7 @@ export function parseTonightQuery(params: Params, hasPlatforms: boolean): Tonigh
   return {
     time,
     genres,
+    theme: themes.find((theme) => all(params.genre).includes(theme)) ?? null,
     mine: hasPlatforms && (mineParam === undefined ? true : mineParam === "1"),
     round: Number.isInteger(round) && round >= 0 && round < 50 ? round : 0,
     seed: Number.isInteger(seed) && seed > 0 && seed < 2 ** 31 ? seed : null,
@@ -63,6 +67,8 @@ export type Candidate = {
   id: number;
   runtime: number | null;
   genreIds: number[];
+  /** TMDB keyword names, lowercase. */
+  keywords: string[];
   subscription: Offer[];
   cheap: (Offer & { kind: "free" | "rent" })[];
   /** Position in the watchlist: 0 is the film added last. */
@@ -76,12 +82,19 @@ function onMine<C extends Candidate>(candidate: C, platforms: number[]): Offer |
   return candidate.subscription.find((offer) => platforms.includes(offer.id)) ?? null;
 }
 
+/** No genre chosen: any. Otherwise one of the genres, or the theme's keywords (any of them is enough). */
+function matchesGenres(candidate: Candidate, query: TonightQuery): boolean {
+  if (!query.genres.length && !query.theme) return true;
+  if (candidate.genreIds.some((genre) => query.genres.includes(genre))) return true;
+  return query.theme !== null && candidate.keywords.some((keyword) => themeKeywords[query.theme!].includes(keyword));
+}
+
 /** The films that fit the time and the genres (any of them), and the user's platforms when asked. */
 export function eligible<C extends Candidate>(candidates: C[], query: TonightQuery, platforms: number[]): C[] {
   return candidates.filter(
     (candidate) =>
       fitsTime(candidate.runtime, query.time) &&
-      (!query.genres.length || candidate.genreIds.some((genre) => query.genres.includes(genre))) &&
+      matchesGenres(candidate, query) &&
       (!query.mine || onMine(candidate, platforms) !== null),
   );
 }

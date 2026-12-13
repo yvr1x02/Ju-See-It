@@ -26,8 +26,9 @@ for (const path of pages) {
     test(`${path} at ${width}px passes axe`, async ({ page }) => {
       await page.setViewportSize({ width, height: 800 });
       await page.goto(path);
-      // Also with the language menu open, so its links are checked too.
-      await page.getByRole("button", { name: /^\w\w (Lingua|Język)/ }).click();
+      // Also with the language menu open, so its links are checked too. On the phone it is only in Preferences.
+      const language = page.getByRole("button", { name: /^\w\w (Lingua|Język)/ }).filter({ visible: true });
+      if (await language.count()) await language.first().click();
       let results = await new AxeBuilder({ page })
         .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
         .analyze();

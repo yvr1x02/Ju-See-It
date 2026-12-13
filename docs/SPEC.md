@@ -1,4 +1,4 @@
-# SPEC — Ju see it? v1
+# SPEC — Ju saw it? v1
 
 **Stato:** approvata il 2026-12-11; il 2026-12-12 deciso il paese fisso (solo Italia)
 
@@ -11,6 +11,9 @@ Un client non ufficiale e complementare di TMDB per seguire i propri film e sape
 - **Solo film.** Le serie TV sono rimandate a una versione successiva.
 - **Quattro lingue** (decisione del 2026-12-11): italiano (lingua di partenza), inglese, polacco, spagnolo. Un selettore nell'header; la lingua sta nell'indirizzo (`/it/...`, `/en/...`, `/pl/...`, `/es/...`) e la prima volta si propone quella del browser. Titoli e trame arrivano da TMDB nella lingua scelta (`language=it-IT`, `en-US`, `pl-PL`, `es-ES`), con l'inglese come ripiego quando manca la traduzione.
 - **Paese** (deciso il 2026-12-12): uscite, classificazioni e piattaforme sono sempre quelle dell'**Italia** (`region=IT`, `watch_region=IT`), in tutte e quattro le lingue. Il paese non si sceglie: le preferenze hanno solo "Le mie piattaforme". Il nome del paese si mostra nella lingua dell'interfaccia (Italia, Italy, Włochy, Italia).
+- **Mobile first** (richiesta del 2026-12-12): ogni pagina si progetta prima per il telefono. Su telefono l'header ha solo il nome e la ricerca; lingua e accesso a TMDB stanno in Preferenze ("Account e lingua"), la navigazione nella barra in basso. Le introduzioni lunghe si vedono solo da schermi più grandi. Nella scheda del film, sotto il titolo, una riga dice subito dove si vede ("In abbonamento su Netflix, Disney Plus") e porta a "Dove vederlo".
+- **Chi interpreta sé stesso** (documentari, show): TMDB scrive "Self", "Himself", "Herself"; l'app mostra "nel ruolo di sé stesso" o "sé stessa" (dal genere della persona su TMDB) nella lingua dell'interfaccia (richiesta del 2026-12-12).
+- **Nome** (2026-12-12): "Ju saw it?", prima "Ju see it?". Il logo con richiami a Saw e It è rimandato: l'utente lo riproporrà.
 - **Niente film per adulti:** tutte le richieste usano `include_adult=false`; il Dettaglio di un film per adulti risponde con la pagina 404.
 - **Login con TMDB, facoltativo.** La lista personale è quella dell'account TMDB dell'utente: l'app la mostra e la modifica, senza database e senza copie ([ADR-0002](adr/0002-lista-su-tmdb.md)).
 
@@ -61,7 +64,7 @@ TMDB non ha stati come AniList: la lista si compone di tre elenchi dell'account.
 
 - Pagina `/it/search?q=` e **ricerca rapida** ⌘K / Ctrl+K come in Anime Tracker, al massimo 8 risultati. Nella pagina i risultati compaiono **mentre scrivi** (dopo una pausa di 350 ms e almeno 2 lettere), senza perdere il cursore; senza JavaScript resta un normale modulo (richiesta del 2026-12-12).
 - Cerca **film e persone** insieme: i film con locandina, titolo e anno; le persone con foto e ruolo noto ("Regista", "Attore", "Attrice").
-- **Filtri della pagina** (facoltativi, combinabili): regista, attore o attrice, genere, decennio, **disponibile su** (una o più piattaforme, solo in abbonamento). Con i filtri la pagina usa `/discover/movie` con `region=IT` e `watch_region=IT`. La pagina mostra solo la barra di ricerca; i filtri stanno in un pannello "Filtri" chiuso, che si apre a richiesta o da solo se l'indirizzo ne usa già (richiesta del 2026-12-12).
+- **Filtri della pagina** (facoltativi, combinabili): regista, attore o attrice, genere (con "Psicologico", che non è un genere di TMDB: cerca i film con le parole chiave "psychological thriller", "psychological drama" e "psychological horror", richiesta del 2026-12-12), decennio, **disponibile su** (una o più piattaforme, solo in abbonamento). Con i filtri la pagina usa `/discover/movie` con `region=IT` e `watch_region=IT`. La pagina mostra solo la barra di ricerca; i filtri stanno in un pannello "Filtri" chiuso, che si apre a richiesta o da solo se l'indirizzo ne usa già (richiesta del 2026-12-12).
 - **Regista e attore insieme:** "film di Sorrentino con Toni Servillo" = `with_crew` + `with_cast`. Poiché `with_crew` vale per ogni ruolo, il risultato si restringe ai film in cui la persona è regista, con i suoi crediti.
 - I filtri stanno nell'indirizzo, così la ricerca si condivide.
 
@@ -140,6 +143,7 @@ Calcolate dalla lista dei Visti.
   3. **Nella lista da tanto:** la seconda riga dice "È nella tua watchlist da 5 mesi": TMDB v3 non dà la data (verificato in M2), quindi vale l'ordine di aggiunta: "tra i primi che hai messo in watchlist".
 - Filtri rapidi: genere, "solo sulle mie piattaforme" (attivo di default se l'utente ne ha scelte).
 - "Altre proposte" e "Ricomincia dalle prime" come in Anime Tracker.
+- "Psicologico" è anche tra i generi di Stasera: per la lista vale la parola chiave del film (arriva con la stessa richiesta del dettaglio, `append_to_response=keywords`), per TMDB la ricerca per parole chiave.
 - **A caso** (richiesta del 2026-12-12): l'utente sceglie uno o più generi e l'app estrae un film a caso tra quelli adatti con "Un altro" per estrarre di nuovo. Rivisto il 2026-12-12 perché proponeva sempre gli stessi film: di default estrae tra i film adatti della lista **e** quelli noti di TMDB (una delle prime 5 pagine, scelta dall'estrazione), con la scelta "Solo la mia lista"; "Un altro" non ripropone il film appena uscito.
 - **Niente di adatto:** "Niente nella tua watchlist sta in 1 ora e mezza." con il pulsante per la durata successiva e un invito a "Di tendenza sulle tue piattaforme" (`/discover/movie` con le piattaforme dell'utente e la durata massima).
 

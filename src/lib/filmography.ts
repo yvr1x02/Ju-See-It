@@ -71,3 +71,17 @@ export function sortFilmography(movies: CreditMovie[], sort: FilmographySort, to
 export function isUpcoming(movie: CreditMovie, today: string): boolean {
   return movie.releaseDate === null || movie.releaseDate > today;
 }
+
+/**
+ * TMDB's "character" for people who play themselves (documentaries, shows): "Self", "Himself",
+ * "Herself - Host", "Self (archive footage)". The page says it in the interface's language instead.
+ */
+export function isSelf(character: string | null | undefined): boolean {
+  return /^(self|himself|herself|themselves|themself)\b/i.test(character?.trim() ?? "");
+}
+
+/** TMDB's gender code (1 female, 2 male, 3 non-binary, 0 not set), for wording such as "sé stessa". */
+export type Gender = "female" | "male" | "other";
+export function genderOf(code: number | null | undefined): Gender {
+  return code === 1 ? "female" : code === 2 ? "male" : "other";
+}
