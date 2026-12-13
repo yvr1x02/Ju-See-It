@@ -117,7 +117,7 @@ Sostituisce il Calendario degli episodi, con la stessa interfaccia.
 - Dalla settimana corrente fino a 12 settimane avanti.
 - **Limite noto:** TMDB non dice quando un film arriva su una piattaforma specifica, solo che è uscito in digitale. "Arriva su Netflix il 20" non è possibile con questi dati.
 
-### 8. Statistiche
+### 8. Statistiche (`/[lang]/stats`) — fatta in M6
 
 Calcolate dalla lista dei Visti.
 

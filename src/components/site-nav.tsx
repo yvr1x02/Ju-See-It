@@ -4,10 +4,10 @@ import { useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
 
 type Item = {
-  href: "/" | "/search" | "/tonight" | "/releases" | "/list" | "/settings";
-  label: "navHome" | "navSearch" | "navTonight" | "navReleases" | "list" | "settings";
+  href: "/" | "/search" | "/tonight" | "/releases" | "/list" | "/stats" | "/settings";
+  label: "navHome" | "navSearch" | "navTonight" | "navReleases" | "list" | "navStats" | "settings";
   icon: React.ReactNode;
-  /** Five fit the phone's bar: the others are reached from the Home. */
+  /** Five fit the phone's bar: the others are reached from the Home (Uscite) and La mia lista (Statistiche). */
   phone: boolean;
 };
 
@@ -39,6 +39,7 @@ const items: Item[] = [
     ),
   },
   { href: "/list", label: "list", phone: true, icon: <path {...stroke} d="M7 3h10v18l-5-4-5 4z" /> },
+  { href: "/stats", label: "navStats", phone: false, icon: <path {...stroke} d="M5 20V11M12 20V5M19 20v-6" /> },
   {
     href: "/settings",
     label: "settings",
