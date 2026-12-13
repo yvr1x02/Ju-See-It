@@ -112,7 +112,7 @@ Il cuore del progetto.
 
 Sostituisce il Calendario degli episodi, con la stessa interfaccia.
 
-- La settimana un giorno alla volta, con il numero di film per giorno; il giorno sta nell'indirizzo (`/it/releases?day=2026-12-18`).
+- Tutta la settimana in una volta, un giorno sotto l'altro: per ogni giorno una riga di film che scorre di lato, una riga breve se non esce nulla (richiesta del 2026-12-13, al posto della vista un giorno alla volta). La settimana sta nell'indirizzo (`/it/releases?week=2026-12-14`).
 - Uscite in Italia **al cinema** (tipi 2 e 3 di TMDB) e **in digitale** (tipo 4), con un'etichetta per tipo; filtro "Solo la mia watchlist".
 - Dalla settimana corrente fino a 12 settimane avanti.
 - **Limite noto:** TMDB non dice quando un film arriva su una piattaforma specifica, solo che è uscito in digitale. "Arriva su Netflix il 20" non è possibile con questi dati.

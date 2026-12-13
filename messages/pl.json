@@ -313,10 +313,12 @@
     "week": "{from} – {to}",
     "previousWeek": "Poprzedni tydzień",
     "nextWeek": "Następny tydzień",
-    "dayLabel": "{date}: {count, plural, =0 {brak premier} one {# premiera} few {# premiery} many {# premier} other {# premiery}}",
+    "total": "{count, plural, =0 {Brak premier w tym tygodniu} one {# premiera w tym tygodniu} few {# premiery w tym tygodniu} many {# premier w tym tygodniu} other {# premiery w tym tygodniu}}",
+    "dayCount": "{count, plural, one {# premiera} few {# premiery} many {# premier} other {# premiery}}",
+    "none": "Brak premier",
+    "today": "Dziś",
     "all": "Wszystkie premiery",
     "mine": "Tylko moja lista",
-    "count": "{count, plural, =0 {Brak premier tego dnia.} one {# premiera.} few {# premiery.} many {# premier.} other {# premiery.}}",
     "kind": {
       "cinema": "W kinach",
       "digital": "Cyfrowo"

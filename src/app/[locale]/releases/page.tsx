@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import type { DateTimeFormatOptions } from "next-intl";
 import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
-import { MovieCard, MovieGrid } from "@/components/movie-card";
+import { MovieCard } from "@/components/movie-card";
+import { MovieRow } from "@/components/movie-row";
 import { TmdbProblem } from "@/components/tmdb-problem";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/lib/locales";
 import { getPreferences } from "@/lib/preferences-server";
-import { countByDay, dayOf, parseDay, weekDays, weekLinks, weekStart, type DayRelease } from "@/lib/releases";
+import { dayOf, groupByDay, parseDay, weekDays, weekLinks, weekStart, type DayRelease } from "@/lib/releases";
 import { getSession } from "@/lib/session-server";
 import { getListPage } from "@/lib/tmdb/account";
 import { getWeekReleases } from "@/lib/tmdb/releases";
@@ -33,7 +34,8 @@ export default async function ReleasesPage({ params, searchParams }: PageProps<"
   setRequestLocale(locale);
   const search = await searchParams;
   const today = dayOf(new Date());
-  const day = parseDay(search.day, today);
+  // `week` is any day of the week; `day` is the older name of the same.
+  const day = parseDay(search.week ?? search.day, today);
   const monday = weekStart(day);
   const days = weekDays(monday);
   const { region } = await getPreferences();
@@ -58,14 +60,18 @@ export default async function ReleasesPage({ params, searchParams }: PageProps<"
 
   const onlyMine = mine !== null && search.mine === "1";
   const shown = onlyMine ? releases.filter((release) => mine!.has(release.movie.id)) : releases;
-  const counts = countByDay(shown, days);
-  const todays = shown.filter((release) => release.day === day);
+  const groups = groupByDay(shown, days);
   const { previous, next } = weekLinks(day, today);
-  const href = (target: { day?: string; mine?: boolean }) => {
-    const query = new URLSearchParams({ day: target.day ?? day });
+  const href = (target: { week?: string; mine?: boolean }) => {
+    const query = new URLSearchParams();
+    if (target.week ?? monday !== weekStart(today)) query.set("week", target.week ?? monday);
     if (target.mine ?? onlyMine) query.set("mine", "1");
-    return `/releases?${query}`;
+    const text = query.toString();
+    return text ? `/releases?${text}` : "/releases";
   };
+  const arrow = "flex size-11 shrink-0 items-center justify-center rounded-full border border-border-strong text-ink no-underline hover:bg-raised";
+  const pill =
+    "flex min-h-11 items-center rounded-full border border-border px-4 text-small text-ink no-underline aria-[current=true]:border-pistachio aria-[current=true]:bg-raised";
 
   return (
     <div className="flex flex-col gap-6">
@@ -76,87 +82,63 @@ export default async function ReleasesPage({ params, searchParams }: PageProps<"
 
       <nav aria-label={t("weekNav")} className="flex items-center justify-between gap-2">
         {previous ? (
-          <Link href={href({ day: previous })} aria-label={t("previousWeek")} className="flex size-11 items-center justify-center rounded-full border border-border-strong text-ink no-underline hover:bg-raised">
+          <Link href={href({ week: previous })} aria-label={t("previousWeek")} className={arrow}>
             <span aria-hidden="true">‹</span>
           </Link>
         ) : (
-          <span className="size-11" />
+          <span className="size-11 shrink-0" />
         )}
-        <p className="text-center font-semibold">
-          {t("week", { from: show(days[0], { day: "numeric", month: "short" }), to: show(days[6], { day: "numeric", month: "short" }) })}
-        </p>
+        <div className="flex flex-col items-center text-center">
+          <p className="font-semibold">{t("week", { from: show(days[0], { day: "numeric", month: "short" }), to: show(days[6], { day: "numeric", month: "short" }) })}</p>
+          <p role="status" className="text-small text-ink-muted">
+            {t("total", { count: shown.length })}
+          </p>
+        </div>
         {next ? (
-          <Link href={href({ day: next })} aria-label={t("nextWeek")} className="flex size-11 items-center justify-center rounded-full border border-border-strong text-ink no-underline hover:bg-raised">
+          <Link href={href({ week: next })} aria-label={t("nextWeek")} className={arrow}>
             <span aria-hidden="true">›</span>
           </Link>
         ) : (
-          <span className="size-11" />
+          <span className="size-11 shrink-0" />
         )}
       </nav>
 
-      {/* Seven days in a row, each with its count: on a phone they fit the width, nothing to scroll. */}
-      <ul className="grid grid-cols-7 gap-1 sm:gap-2">
-        {days.map((value) => {
-          const count = counts[value];
-          const label = t("dayLabel", { date: show(value, { weekday: "long", day: "numeric", month: "long" }), count });
-          return (
-            <li key={value}>
-              <Link
-                href={href({ day: value })}
-                aria-current={value === day ? "date" : undefined}
-                className="flex min-h-16 flex-col items-center justify-center gap-0.5 rounded-control border border-border text-ink no-underline hover:bg-raised aria-[current=date]:border-pistachio aria-[current=date]:bg-raised"
-              >
-                {/* The full day for screen readers; the short one on screen. */}
-                <span className="sr-only">{label}</span>
-                <span aria-hidden="true" className="text-[0.6875rem] font-semibold uppercase text-ink-muted">
-                  {show(value, { weekday: "short" })}
-                </span>
-                <span aria-hidden="true" className="text-lg font-bold">
-                  {show(value, { day: "numeric" })}
-                </span>
-                <span aria-hidden="true" className={count ? "text-[0.6875rem] font-semibold text-pistachio" : "text-[0.6875rem] text-ink-muted"}>
-                  {count}
-                </span>
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
-
       {mine !== null ? (
         <p className="flex flex-wrap gap-2">
-          <Link
-            href={href({ mine: false })}
-            aria-current={!onlyMine ? "true" : undefined}
-            className="flex min-h-11 items-center rounded-full border border-border px-4 text-small text-ink no-underline aria-[current=true]:border-pistachio aria-[current=true]:bg-raised"
-          >
+          <Link href={href({ mine: false })} aria-current={!onlyMine ? "true" : undefined} className={pill}>
             {t("all")}
           </Link>
-          <Link
-            href={href({ mine: true })}
-            aria-current={onlyMine ? "true" : undefined}
-            className="flex min-h-11 items-center rounded-full border border-border px-4 text-small text-ink no-underline aria-[current=true]:border-pistachio aria-[current=true]:bg-raised"
-          >
+          <Link href={href({ mine: true })} aria-current={onlyMine ? "true" : undefined} className={pill}>
             {t("mine")}
           </Link>
         </p>
       ) : null}
 
-      <section aria-labelledby="day-title" className="flex flex-col gap-4">
-        <h2 id="day-title" className="font-display text-h2 font-semibold">
-          {show(day, { weekday: "long", day: "numeric", month: "long" })}
-        </h2>
-        <p role="status" className="text-ink-muted">
-          {t("count", { count: todays.length })}
-        </p>
-        {todays.length ? (
-          <MovieGrid>
-            {todays.map((release) => (
-              <MovieCard key={`${release.movie.id}-${release.kind}`} movie={release.movie} note={t(`kind.${release.kind}`)} />
-            ))}
-          </MovieGrid>
-        ) : null}
-      </section>
+      {/* The whole week at once, a day under the other: each day a row of films that scrolls sideways,
+          a day without releases one short line. */}
+      <div className="flex flex-col gap-6">
+        {groups.map(({ day: value, releases: items }) => {
+          const title = show(value, { weekday: "long", day: "numeric", month: "long" });
+          return (
+            <section key={value} aria-labelledby={`day-${value}`} className="flex flex-col gap-3 border-t border-border pt-4">
+              <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                <h2 id={`day-${value}`} className="font-display text-xl font-semibold first-letter:uppercase">
+                  {title}
+                </h2>
+                {value === today ? <span className="rounded-full bg-pistachio px-2 py-0.5 text-[0.6875rem] font-bold uppercase text-bg">{t("today")}</span> : null}
+                <span className="text-small text-ink-muted">{items.length ? t("dayCount", { count: items.length }) : t("none")}</span>
+              </div>
+              {items.length ? (
+                <MovieRow label={title}>
+                  {items.map((release) => (
+                    <MovieCard key={`${release.movie.id}-${release.kind}`} movie={release.movie} note={t(`kind.${release.kind}`)} />
+                  ))}
+                </MovieRow>
+              ) : null}
+            </section>
+          );
+        })}
+      </div>
 
       <p className="text-small text-ink-muted">{t("limit")}</p>
     </div>

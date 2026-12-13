@@ -80,11 +80,11 @@ Esito del 2026-12-12:
 
 ## M5 — Uscite
 
-- Uscite al cinema e in digitale, un giorno alla volta, fino a 12 settimane avanti.
+- Uscite al cinema e in digitale, settimana per settimana, fino a 12 settimane avanti.
 
 Esito del 2026-12-13:
 
-- Pagina `/[lang]/releases`: settimana con i sette giorni e il numero di uscite per giorno, frecce per le settimane (dalla corrente a 12 avanti; un giorno fuori intervallo torna a oggi), giorno nell'indirizzo, etichetta "Al cinema" o "In digitale" su ogni film, filtro "Solo la mia watchlist" con il login.
+- Pagina `/[lang]/releases`: tutta la settimana in una vista, un giorno sotto l'altro con i suoi film in una riga che scorre di lato ("Oggi" segnato, i giorni vuoti in una riga breve), frecce per le settimane (dalla corrente a 12 avanti; una data fuori intervallo torna a questa settimana), settimana nell'indirizzo, etichetta "Al cinema" o "In digitale" su ogni film, filtro "Solo la mia watchlist" con il login.
 - Logica delle settimane e delle uscite in `src/lib/releases.ts`, con i test.
 - Richieste a TMDB: 2 pagine di discover per settimana (tipi 2, 3 e 4, date in Italia) più le date di uscita di ogni film (fino a 40), tutte nella cache condivisa per 6 ore e uguali a quelle della scheda del film. Con il login, 1 o 2 pagine della watchlist (non condivise).
 - Navigazione: "Uscite" nell'header da schermi larghi (`lg`); su telefono e tablet la barra in basso resta con 4 voci e la Home ha il link "Calendario delle uscite".

@@ -313,10 +313,12 @@
     "week": "{from} – {to}",
     "previousWeek": "Semana anterior",
     "nextWeek": "Semana siguiente",
-    "dayLabel": "{date}: {count, plural, =0 {ningún estreno} one {# estreno} other {# estrenos}}",
+    "total": "{count, plural, =0 {Ningún estreno esta semana} one {# estreno esta semana} other {# estrenos esta semana}}",
+    "dayCount": "{count, plural, one {# estreno} other {# estrenos}}",
+    "none": "Ningún estreno",
+    "today": "Hoy",
     "all": "Todos los estrenos",
     "mine": "Solo mi lista",
-    "count": "{count, plural, =0 {Ningún estreno este día.} one {# estreno.} other {# estrenos.}}",
     "kind": {
       "cinema": "En cines",
       "digital": "En digital"

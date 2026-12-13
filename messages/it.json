@@ -313,10 +313,12 @@
     "week": "{from} – {to}",
     "previousWeek": "Settimana prima",
     "nextWeek": "Settimana dopo",
-    "dayLabel": "{date}: {count, plural, =0 {nessuna uscita} one {# uscita} other {# uscite}}",
+    "total": "{count, plural, =0 {Nessuna uscita questa settimana} one {# uscita questa settimana} other {# uscite questa settimana}}",
+    "dayCount": "{count, plural, one {# uscita} other {# uscite}}",
+    "none": "Nessuna uscita",
+    "today": "Oggi",
     "all": "Tutte le uscite",
     "mine": "Solo la mia watchlist",
-    "count": "{count, plural, =0 {Nessuna uscita in questo giorno.} one {# uscita.} other {# uscite.}}",
     "kind": {
       "cinema": "Al cinema",
       "digital": "In digitale"

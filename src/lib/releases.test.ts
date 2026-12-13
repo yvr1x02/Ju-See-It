@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { countByDay, parseDay, releasesIn, weekDays, weekLinks, weekStart, weeksAhead } from "./releases";
+import { groupByDay, parseDay, releasesIn, weekDays, weekLinks, weekStart, weeksAhead } from "./releases";
 
 const today = "2026-12-13"; // a Sunday
 
@@ -55,19 +55,19 @@ describe("releasesIn", () => {
   });
 });
 
-describe("countByDay", () => {
-  it("counts each day of the week, with zeros", () => {
+describe("groupByDay", () => {
+  it("gives every day of the week, cinema first, empty days included", () => {
     const days = weekDays("2026-12-14");
-    const counts = countByDay(
+    const groups = groupByDay(
       [
-        { movie: 1, kind: "cinema", day: "2026-12-17" },
         { movie: 2, kind: "digital", day: "2026-12-17" },
+        { movie: 1, kind: "cinema", day: "2026-12-17" },
         { movie: 3, kind: "cinema", day: "2027-01-01" },
       ],
       days,
     );
-    expect(counts["2026-12-17"]).toBe(2);
-    expect(counts["2026-12-14"]).toBe(0);
-    expect(Object.keys(counts)).toHaveLength(7);
+    expect(groups.map((group) => group.day)).toEqual(days);
+    expect(groups[3].releases.map((release) => release.movie)).toEqual([1, 2]);
+    expect(groups[0].releases).toEqual([]);
   });
 });

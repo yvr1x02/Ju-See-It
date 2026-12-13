@@ -74,9 +74,10 @@ export function releasesIn(results: CountryReleases | undefined, region: string,
 
 export type DayRelease<M> = { movie: M; kind: ReleaseKind; day: string };
 
-/** How many releases each day of the week has, for the day buttons. */
-export function countByDay<M>(releases: DayRelease<M>[], days: string[]): Record<string, number> {
-  const counts = Object.fromEntries(days.map((day) => [day, 0]));
-  for (const release of releases) if (release.day in counts) counts[release.day]++;
-  return counts;
+/** The week day by day, with every day present (an empty list for a day without releases), cinema first. */
+export function groupByDay<M>(releases: DayRelease<M>[], days: string[]): { day: string; releases: DayRelease<M>[] }[] {
+  return days.map((day) => ({
+    day,
+    releases: releases.filter((release) => release.day === day).sort((a, b) => (a.kind === b.kind ? 0 : a.kind === "cinema" ? -1 : 1)),
+  }));
 }
