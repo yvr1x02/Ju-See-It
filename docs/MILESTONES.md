@@ -4,7 +4,7 @@ Si lavora su **una milestone alla volta**: quella segnata come attiva. Ogni mile
 
 **Regola per ogni milestone:** ogni nuova pagina entra nel controllo di accessibilità (axe, WCAG 2.2 AA) nello stesso commit che la aggiunge, in italiano e in polacco.
 
-**Milestone attiva:** M5 (in revisione nella pull request; M3 e M4 chiuse il 2026-12-13; M0 resta aperta solo per il logo TMDB)
+**Milestone attiva:** M6 (in revisione nella pull request; M5 chiusa il 2026-12-13; M0 resta aperta solo per il logo TMDB)
 
 ## M0 — Fondamenta (lavoro fatto il 2026-12-11; chiusura dopo la pubblicazione su Vercel)
 
@@ -93,6 +93,13 @@ Esito del 2026-12-13:
 ## M6 — Statistiche
 
 - Con la misura delle richieste per i dettagli dei film visti.
+
+Esito del 2026-12-13:
+
+- Pagina `/[lang]/stats`, solo con il login: film visti, tempo totale, voto medio, da vedere, preferiti; voti da 1 a 10 (ogni riga apre "Visti" filtrata su quel voto e ha il numero in testo, per cui la tabella alternativa non serve); 10 generi (link alla Ricerca); decenni; 5 registi e 5 attori (i primi 10 del cast di ogni film); la watchlist per piattaforma in abbonamento in Italia. Logica pura in `src/lib/stats.ts`, con i test.
+- **Richieste:** le pagine dei Visti e della watchlist (fino a 25 ciascuna, come il filtro per voto), la prima dei preferiti; poi una richiesta per film visto (dettagli e cast insieme, `append_to_response=credits`, cache condivisa 7 giorni) e una per film della watchlist (piattaforme, 6 ore, la stessa della scheda), 10 alla volta. Con 300 visti e 100 da vedere: circa 400 richieste la prima volta, a 10 in parallelo pochi secondi; dopo, quasi tutto dalla cache. Non misurato sui dati veri (nessun token qui).
+- Avanzamento: la pagina compare subito con "Sto contando i tuoi film" e i numeri arrivano in streaming (Suspense). Una barra con la percentuale vera richiederebbe una API in più: annotata per M8 se servisse.
+- Navigazione: "Statistiche" nell'header da schermi larghi; su telefono il pulsante "Le tue statistiche" in La mia lista.
 
 ## M7 — Passata di stile
 

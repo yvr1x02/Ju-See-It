@@ -12,7 +12,8 @@
     "navHome": "Start",
     "navSearch": "Szukaj",
     "navTonight": "Wieczór",
-    "navReleases": "Premiery"
+    "navReleases": "Premiery",
+    "navStats": "Statystyki"
   },
   "Footer": {
     "unofficial": "Ju saw it? to nieoficjalny klient TMDB, niepowiązany z TMDB.",
@@ -237,7 +238,8 @@
       "favorites": "{title} nie jest już w ulubionych."
     },
     "errorLogin": "Zaloguj się ponownie, aby edytować listę.",
-    "errorAction": "Zmiana się nie powiodła. Spróbuj ponownie."
+    "errorAction": "Zmiana się nie powiodła. Spróbuj ponownie.",
+    "statsCta": "Twoje statystyki"
   },
   "MovieActions": {
     "loginPrompt": "<link>Zaloguj się przez TMDB</link>, aby dodać film do listy lub go ocenić.",
@@ -324,5 +326,35 @@
       "digital": "Cyfrowo"
     },
     "limit": "TMDB podaje, kiedy film wychodzi cyfrowo, ale nie na jaką platformę trafia ani którego dnia."
+  },
+  "Stats": {
+    "title": "Statystyki",
+    "intro": "Liczby obejrzanych filmów, czyli tych, które oceniłeś na TMDB.",
+    "loading": "Liczę twoje filmy. Za pierwszym razem może to potrwać kilka sekund.",
+    "loginNotice": "Statystyki powstają z filmów ocenionych na TMDB: zaloguj się, aby je zobaczyć.",
+    "loginCta": "Zaloguj się przez TMDB",
+    "sessionExpired": "Logowanie do TMDB wygasło lub zostało cofnięte. <link>Zaloguj się ponownie</link>.",
+    "seen": "Obejrzane filmy",
+    "hours": "Czas przed ekranem",
+    "hoursValue": "{hours} godz. {minutes} min",
+    "average": "Średnia ocena",
+    "watchlist": "Do obejrzenia",
+    "favorites": "Ulubione",
+    "withoutRuntime": "{count, plural, one {# film nie ma długości na TMDB i nie liczy się do godzin.} few {# filmy nie mają długości na TMDB i nie liczą się do godzin.} many {# filmów nie ma długości na TMDB i nie liczy się do godzin.} other {# filmu nie ma długości na TMDB i nie liczy się do godzin.}}",
+    "truncated": "Masz ponad 500 filmów na liście: liczymy pierwsze 500.",
+    "noneSeen": "Nie oceniłeś jeszcze żadnego filmu. Oceń obejrzane, na przykład zaczynając od <link>Wyszukiwania</link>.",
+    "ratings": "Twoje oceny",
+    "ratingLink": "Ocena {bucket}: {count, plural, =0 {brak filmów} one {# film} few {# filmy} many {# filmów} other {# filmu}}. Otwórz listę.",
+    "genres": "Najczęściej oglądane gatunki",
+    "decades": "Dekady",
+    "decade": "Lata {decade}.",
+    "directors": "Najczęściej oglądani reżyserzy",
+    "actors": "Najczęściej oglądani aktorzy",
+    "films": "{count, plural, one {# film} few {# filmy} many {# filmów} other {# filmu}}",
+    "platforms": "Twoja lista do obejrzenia według platform",
+    "platformsIntro": "Ile filmów do obejrzenia ma każda platforma w abonamencie we Włoszech: żeby wiedzieć, która się opłaca.",
+    "noPlatforms": "Żaden film z listy nie jest w abonamencie we Włoszech.",
+    "yours": "{name} (twoja)",
+    "justWatch": "Dane o platformach dostarcza JustWatch."
   }
 }

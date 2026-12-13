@@ -12,7 +12,8 @@
     "navHome": "Home",
     "navSearch": "Cerca",
     "navTonight": "Stasera",
-    "navReleases": "Uscite"
+    "navReleases": "Uscite",
+    "navStats": "Statistiche"
   },
   "Footer": {
     "unofficial": "Ju saw it? è un client non ufficiale di TMDB, non affiliato a TMDB.",
@@ -237,7 +238,8 @@
       "favorites": "{title} non è più tra i preferiti."
     },
     "errorLogin": "Accedi di nuovo per modificare la lista.",
-    "errorAction": "La modifica non è riuscita. Riprova."
+    "errorAction": "La modifica non è riuscita. Riprova.",
+    "statsCta": "Le tue statistiche"
   },
   "MovieActions": {
     "loginPrompt": "<link>Accedi con TMDB</link> per aggiungerlo alla tua lista o votarlo.",
@@ -324,5 +326,35 @@
       "digital": "In digitale"
     },
     "limit": "TMDB dice quando un film esce in digitale, non su quale piattaforma arriva né in che giorno."
+  },
+  "Stats": {
+    "title": "Statistiche",
+    "intro": "I numeri dei film che hai visto, cioè quelli a cui hai dato un voto su TMDB.",
+    "loading": "Sto contando i tuoi film. La prima volta può volerci qualche secondo.",
+    "loginNotice": "Le statistiche partono dai film che hai votato su TMDB: accedi per vederle.",
+    "loginCta": "Accedi con TMDB",
+    "sessionExpired": "L'accesso a TMDB è scaduto o è stato revocato. <link>Accedi di nuovo</link>.",
+    "seen": "Film visti",
+    "hours": "Tempo davanti allo schermo",
+    "hoursValue": "{hours} h {minutes} min",
+    "average": "Voto medio",
+    "watchlist": "Da vedere",
+    "favorites": "Preferiti",
+    "withoutRuntime": "{count, plural, one {# film non ha la durata su TMDB ed è escluso dalle ore.} other {# film non hanno la durata su TMDB e sono esclusi dalle ore.}}",
+    "truncated": "Hai più di 500 film in una lista: contiamo i primi 500.",
+    "noneSeen": "Non hai ancora votato nessun film. Dai un voto a quelli che hai visto, per esempio partendo dalla <link>Ricerca</link>.",
+    "ratings": "I tuoi voti",
+    "ratingLink": "Voto {bucket}: {count, plural, =0 {nessun film} one {# film} other {# film}}. Apri la lista.",
+    "genres": "Generi più visti",
+    "decades": "Decenni",
+    "decade": "Anni {decade}",
+    "directors": "Registi più visti",
+    "actors": "Attori più visti",
+    "films": "{count, plural, one {# film} other {# film}}",
+    "platforms": "La tua watchlist per piattaforma",
+    "platformsIntro": "Quanti film da vedere sono inclusi nell'abbonamento di ogni piattaforma in Italia: per capire quale conviene.",
+    "noPlatforms": "Nessun film della watchlist è in abbonamento in Italia.",
+    "yours": "{name} (tua)",
+    "justWatch": "Dati sulle piattaforme forniti da JustWatch."
   }
 }

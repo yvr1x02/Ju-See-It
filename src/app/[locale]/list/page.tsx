@@ -36,7 +36,20 @@ export default async function ListPage({ params, searchParams }: PageProps<"/[lo
 
   return (
     <div className="flex flex-col gap-8">
-      <h1 className="font-display text-h1 font-bold">{t("title")}</h1>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <h1 className="font-display text-h1 font-bold">{t("title")}</h1>
+        {session ? (
+          <Link
+            href="/stats"
+            className="flex min-h-11 items-center gap-2 rounded-control border border-border-strong px-4 text-small font-semibold text-ink no-underline hover:bg-raised"
+          >
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+              <path d="M5 20V11M12 20V5M19 20v-6" />
+            </svg>
+            {t("statsCta")}
+          </Link>
+        ) : null}
+      </div>
       {notice ? (
         <p role="alert" className="rounded-card border border-rust bg-surface p-4">
           {t(`login.${notice}`)}

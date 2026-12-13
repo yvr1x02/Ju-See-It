@@ -18,7 +18,9 @@ const pages = [
   "/pl/list",
   "/it/tonight?time=long&seed=3",
   "/it/releases",
+  "/it/stats",
   "/pl/releases",
+  "/pl/stats",
   "/pl/tonight",
 ];
 const widths = [1280, 390, 320];

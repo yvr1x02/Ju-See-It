@@ -209,6 +209,14 @@ function notFound(response) {
   return send(response, 404, { status_code: 34, status_message: "The resource you requested could not be found." });
 }
 
+// A film's cast and directors, as /credits and append_to_response=credits give them.
+function movieCredits(movie) {
+  return {
+    cast: movie.cast.map(([personId, character]) => ({ id: personId, name: people[personId].name, gender: people[personId].gender ?? 0, character, profile_path: null })),
+    crew: movie.directors.map((personId) => ({ id: personId, name: people[personId].name, job: "Director", profile_path: null })),
+  };
+}
+
 function discover(params, language) {
   const cast = Number(params.get("with_cast")) || null;
   const crew = Number(params.get("with_crew")) || null;
@@ -415,16 +423,13 @@ function route(url) {
           backdrop_path: null,
           runtime: movie.runtime,
           ...((params.get("append_to_response") ?? "").split(",").includes("keywords") ? { keywords: { keywords: keywords[id] ?? [] } } : {}),
+          ...((params.get("append_to_response") ?? "").split(",").includes("credits") ? { credits: movieCredits(movie) } : {}),
           vote_count: movie.vote_count,
           genres: movie.genres.map((genreId) => ({ id: genreId, name: (genreNames[language] ?? genreNames["en-US"])[genreId - 1] })),
           belongs_to_collection: null,
         };
       case "/credits":
-        return {
-          id,
-          cast: movie.cast.map(([personId, character]) => ({ id: personId, name: people[personId].name, gender: people[personId].gender ?? 0, character, profile_path: null })),
-          crew: movie.directors.map((personId) => ({ id: personId, name: people[personId].name, job: "Director", profile_path: null })),
-        };
+        return { id, ...movieCredits(movie) };
       case "/keywords":
         return { id, keywords: keywords[id] ?? [] };
       case "/videos":
