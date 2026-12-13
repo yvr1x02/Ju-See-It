@@ -55,15 +55,27 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
           <Greeting />
         </h1>
         <p className="hidden text-ink-muted sm:block">{t("intro")}</p>
-        <Link
-          href="/tonight"
-          className="flex min-h-11 items-center gap-2 self-start rounded-control bg-rust px-5 font-semibold text-white no-underline hover:brightness-110"
-        >
-          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-            <path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" />
-          </svg>
-          {t("tonightCta")}
-        </Link>
+        <div className="flex flex-wrap gap-3">
+          <Link
+            href="/tonight"
+            className="flex min-h-11 items-center gap-2 rounded-control bg-rust px-5 font-semibold text-white no-underline hover:brightness-110"
+          >
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+              <path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" />
+            </svg>
+            {t("tonightCta")}
+          </Link>
+          <Link
+            href="/releases"
+            className="flex min-h-11 items-center gap-2 rounded-control border border-border-strong px-5 font-semibold text-ink no-underline hover:bg-raised"
+          >
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+              <rect x="3.5" y="5" width="17" height="15.5" rx="2" />
+              <path d="M3.5 10h17M8 3v4M16 3v4" />
+            </svg>
+            {t("releasesCta")}
+          </Link>
+        </div>
       </section>
 
       {featured ? <Featured movie={featured} /> : null}

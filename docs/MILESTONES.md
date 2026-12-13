@@ -4,7 +4,7 @@ Si lavora su **una milestone alla volta**: quella segnata come attiva. Ogni mile
 
 **Regola per ogni milestone:** ogni nuova pagina entra nel controllo di accessibilità (axe, WCAG 2.2 AA) nello stesso commit che la aggiunge, in italiano e in polacco.
 
-**Milestone attiva:** M4 (M3 e M4 in revisione nelle pull request; M0 resta aperta solo per il logo TMDB)
+**Milestone attiva:** M5 (in revisione nella pull request; M3 e M4 chiuse il 2026-12-13; M0 resta aperta solo per il logo TMDB)
 
 ## M0 — Fondamenta (lavoro fatto il 2026-12-11; chiusura dopo la pubblicazione su Vercel)
 
@@ -75,11 +75,20 @@ Esito del 2026-12-12:
 - Rivisto il 2026-12-12 dopo la prova dell'utente: "Stessa premessa" dava film senza legame reale (bastava una parola chiave qualsiasi). Ora pesa le parole chiave per rarità, scarta quelle troppo comuni e chiede due legami o uno raro; la scheda mostra fino a due legami. La Ricerca mostra solo la barra; i filtri sono in un pannello che si apre. Stesso principio per "Stasera": generi in un pannello, pulsanti sempre in vista su telefono, l'invio e "Un altro" portano ai risultati.
 - Altre richieste del 2026-12-12 sera: ricerca con i risultati mentre scrivi; film a caso da lista e TMDB insieme, su 5 pagine e senza ripetere il precedente; "Nuovi in streaming in Italia" al posto di "In uscita questa settimana" (le uscite della settimana passano a M5); "Ora al cinema" verificato sulle date italiane, con la data; link agli orari dei cinema sulla scheda.
 - Sera del 2026-12-12: l'app si chiama "Ju saw it?" e diventa mobile first (header solo con nome e ricerca, lingua e accesso in Preferenze, riga "dove vederlo" sotto il titolo del film, introduzioni nascoste su telefono). Logo rimandato.
+- 2026-12-13: "Stessa premessa" tolta su richiesta dell'utente (i legami delle parole chiave non tornavano sui dati veri).
 - Decisione del 2026-12-12 (ADR-0004): il paese è sempre l'Italia, in tutte le lingue. Tolta la scelta del paese dalle preferenze; un vecchio cookie `region` viene ignorato.
 
 ## M5 — Uscite
 
-- Uscite al cinema e in digitale, un giorno alla volta, fino a 12 settimane avanti.
+- Uscite al cinema e in digitale, settimana per settimana, fino a 12 settimane avanti.
+
+Esito del 2026-12-13:
+
+- Pagina `/[lang]/releases`: tutta la settimana in una vista, un giorno sotto l'altro con i suoi film in una riga che scorre di lato ("Oggi" segnato, i giorni vuoti in una riga breve), frecce per le settimane (dalla corrente a 12 avanti; una data fuori intervallo torna a questa settimana), settimana nell'indirizzo, etichetta "Al cinema" o "In digitale" su ogni film, filtro "Solo la mia watchlist" con il login.
+- Logica delle settimane e delle uscite in `src/lib/releases.ts`, con i test.
+- Richieste a TMDB: 2 pagine di discover per settimana (tipi 2, 3 e 4, date in Italia) più le date di uscita di ogni film (fino a 40), tutte nella cache condivisa per 6 ore e uguali a quelle della scheda del film. Con il login, 1 o 2 pagine della watchlist (non condivise).
+- Navigazione: "Uscite" nell'header da schermi larghi (`lg`); su telefono e tablet la barra in basso resta con 4 voci e la Home ha il link "Calendario delle uscite".
+- Tolta "Stessa premessa" (richiesta del 2026-12-13).
 
 ## M6 — Statistiche
 

@@ -11,7 +11,8 @@
     "list": "Moja lista",
     "navHome": "Start",
     "navSearch": "Szukaj",
-    "navTonight": "Wieczór"
+    "navTonight": "Wieczór",
+    "navReleases": "Premiery"
   },
   "Footer": {
     "unofficial": "Ju saw it? to nieoficjalny klient TMDB, niepowiązany z TMDB.",
@@ -39,7 +40,8 @@
     "tonightCta": "Co obejrzeć dziś wieczorem?",
     "newOnStreaming": "Nowości w streamingu ({country})",
     "noneNewOnStreaming": "Na razie brak nowości w streamingu.",
-    "inCinemasSince": "W kinach od {date}"
+    "inCinemasSince": "W kinach od {date}",
+    "releasesCta": "Kalendarz premier"
   },
   "NotFound": {
     "title": "Nie znaleziono strony",
@@ -67,9 +69,6 @@
     "cast": "Obsada",
     "collection": "Część serii: {name}",
     "recommended": "Podobne filmy",
-    "samePremise": "Ta sama przesłanka",
-    "samePremiseHint": "Filmy połączone tym samym zabiegiem fabularnym, także z innych gatunków. Powiązanie pochodzi ze słów kluczowych TMDB, po angielsku.",
-    "premiseLink": "Powiązanie:",
     "showtimes": "Seanse w kinach",
     "showtimesHint": "Kina nie udostępniają repertuaru innym aplikacjom: znajdziesz go na stronie sieci kin albo wyszukując w pobliżu.",
     "showtimesSearch": "Szukaj seansów w pobliżu",
@@ -306,5 +305,24 @@
     "randomFromAll": "{count, plural, one {Jedyny pasujący film.} few {Wylosowany spośród # pasujących filmów, z Twojej listy i TMDB.} many {Wylosowany spośród # pasujących filmów, z Twojej listy i TMDB.} other {Wylosowany spośród # pasującego filmu, z Twojej listy i TMDB.}}",
     "inList": "Jest na Twojej liście do obejrzenia.",
     "psychological": "Psychologiczny"
+  },
+  "Releases": {
+    "title": "Premiery we Włoszech",
+    "intro": "Co wchodzi do kin i w wersji cyfrowej we Włoszech, dzień po dniu, do 12 tygodni naprzód.",
+    "weekNav": "Tygodnie",
+    "week": "{from} – {to}",
+    "previousWeek": "Poprzedni tydzień",
+    "nextWeek": "Następny tydzień",
+    "total": "{count, plural, =0 {Brak premier w tym tygodniu} one {# premiera w tym tygodniu} few {# premiery w tym tygodniu} many {# premier w tym tygodniu} other {# premiery w tym tygodniu}}",
+    "dayCount": "{count, plural, one {# premiera} few {# premiery} many {# premier} other {# premiery}}",
+    "none": "Brak premier",
+    "today": "Dziś",
+    "all": "Wszystkie premiery",
+    "mine": "Tylko moja lista",
+    "kind": {
+      "cinema": "W kinach",
+      "digital": "Cyfrowo"
+    },
+    "limit": "TMDB podaje, kiedy film wychodzi cyfrowo, ale nie na jaką platformę trafia ani którego dnia."
   }
 }

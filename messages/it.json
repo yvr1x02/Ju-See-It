@@ -11,7 +11,8 @@
     "list": "La mia lista",
     "navHome": "Home",
     "navSearch": "Cerca",
-    "navTonight": "Stasera"
+    "navTonight": "Stasera",
+    "navReleases": "Uscite"
   },
   "Footer": {
     "unofficial": "Ju saw it? è un client non ufficiale di TMDB, non affiliato a TMDB.",
@@ -39,7 +40,8 @@
     "tonightCta": "Cosa guardo stasera?",
     "newOnStreaming": "Nuovi in streaming in {country}",
     "noneNewOnStreaming": "Nessuna novità in streaming in questo momento.",
-    "inCinemasSince": "Al cinema dal {date}"
+    "inCinemasSince": "Al cinema dal {date}",
+    "releasesCta": "Calendario delle uscite"
   },
   "NotFound": {
     "title": "Pagina non trovata",
@@ -67,9 +69,6 @@
     "cast": "Cast",
     "collection": "Fa parte di: {name}",
     "recommended": "Film simili",
-    "samePremise": "Stessa premessa",
-    "samePremiseHint": "Film legati dallo stesso espediente narrativo, anche di generi diversi. Il legame viene dalle parole chiave di TMDB, in inglese.",
-    "premiseLink": "Legame:",
     "showtimes": "Orari al cinema",
     "showtimesHint": "I cinema non condividono gli orari con altre app: li trovi sul sito del circuito o con una ricerca vicino a te.",
     "showtimesSearch": "Cerca gli orari vicino a te",
@@ -306,5 +305,24 @@
     "randomFromAll": "{count, plural, one {L'unico film adatto.} other {Estratto tra # film adatti, dalla tua lista e da TMDB.}}",
     "inList": "È nella tua watchlist.",
     "psychological": "Psicologico"
+  },
+  "Releases": {
+    "title": "Uscite in Italia",
+    "intro": "Cosa esce al cinema e in digitale in Italia, giorno per giorno, fino a 12 settimane avanti.",
+    "weekNav": "Settimane",
+    "week": "{from} – {to}",
+    "previousWeek": "Settimana prima",
+    "nextWeek": "Settimana dopo",
+    "total": "{count, plural, =0 {Nessuna uscita questa settimana} one {# uscita questa settimana} other {# uscite questa settimana}}",
+    "dayCount": "{count, plural, one {# uscita} other {# uscite}}",
+    "none": "Nessuna uscita",
+    "today": "Oggi",
+    "all": "Tutte le uscite",
+    "mine": "Solo la mia watchlist",
+    "kind": {
+      "cinema": "Al cinema",
+      "digital": "In digitale"
+    },
+    "limit": "TMDB dice quando un film esce in digitale, non su quale piattaforma arriva né in che giorno."
   }
 }

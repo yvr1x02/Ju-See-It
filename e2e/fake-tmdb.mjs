@@ -69,7 +69,13 @@ const movies = {
     directors: [201],
     cast: [[202, "Luca"]],
     // In Italian cinemas since 20 days ago: "Ora al cinema" and the showtimes.
-    release_dates: { IT: [{ type: 3, certification: "T", release_date: `${daysFromNow(-20)}T00:00:00.000Z` }] },
+    release_dates: {
+      IT: [
+        { type: 3, certification: "T", release_date: `${daysFromNow(-20)}T00:00:00.000Z` },
+        // In streaming in two days: the digital release on the Uscite page.
+        { type: 4, certification: "T", release_date: `${daysFromNow(2)}T00:00:00.000Z` },
+      ],
+    },
     providers: {
       IT: { flatrate: offer(337, 8), rent: offer(2), buy: offer(2) },
       PL: { flatrate: offer(119) },
@@ -146,14 +152,14 @@ movies[105] = {
   directors: [203],
   // A director who appears as herself: TMDB writes "Self".
   cast: [[203, "Self"]],
-  release_dates: {},
+  release_dates: { IT: [{ type: 4, certification: "", release_date: `${daysFromNow(-10)}T00:00:00.000Z` }] },
   providers: {},
   videos: [],
   recommendations: [],
 };
 const popularity = { 101: 80, 102: 5, 103: 60, 104: 30, 105: 20 };
 
-// Keywords: "homecoming" links three films of different genres ("Stessa premessa"); the rest is noise
+// Keywords: "psychological thriller" makes Notte d'ottobre psychological (search, Stasera); the rest is noise
 // that the app must drop.
 const keywords = {
   101: [
@@ -213,13 +219,21 @@ function discover(params, language) {
   const to = params.get("primary_release_date.lte") ?? params.get("release_date.lte");
   const wanted = params.get("with_watch_providers")?.split("|").map(Number) ?? [];
   const region = params.get("watch_region") ?? "";
+  // With release types, TMDB matches the dates of those releases in the country ("region"), not the film's first date.
+  const types = (params.get("with_release_type") ?? "").split("|").map(Number).filter(Boolean);
+  const releaseRegion = params.get("region") ?? "";
+  const inRange = (date) => (!from || date >= from) && (!to || date <= to);
+  const released = (movie) =>
+    types.length && releaseRegion
+      ? (movie.release_dates[releaseRegion] ?? []).some((item) => types.includes(item.type) && inRange(item.release_date.slice(0, 10)))
+      : inRange(movie.release_date);
   return Object.values(movies)
     .filter((movie) => !cast || movie.cast.some(([id]) => id === cast))
     .filter((movie) => !crew || movie.directors.includes(crew))
     .filter((movie) => !genres.length || movie.genres.some((id) => genres.includes(id)))
     .filter((movie) => !wantedKeywords.length || (keywords[movie.id] ?? []).some((item) => wantedKeywords.includes(item.id)))
     .filter((movie) => !maxRuntime || movie.runtime <= maxRuntime)
-    .filter((movie) => (!from || movie.release_date >= from) && (!to || movie.release_date <= to))
+    .filter(released)
     .filter((movie) => !wanted.length || (movie.providers[region]?.flatrate ?? []).some((p) => wanted.includes(p.provider_id)))
     .map((movie) => movieSummary(movie, language));
 }

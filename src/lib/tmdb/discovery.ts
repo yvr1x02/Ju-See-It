@@ -13,7 +13,7 @@ export type FeaturedMovie = MovieSummary & { backdropPath: string | null; overvi
 export type CinemaMovie = MovieSummary & { inCinemasSince: string };
 
 /** The film's release dates, shared with the movie page's own request (same URL, same cache). */
-async function releaseDates(id: number) {
+export async function releaseDates(id: number) {
   const data = unwrap(
     await tmdbClient(cacheFor.sixHours).GET("/3/movie/{movie_id}/release_dates", { params: { path: { movie_id: id } } }),
     "le date di uscita",

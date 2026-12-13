@@ -11,7 +11,8 @@
     "list": "My list",
     "navHome": "Home",
     "navSearch": "Search",
-    "navTonight": "Tonight"
+    "navTonight": "Tonight",
+    "navReleases": "Releases"
   },
   "Footer": {
     "unofficial": "Ju saw it? is an unofficial TMDB client, not affiliated with TMDB.",
@@ -39,7 +40,8 @@
     "tonightCta": "What shall I watch tonight?",
     "newOnStreaming": "New on streaming in {country}",
     "noneNewOnStreaming": "Nothing new on streaming right now.",
-    "inCinemasSince": "In cinemas since {date}"
+    "inCinemasSince": "In cinemas since {date}",
+    "releasesCta": "Release calendar"
   },
   "NotFound": {
     "title": "Page not found",
@@ -67,9 +69,6 @@
     "cast": "Cast",
     "collection": "Part of: {name}",
     "recommended": "Similar films",
-    "samePremise": "Same premise",
-    "samePremiseHint": "Films linked by the same narrative device, even across genres. The link comes from TMDB keywords.",
-    "premiseLink": "Link:",
     "showtimes": "Cinema showtimes",
     "showtimesHint": "Cinemas don't share their showtimes with other apps: find them on the chain's site or with a search near you.",
     "showtimesSearch": "Search showtimes near you",
@@ -306,5 +305,24 @@
     "randomFromAll": "{count, plural, one {The only suitable film.} other {Drawn from # suitable films, from your list and TMDB.}}",
     "inList": "It's on your watchlist.",
     "psychological": "Psychological"
+  },
+  "Releases": {
+    "title": "Releases in Italy",
+    "intro": "What comes out in cinemas and on digital in Italy, day by day, up to 12 weeks ahead.",
+    "weekNav": "Weeks",
+    "week": "{from} – {to}",
+    "previousWeek": "Previous week",
+    "nextWeek": "Next week",
+    "total": "{count, plural, =0 {No releases this week} one {# release this week} other {# releases this week}}",
+    "dayCount": "{count, plural, one {# release} other {# releases}}",
+    "none": "No releases",
+    "today": "Today",
+    "all": "All releases",
+    "mine": "Only my watchlist",
+    "kind": {
+      "cinema": "In cinemas",
+      "digital": "On digital"
+    },
+    "limit": "TMDB says when a film comes out on digital, not which platform gets it or on which day."
   }
 }

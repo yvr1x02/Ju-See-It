@@ -11,7 +11,8 @@
     "list": "Mi lista",
     "navHome": "Inicio",
     "navSearch": "Buscar",
-    "navTonight": "Esta noche"
+    "navTonight": "Esta noche",
+    "navReleases": "Estrenos"
   },
   "Footer": {
     "unofficial": "Ju saw it? es un cliente no oficial de TMDB, no afiliado a TMDB.",
@@ -39,7 +40,8 @@
     "tonightCta": "¿Qué veo esta noche?",
     "newOnStreaming": "Novedades en streaming en {country}",
     "noneNewOnStreaming": "Ahora mismo no hay novedades en streaming.",
-    "inCinemasSince": "En cines desde el {date}"
+    "inCinemasSince": "En cines desde el {date}",
+    "releasesCta": "Calendario de estrenos"
   },
   "NotFound": {
     "title": "Página no encontrada",
@@ -67,9 +69,6 @@
     "cast": "Reparto",
     "collection": "Forma parte de: {name}",
     "recommended": "Películas similares",
-    "samePremise": "Misma premisa",
-    "samePremiseHint": "Películas unidas por el mismo recurso narrativo, también de otros géneros. El vínculo sale de las palabras clave de TMDB, en inglés.",
-    "premiseLink": "Vínculo:",
     "showtimes": "Horarios en cines",
     "showtimesHint": "Los cines no comparten sus horarios con otras apps: los encuentras en la web de la cadena o buscando cerca de ti.",
     "showtimesSearch": "Buscar horarios cerca de ti",
@@ -306,5 +305,24 @@
     "randomFromAll": "{count, plural, one {La única película adecuada.} other {Elegida entre # películas adecuadas, de tu lista y de TMDB.}}",
     "inList": "Está en tu lista de pendientes.",
     "psychological": "Psicológico"
+  },
+  "Releases": {
+    "title": "Estrenos en Italia",
+    "intro": "Lo que se estrena en cines y en digital en Italia, día a día, hasta 12 semanas por delante.",
+    "weekNav": "Semanas",
+    "week": "{from} – {to}",
+    "previousWeek": "Semana anterior",
+    "nextWeek": "Semana siguiente",
+    "total": "{count, plural, =0 {Ningún estreno esta semana} one {# estreno esta semana} other {# estrenos esta semana}}",
+    "dayCount": "{count, plural, one {# estreno} other {# estrenos}}",
+    "none": "Ningún estreno",
+    "today": "Hoy",
+    "all": "Todos los estrenos",
+    "mine": "Solo mi lista",
+    "kind": {
+      "cinema": "En cines",
+      "digital": "En digital"
+    },
+    "limit": "TMDB dice cuándo sale una película en digital, no a qué plataforma llega ni qué día."
   }
 }
