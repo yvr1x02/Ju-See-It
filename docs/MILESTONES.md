@@ -4,7 +4,7 @@ Si lavora su **una milestone alla volta**: quella segnata come attiva. Ogni mile
 
 **Regola per ogni milestone:** ogni nuova pagina entra nel controllo di accessibilità (axe, WCAG 2.2 AA) nello stesso commit che la aggiunge, in italiano e in polacco.
 
-**Milestone attiva:** M4 (M3 e M4 in revisione nelle pull request; M0 resta aperta solo per il logo TMDB)
+**Milestone attiva:** M5 (in revisione nella pull request; M3 e M4 chiuse il 2026-12-13; M0 resta aperta solo per il logo TMDB)
 
 ## M0 — Fondamenta (lavoro fatto il 2026-12-11; chiusura dopo la pubblicazione su Vercel)
 
@@ -81,6 +81,14 @@ Esito del 2026-12-12:
 ## M5 — Uscite
 
 - Uscite al cinema e in digitale, un giorno alla volta, fino a 12 settimane avanti.
+
+Esito del 2026-12-13:
+
+- Pagina `/[lang]/releases`: settimana con i sette giorni e il numero di uscite per giorno, frecce per le settimane (dalla corrente a 12 avanti; un giorno fuori intervallo torna a oggi), giorno nell'indirizzo, etichetta "Al cinema" o "In digitale" su ogni film, filtro "Solo la mia watchlist" con il login.
+- Logica delle settimane e delle uscite in `src/lib/releases.ts`, con i test.
+- Richieste a TMDB: 2 pagine di discover per settimana (tipi 2, 3 e 4, date in Italia) più le date di uscita di ogni film (fino a 40), tutte nella cache condivisa per 6 ore e uguali a quelle della scheda del film. Con il login, 1 o 2 pagine della watchlist (non condivise).
+- Navigazione: "Uscite" nell'header da schermi larghi (`lg`); su telefono e tablet la barra in basso resta con 4 voci e la Home ha il link "Calendario delle uscite".
+- Tolta "Stessa premessa" (richiesta del 2026-12-13).
 
 ## M6 — Statistiche
 

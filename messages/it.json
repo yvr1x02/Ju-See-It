@@ -11,7 +11,8 @@
     "list": "La mia lista",
     "navHome": "Home",
     "navSearch": "Cerca",
-    "navTonight": "Stasera"
+    "navTonight": "Stasera",
+    "navReleases": "Uscite"
   },
   "Footer": {
     "unofficial": "Ju saw it? è un client non ufficiale di TMDB, non affiliato a TMDB.",
@@ -39,7 +40,8 @@
     "tonightCta": "Cosa guardo stasera?",
     "newOnStreaming": "Nuovi in streaming in {country}",
     "noneNewOnStreaming": "Nessuna novità in streaming in questo momento.",
-    "inCinemasSince": "Al cinema dal {date}"
+    "inCinemasSince": "Al cinema dal {date}",
+    "releasesCta": "Calendario delle uscite"
   },
   "NotFound": {
     "title": "Pagina non trovata",
@@ -303,5 +305,22 @@
     "randomFromAll": "{count, plural, one {L'unico film adatto.} other {Estratto tra # film adatti, dalla tua lista e da TMDB.}}",
     "inList": "È nella tua watchlist.",
     "psychological": "Psicologico"
+  },
+  "Releases": {
+    "title": "Uscite in Italia",
+    "intro": "Cosa esce al cinema e in digitale in Italia, giorno per giorno, fino a 12 settimane avanti.",
+    "weekNav": "Settimane",
+    "week": "{from} – {to}",
+    "previousWeek": "Settimana prima",
+    "nextWeek": "Settimana dopo",
+    "dayLabel": "{date}: {count, plural, =0 {nessuna uscita} one {# uscita} other {# uscite}}",
+    "all": "Tutte le uscite",
+    "mine": "Solo la mia watchlist",
+    "count": "{count, plural, =0 {Nessuna uscita in questo giorno.} one {# uscita.} other {# uscite.}}",
+    "kind": {
+      "cinema": "Al cinema",
+      "digital": "In digitale"
+    },
+    "limit": "TMDB dice quando un film esce in digitale, non su quale piattaforma arriva né in che giorno."
   }
 }

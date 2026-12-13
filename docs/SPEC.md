@@ -108,7 +108,7 @@ Il cuore del progetto.
 - Ordine: aggiunti di recente, voto, anno, durata.
 - Azioni sulla card: voto, preferito, togli; card che escono dalla lista con focus e annuncio come in Anime Tracker.
 
-### 7. Uscite in Italia (`/[lang]/releases`)
+### 7. Uscite in Italia (`/[lang]/releases`) — fatta in M5
 
 Sostituisce il Calendario degli episodi, con la stessa interfaccia.
 

@@ -11,7 +11,8 @@
     "list": "Mi lista",
     "navHome": "Inicio",
     "navSearch": "Buscar",
-    "navTonight": "Esta noche"
+    "navTonight": "Esta noche",
+    "navReleases": "Estrenos"
   },
   "Footer": {
     "unofficial": "Ju saw it? es un cliente no oficial de TMDB, no afiliado a TMDB.",
@@ -39,7 +40,8 @@
     "tonightCta": "¿Qué veo esta noche?",
     "newOnStreaming": "Novedades en streaming en {country}",
     "noneNewOnStreaming": "Ahora mismo no hay novedades en streaming.",
-    "inCinemasSince": "En cines desde el {date}"
+    "inCinemasSince": "En cines desde el {date}",
+    "releasesCta": "Calendario de estrenos"
   },
   "NotFound": {
     "title": "Página no encontrada",
@@ -303,5 +305,22 @@
     "randomFromAll": "{count, plural, one {La única película adecuada.} other {Elegida entre # películas adecuadas, de tu lista y de TMDB.}}",
     "inList": "Está en tu lista de pendientes.",
     "psychological": "Psicológico"
+  },
+  "Releases": {
+    "title": "Estrenos en Italia",
+    "intro": "Lo que se estrena en cines y en digital en Italia, día a día, hasta 12 semanas por delante.",
+    "weekNav": "Semanas",
+    "week": "{from} – {to}",
+    "previousWeek": "Semana anterior",
+    "nextWeek": "Semana siguiente",
+    "dayLabel": "{date}: {count, plural, =0 {ningún estreno} one {# estreno} other {# estrenos}}",
+    "all": "Todos los estrenos",
+    "mine": "Solo mi lista",
+    "count": "{count, plural, =0 {Ningún estreno este día.} one {# estreno.} other {# estrenos.}}",
+    "kind": {
+      "cinema": "En cines",
+      "digital": "En digital"
+    },
+    "limit": "TMDB dice cuándo sale una película en digital, no a qué plataforma llega ni qué día."
   }
 }
