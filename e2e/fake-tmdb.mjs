@@ -109,6 +109,27 @@ const movies = {
   },
 };
 
+// A film that comes out in two days, whenever the tests run: "In uscita questa settimana".
+const inTwoDays = new Date(Date.now() + 2 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+movies[104] = {
+  id: 104,
+  title: { "it-IT": "Il faro di vetro", "en-US": "The Glass Lighthouse" },
+  original_title: "Il faro di vetro",
+  overview: { "it-IT": "Un guardiano del faro e un'estate senza vento.", "en-US": "A lighthouse keeper and a windless summer." },
+  release_date: inTwoDays,
+  runtime: 104,
+  genres: [3],
+  vote_average: 0,
+  vote_count: 0,
+  directors: [203],
+  cast: [],
+  release_dates: { IT: [{ type: 3, certification: "", release_date: `${inTwoDays}T00:00:00.000Z` }] },
+  providers: {},
+  videos: [],
+  recommendations: [],
+};
+const popularity = { 101: 80, 102: 5, 103: 60, 104: 30 };
+
 const titleOf = (movie, language) => movie.title[language] ?? movie.title["en-US"];
 
 function movieSummary(movie, language) {
@@ -119,6 +140,9 @@ function movieSummary(movie, language) {
     poster_path: null,
     release_date: movie.release_date,
     vote_average: movie.vote_average,
+    popularity: popularity[movie.id] ?? 1,
+    backdrop_path: null,
+    overview: movie.overview[language] ?? "",
     genre_ids: movie.genres,
     adult: false,
   };
@@ -144,8 +168,8 @@ function discover(params, language) {
   const cast = Number(params.get("with_cast")) || null;
   const crew = Number(params.get("with_crew")) || null;
   const genre = Number(params.get("with_genres")) || null;
-  const from = params.get("primary_release_date.gte");
-  const to = params.get("primary_release_date.lte");
+  const from = params.get("primary_release_date.gte") ?? params.get("release_date.gte");
+  const to = params.get("primary_release_date.lte") ?? params.get("release_date.lte");
   const wanted = params.get("with_watch_providers")?.split("|").map(Number) ?? [];
   const region = params.get("watch_region") ?? "";
   return Object.values(movies)
@@ -295,6 +319,8 @@ function route(url) {
     return page(Object.values(people).filter((person) => matches(person.name, query)).map(personSummary));
   }
   if (path === "/3/discover/movie") return page(discover(params, language));
+  if (path === "/3/movie/now_playing") return page([101, 103].map((id) => movieSummary(movies[id], language)));
+  if (path === "/3/trending/movie/week") return page([103, 101, 102].map((id) => movieSummary(movies[id], language)));
   if (path === `/3/list/${demoListId}`) {
     return { id: demoListId, name: "Classici per cominciare", item_count: 2, items: [103, 101].map((id) => ({ ...movieSummary(movies[id], language), media_type: "movie" })) };
   }

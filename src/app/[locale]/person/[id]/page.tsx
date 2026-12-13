@@ -9,7 +9,7 @@ import { isUpcoming, sortFilmography, type CreditMovie, type FilmographySort, ty
 import type { Locale } from "@/lib/locales";
 import { getPreferences } from "@/lib/preferences-server";
 import { TmdbNotFoundError } from "@/lib/tmdb/client";
-import { getSubscriptionProviderIds } from "@/lib/tmdb/movie";
+import { getSubscriptionProviders } from "@/lib/tmdb/movie";
 import { getPerson, type PersonDetails } from "@/lib/tmdb/person";
 
 /** The "only on my platforms" filter asks TMDB once per movie: only for this many (SPEC, section 5). */
@@ -37,8 +37,8 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/person/[
 async function onlyMine(movies: CreditMovie[], platforms: number[], region: string): Promise<CreditMovie[]> {
   const owned = new Set(platforms);
   const checked = movies.slice(0, platformCheckLimit);
-  const providers = await Promise.all(checked.map((movie) => getSubscriptionProviderIds(movie.id, region).catch(() => [])));
-  return checked.filter((_, index) => providers[index].some((id) => owned.has(id)));
+  const providers = await Promise.all(checked.map((movie) => getSubscriptionProviders(movie.id, region).catch(() => [])));
+  return checked.filter((_, index) => providers[index].some((provider) => owned.has(provider.id)));
 }
 
 export default async function PersonPage({ params, searchParams }: PageProps<"/[locale]/person/[id]">) {

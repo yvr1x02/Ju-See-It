@@ -17,7 +17,7 @@ const pages = [
   "/it/list",
   "/pl/list",
 ];
-const widths = [1280, 320];
+const widths = [1280, 390, 320];
 
 for (const path of pages) {
   for (const width of widths) {

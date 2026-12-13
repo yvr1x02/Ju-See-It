@@ -11,7 +11,7 @@ export function AccountMenu() {
   const locale = useLocale();
   const pathname = usePathname();
   const { data, isPending } = useAccount();
-  const pill = "flex min-h-11 items-center rounded-full px-4 text-small font-semibold";
+  const pill = "flex min-h-11 items-center rounded-full px-3 text-small font-semibold whitespace-nowrap sm:px-4";
 
   if (isPending) return <span aria-hidden="true" className="inline-block min-h-11 w-20" />;
 
@@ -30,7 +30,8 @@ export function AccountMenu() {
   const login = `/api/auth/login?${new URLSearchParams({ locale, next: `/${locale}${pathname === "/" ? "" : pathname}` })}`;
   return (
     <a href={login} className={`${pill} bg-wine text-white no-underline hover:brightness-110`}>
-      {t("login")}
+      <span className="sm:hidden">{t("loginShort")}</span>
+      <span className="hidden sm:inline">{t("login")}</span>
     </a>
   );
 }

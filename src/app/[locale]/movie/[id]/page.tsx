@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
-import { MovieCard, MovieGrid } from "@/components/movie-card";
+import { MovieCard } from "@/components/movie-card";
+import { MovieRow } from "@/components/movie-row";
 import { Poster } from "@/components/poster";
 import { TmdbProblem } from "@/components/tmdb-problem";
 import { WhereToWatch } from "@/components/where-to-watch";
@@ -74,13 +75,14 @@ export default async function MoviePage({ params }: PageProps<"/[locale]/movie/[
 
   return (
     <article className="flex flex-col gap-10">
-      <div className="flex flex-col gap-8 md:flex-row">
-        <div className="w-48 shrink-0 sm:w-60">
+      {/* On the phone the poster stays small beside the title; actions and dates use the full width below. */}
+      <div className="grid grid-cols-[6.5rem_minmax(0,1fr)] gap-x-4 gap-y-5 sm:grid-cols-[12rem_minmax(0,1fr)] sm:gap-x-8 md:grid-cols-[15rem_minmax(0,1fr)]">
+        <div className="md:row-span-2">
           <Poster path={movie.posterPath} size="w500" alt={t("posterOf", { title: movie.title })} priority />
         </div>
-        <div className="flex min-w-0 flex-col gap-4">
+        <div className="flex min-w-0 flex-col gap-3 sm:gap-4">
           <div className="flex flex-col gap-2">
-            <h1 className="font-display text-h1 font-bold">{movie.title}</h1>
+            <h1 className="font-display text-[clamp(1.75rem,7vw,var(--text-h1))] leading-tight font-bold">{movie.title}</h1>
             {movie.originalTitle && movie.originalTitle !== movie.title ? (
               <p className="text-ink-muted">{t("originalTitle", { title: movie.originalTitle })}</p>
             ) : null}
@@ -109,6 +111,8 @@ export default async function MoviePage({ params }: PageProps<"/[locale]/movie/[
               ))}
             </p>
           ) : null}
+        </div>
+        <div className="col-span-2 flex min-w-0 flex-col gap-4 md:col-span-1 md:col-start-2">
           <div className="flex flex-wrap gap-3">
             {movie.trailer ? (
               <a
@@ -185,11 +189,11 @@ export default async function MoviePage({ params }: PageProps<"/[locale]/movie/[
           <h2 id="recommended-title" className="font-display text-h2 font-semibold">
             {t("recommended")}
           </h2>
-          <MovieGrid>
+          <MovieRow label={t("recommended")}>
             {movie.recommendations.map((recommended) => (
               <MovieCard key={recommended.id} movie={recommended} />
             ))}
-          </MovieGrid>
+          </MovieRow>
         </section>
       ) : null}
     </article>

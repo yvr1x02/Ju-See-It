@@ -8,7 +8,9 @@
     "mainNav": "Main navigation",
     "language": "Language",
     "settings": "Preferences",
-    "list": "My list"
+    "list": "My list",
+    "navHome": "Home",
+    "navSearch": "Search"
   },
   "Footer": {
     "unofficial": "Ju see it? is an unofficial TMDB client, not affiliated with TMDB.",
@@ -22,11 +24,19 @@
       "withName": "{part, select, morning {Good morning} afternoon {Good afternoon} evening {Good evening} other {Hello}}, {name}"
     },
     "intro": "Track your movies with your TMDB account and see right away which platforms they're on.",
-    "comingSoon": "Coming soon: a Home with films in cinemas and trending. Meanwhile, search for a film or a person with Ctrl+K.",
-    "genresTitle": "Genres",
-    "genresCount": "{count, plural, one {# genre from TMDB} other {# genres from TMDB}}",
-    "genresUnavailable": "TMDB data isn't available right now.",
-    "genresNotConfigured": "TMDB data isn't configured on this server."
+    "genresTitle": "Browse by genre",
+    "nowPlaying": "Now in cinemas in {country}",
+    "trending": "Trending this week",
+    "thisWeek": "Out this week in {country}",
+    "noneNowPlaying": "No films in cinemas right now.",
+    "noneTrending": "No trending films right now.",
+    "noneThisWeek": "No releases in the next 7 days.",
+    "featured": "In the spotlight at the cinema",
+    "featuredCta": "See the film",
+    "watchlistOnPlatforms": "From your watchlist, now on your platforms",
+    "onPlatform": "On {platform}",
+    "watchlistNoneOnPlatforms": "None of your watchlist films is on your platforms yet.",
+    "openList": "Open your list"
   },
   "NotFound": {
     "title": "Page not found",
@@ -164,7 +174,8 @@
   },
   "Account": {
     "login": "Sign in with TMDB",
-    "logout": "Sign out"
+    "logout": "Sign out",
+    "loginShort": "Sign in"
   },
   "List": {
     "title": "My list",

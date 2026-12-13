@@ -54,6 +54,8 @@ TMDB non ha stati come AniList: la lista si compone di tre elenchi dell'account.
 - **In uscita questa settimana:** striscia con i film che escono in Italia nei prossimi 7 giorni, al cinema o in digitale (sostituisce "In onda ora").
 - **Dalla tua watchlist, ora sulle tue piattaforme** (con login e piattaforme scelte): i film in watchlist inclusi nell'abbonamento di una delle tue piattaforme, al massimo 6, con il logo della piattaforma (sostituisce "Continua a guardare").
 - **Cosa guardo stasera?** subito sotto l'intestazione.
+- **Sfoglia per genere:** i generi di TMDB, ognuno porta alla Ricerca con quel genere.
+- Il paese delle righe è quello delle preferenze; la Home quindi si costruisce a ogni visita, con le risposte di TMDB dalla cache del server.
 
 ### 2. Ricerca
 
@@ -133,7 +135,15 @@ Calcolate dalla lista dei Visti.
   3. **Nella lista da tanto:** la seconda riga dice "È nella tua watchlist da 5 mesi": TMDB v3 non dà la data (verificato in M2), quindi vale l'ordine di aggiunta: "tra i primi che hai messo in watchlist".
 - Filtri rapidi: genere, "solo sulle mie piattaforme" (attivo di default se l'utente ne ha scelte).
 - "Altre proposte" e "Ricomincia dalle prime" come in Anime Tracker.
+- **A caso** (richiesta del 2026-12-12): l'utente sceglie uno o più generi e l'app estrae un film a caso tra quelli adatti (dalla watchlist, o da tutto TMDB se la watchlist non ne ha), con "Un altro" per estrarre di nuovo.
 - **Niente di adatto:** "Niente nella tua watchlist sta in 1 ora e mezza." con il pulsante per la durata successiva e un invito a "Di tendenza sulle tue piattaforme" (`/discover/movie` con le piattaforme dell'utente e la durata massima).
+
+### 10. Stessa premessa (richiesta del 2026-12-12)
+
+- Sulla scheda del film, oltre ai "Film simili" per genere, una riga di film **legati dallo stesso espediente narrativo, premessa o tropo**, anche di generi diversi (high concept): per esempio un loop temporale, un colpo, uno scambio di corpi, un'unica location.
+- Fonte: le **parole chiave** di TMDB del film (`/movie/{id}/keywords`), che spesso descrivono proprio la premessa. Si scartano quelle generiche (luoghi, "basato su un romanzo", nomi), e si cercano altri film con le stesse (`/discover/movie?with_keywords=`), preferendo quelli di un genere diverso.
+- Ogni proposta dice il legame: "Stessa premessa: loop temporale".
+- Da progettare in M4: l'elenco delle parole chiave da scartare e quante richieste costa (ADR-0003).
 
 ## Fuori dalla v1
 
@@ -152,4 +162,5 @@ Calcolate dalla lista dei Visti.
 - Immagini (locandine, foto, loghi) dagli URL di TMDB, mai nel repository.
 - Rispetto dei limiti di TMDB (circa 40 richieste al secondo per IP): cache lato server per i dati uguali per tutti, niente polling, 429 gestiti, ricerca con attesa tra un tasto e l'altro.
 - Accessibilità WCAG 2.2 AA, controlli axe su ogni pagina, come in Anime Tracker.
+- **Telefono** (richiesta del 2026-12-12): header su una riga (logo, ricerca, lingua, accesso), i collegamenti principali in una barra in basso (Home, Cerca, La mia lista, Preferenze), righe di film che scorrono di lato, locandina piccola accanto al titolo nella scheda del film. Test e axe anche a 390 px.
 - Nessun uso commerciale: niente pubblicità, pagamenti o raccolta di dati degli utenti.

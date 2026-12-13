@@ -4,7 +4,7 @@ Si lavora su **una milestone alla volta**: quella segnata come attiva. Ogni mile
 
 **Regola per ogni milestone:** ogni nuova pagina entra nel controllo di accessibilità (axe, WCAG 2.2 AA) nello stesso commit che la aggiunge, in italiano e in polacco.
 
-**Milestone attiva:** M2 (M1 e M2 in revisione nelle pull request; M0 resta aperta solo per Vercel e il logo TMDB)
+**Milestone attiva:** M3 (in revisione nella pull request; M0 resta aperta solo per il logo TMDB)
 
 ## M0 — Fondamenta (lavoro fatto il 2026-12-11; chiusura dopo la pubblicazione su Vercel)
 
@@ -50,11 +50,21 @@ Esito del 2026-12-11:
 - **Aperto:** scegliere la lista pubblica per la demo e metterne l'id in `TMDB_DEMO_LIST_ID` su Vercel.
 - Fuori ambito, annotato: il segno "visto / in watchlist" sulle card di Ricerca e Persone (servirebbe una richiesta per film o le liste intere); TMDB v3 non dà le date di aggiunta.
 
-## M3 — Home
+## M3 — Home e telefono
 
 - Ora al cinema, di tendenza, in uscita questa settimana, "Dalla tua watchlist, ora sulle tue piattaforme".
 
+Esito del 2026-12-12:
+
+- Fatto: Home con il saluto, il film in evidenza al cinema, "Dalla tua watchlist, ora sulle tue piattaforme" (con login e piattaforme: i primi 20 film della watchlist, al massimo 6 proposte), Ora al cinema, Di tendenza, In uscita questa settimana nel paese, generi che portano alla Ricerca. Ogni riga gestisce da sola i problemi di TMDB.
+- Telefono (richiesta del 2026-12-12): header su una riga, barra di navigazione in basso, righe che scorrono di lato, scheda del film più compatta, "Film simili" in riga. axe anche a 390 px.
+- Fuori ambito, annotato: "Cosa guardo stasera?" resta per M4.
+
 ## M4 — Cosa guardo stasera?
+
+- Il suggerimento per tempo disponibile, come nella SPEC.
+- **A caso per generi scelti** (richiesta del 2026-12-12).
+- **Stessa premessa:** film legati dallo stesso espediente narrativo o tropo, anche di generi diversi, dalle parole chiave di TMDB (richiesta del 2026-12-12, SPEC sezione 10).
 
 ## M5 — Uscite
 
