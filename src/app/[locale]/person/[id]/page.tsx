@@ -121,9 +121,7 @@ export default async function PersonPage({ params, searchParams }: PageProps<"/[
               key={tab.role}
               href={link({ role: tab.role })}
               aria-current={tab.role === role ? "page" : undefined}
-              className={`flex min-h-11 items-center rounded-full px-4 text-small font-semibold no-underline ${
-                tab.role === role ? "bg-ink text-on-accent" : "border border-border-strong text-ink hover:bg-raised"
-              }`}
+              className="chip"
             >
               {t(`role.${tab.role}`, { count: tab.count })}
             </Link>

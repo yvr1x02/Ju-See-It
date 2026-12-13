@@ -277,7 +277,6 @@
     "genresLegend": "Gatunki",
     "genresHint": "Brak wyboru: wszystkie gatunki. Kilka: wystarczy, że film ma jeden z nich.",
     "mineLabel": "Tylko na moich platformach",
-    "submit": "Zaproponuj",
     "random": "Losowy film",
     "suggestionsTitle": "{time, select, long {Na cały wieczór} 90 {Na półtorej godziny} 120 {Na 2 godziny} other {Na 2,5 godziny}}",
     "reason": {

@@ -66,3 +66,19 @@ Stati (errori, avvisi, conferme) da definire in M0, verificandone il contrasto.
 - **Testo:** Inter (400, 600, 700).
 - Entrambi supportano i caratteri polacchi e spagnoli (da verificare in M0 sui sottoinsiemi `latin-ext`).
 - Scala fluida, componenti, movimento e budget di prestazioni: si riprendono da Anime Tracker in M0 e si adattano.
+
+## Componenti (passata di stile, M7)
+
+Classi comuni in `src/app/globals.css` (`@utility`), da usare invece di ripetere le classi di Tailwind:
+
+| Classe | Aspetto | Quando |
+|---|---|---|
+| `btn btn-primary` | Fondo `wine`, testo bianco | L'azione principale della schermata (una sola) |
+| `btn btn-accent` | Fondo `rust`, testo bianco | L'azione secondaria colorata (Stasera, Trailer, Un film a caso) |
+| `btn btn-outline` | Bordo `border-strong`, fondo `raised` al passaggio | Le altre azioni |
+| `chip` | Pillola con bordo; scelta = fondo `plum` | Schede, filtri e opzioni: diventa scelta da sola con `aria-current` o con un `input` spuntato dentro |
+
+- I pulsanti si schiacciano appena (`scale(0.97)`) quando li premi, solo se il sistema non chiede meno movimento.
+- Le informazioni non hanno l'aspetto di un controllo: le date d'uscita sulla scheda sono righe con l'icona del calendario, non pillole.
+- Barre delle Statistiche: `fuchsia`; `pistachio` solo per le tue piattaforme, scritte anche con "(tua)".
+- Su telefono le azioni della Home stanno una sotto l'altra, larghe uguali.

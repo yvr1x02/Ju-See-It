@@ -101,7 +101,7 @@ export function MovieActions({ movieId, title, initial, loggedIn, loginHref }: P
             </option>
           ))}
         </select>
-        <button type="submit" disabled={busy} className="min-h-11 rounded-control bg-wine px-4 text-small font-semibold text-white hover:brightness-110 disabled:opacity-60">
+        <button type="submit" disabled={busy} className="btn btn-primary px-4 text-small">
           {states.rating !== null ? t("changeRating") : t("saveRating")}
         </button>
         {states.rating !== null ? (

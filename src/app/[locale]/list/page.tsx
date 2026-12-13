@@ -41,7 +41,7 @@ export default async function ListPage({ params, searchParams }: PageProps<"/[lo
         {session ? (
           <Link
             href="/stats"
-            className="flex min-h-11 items-center gap-2 rounded-control border border-border-strong px-4 text-small font-semibold text-ink no-underline hover:bg-raised"
+            className="btn btn-outline px-4 text-small"
           >
             <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
               <path d="M5 20V11M12 20V5M19 20v-6" />
@@ -90,7 +90,7 @@ async function Demo({ locale }: { locale: Locale }) {
       <div className="flex flex-col gap-3 rounded-card border border-pistachio bg-surface p-5">
         <p className="font-semibold">{t("demoNotice")}</p>
         <p className="text-ink-muted">{t("loginWhy")}</p>
-        <a href={loginHref(locale, `/${locale}/list`)} className="flex min-h-11 items-center self-start rounded-control bg-wine px-5 font-semibold text-white no-underline hover:brightness-110">
+        <a href={loginHref(locale, `/${locale}/list`)} className="btn btn-primary self-start">
           {t("loginCta")}
         </a>
       </div>
@@ -142,9 +142,7 @@ async function UserList({ session, query, locale }: { session: Session; query: L
             key={tab}
             href={href({ tab, rating: null, page: 1 })}
             aria-current={tab === query.tab ? "page" : undefined}
-            className={`flex min-h-11 items-center rounded-full px-4 text-small font-semibold no-underline ${
-              tab === query.tab ? "bg-ink text-on-accent" : "border border-border-strong text-ink hover:bg-raised"
-            }`}
+            className="chip"
           >
             {t(`tab.${tab}`)}
           </Link>

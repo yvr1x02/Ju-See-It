@@ -111,7 +111,7 @@ export default async function TonightPage({ params, searchParams }: PageProps<"/
           <legend className="mb-2 font-semibold">{t("timeLegend")}</legend>
           <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
             {timeChoices.map((choice) => (
-              <label key={choice} className="flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-border px-4 text-small has-[:checked]:border-pistachio has-[:checked]:bg-raised">
+              <label key={choice} className="chip">
                 <input type="radio" name="time" value={choice} defaultChecked={choice === query.time} className="size-4 accent-[#b7c46a]" />
                 {t(`time.${choice}`)}
               </label>
@@ -133,7 +133,7 @@ export default async function TonightPage({ params, searchParams }: PageProps<"/
               <p className="text-small text-ink-muted">{t("genresHint")}</p>
               <div className="flex flex-wrap gap-2">
                 {genreChoices.map((choice) => (
-                  <label key={choice.value} className="flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-border px-4 text-small has-[:checked]:border-pistachio has-[:checked]:bg-raised">
+                  <label key={choice.value} className="chip">
                     <input type="checkbox" name="genre" value={choice.value} defaultChecked={choice.checked} className="size-4 accent-[#b7c46a]" />
                     {choice.name}
                   </label>
@@ -146,7 +146,7 @@ export default async function TonightPage({ params, searchParams }: PageProps<"/
           <legend className="mb-2 font-semibold">{t("sourceLegend")}</legend>
           <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
             {drawSources.map((source) => (
-              <label key={source} className="flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-border px-4 text-small has-[:checked]:border-pistachio has-[:checked]:bg-raised">
+              <label key={source} className="chip">
                 <input type="radio" name="source" value={source} defaultChecked={source === query.source} className="size-4 accent-[#b7c46a]" />
                 {t(`source.${source}`)}
               </label>
@@ -160,12 +160,10 @@ export default async function TonightPage({ params, searchParams }: PageProps<"/
             {t("mineLabel")}
           </label>
         ) : null}
-        {/* On a phone the two buttons stay on screen, just above the bottom navigation. */}
-        <div className="sticky bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-10 -mx-4 -mb-4 grid grid-cols-2 gap-3 rounded-b-card border-t border-border bg-surface p-4 sm:static sm:m-0 sm:flex sm:flex-wrap sm:border-0 sm:p-0">
-          <button type="submit" className="min-h-11 rounded-control bg-wine px-5 font-semibold text-white hover:brightness-110">
-            {t("submit")}
-          </button>
-          <button type="submit" name="seed" value={newSeed()} className="min-h-11 rounded-control bg-rust px-5 font-semibold text-white hover:brightness-110">
+        {/* One button (user's request, 2026-12-13): it draws a film with the choices above and refreshes the
+            suggestions with them. On a phone it stays on screen, just above the bottom navigation. */}
+        <div className="sticky bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-10 -mx-4 -mb-4 grid rounded-b-card border-t border-border bg-surface p-4 sm:static sm:m-0 sm:flex sm:border-0 sm:p-0">
+          <button type="submit" name="seed" value={newSeed()} className="btn btn-primary">
             {t("random")}
           </button>
         </div>
@@ -199,7 +197,7 @@ export default async function TonightPage({ params, searchParams }: PageProps<"/
             )}
             <Link
               href={`${link({ seed: newSeed(), round: 0, skip: draw.movie?.id ?? null })}#results`}
-              className="flex min-h-11 items-center justify-center self-stretch rounded-control bg-rust px-5 font-semibold text-white no-underline hover:brightness-110 sm:self-start"
+              className="btn btn-accent self-stretch sm:self-start"
             >
               {t("another")}
             </Link>

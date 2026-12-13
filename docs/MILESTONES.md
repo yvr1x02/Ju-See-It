@@ -4,7 +4,7 @@ Si lavora su **una milestone alla volta**: quella segnata come attiva. Ogni mile
 
 **Regola per ogni milestone:** ogni nuova pagina entra nel controllo di accessibilità (axe, WCAG 2.2 AA) nello stesso commit che la aggiunge, in italiano e in polacco.
 
-**Milestone attiva:** M6 (in revisione nella pull request; M5 chiusa il 2026-12-13; M0 resta aperta solo per il logo TMDB)
+**Milestone attiva:** M7 (in revisione nella pull request; M6 chiusa il 2026-12-13; M0 resta aperta solo per il logo TMDB)
 
 ## M0 — Fondamenta (lavoro fatto il 2026-12-11; chiusura dopo la pubblicazione su Vercel)
 
@@ -102,6 +102,13 @@ Esito del 2026-12-13:
 - Navigazione: "Statistiche" nell'header da schermi larghi; su telefono il pulsante "Le tue statistiche" in La mia lista.
 
 ## M7 — Passata di stile
+
+Esito del 2026-12-13:
+
+- Screenshot di tutte le pagine a 390 e 1280 px, confrontati con `docs/DESIGN.md`.
+- Pulsanti e pillole comuni (`btn`, `btn-primary`, `btn-accent`, `btn-outline`, `chip`) al posto delle classi ripetute; regole nella sezione "Componenti" di DESIGN.
+- Stato "scelto" uguale ovunque (fondo prugna): schede della lista e della persona (prima bianche), tempo, generi e fonte di Stasera, filtri della Ricerca, Uscite. Le piattaforme in Preferenze restano pistacchio, perché sono "tue".
+- Date d'uscita della scheda come righe con l'icona, non pillole; azioni della Home una sotto l'altra su telefono; barre delle Statistiche in fucsia e pistacchio solo per le tue piattaforme; badge "Oggi" con `on-accent`.
 
 ## M8 — Rifinitura
 
