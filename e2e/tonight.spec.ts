@@ -98,8 +98,21 @@ test.describe("with login and platforms", () => {
     await expect(suggestions(page).getByRole("listitem")).toHaveCount(1);
 
     await page.getByRole("checkbox", { name: "Solo sulle mie piattaforme" }).uncheck();
-    await page.getByRole("button", { name: "Proponi" }).click();
+    await page.getByRole("button", { name: "Un film a caso" }).click();
     await expect(suggestions(page).getByRole("listitem")).toHaveCount(2);
     await expect(suggestions(page).getByRole("link", { name: /Il giardino di sale/ })).toBeVisible();
+  });
+
+  test("the one button draws with the chosen genres and time", async ({ page }) => {
+    await page.goto("/it/tonight");
+    await expect(page.getByRole("button", { name: "Proponi" })).toHaveCount(0);
+    await page.locator("summary", { hasText: "Generi" }).click();
+    await page.getByLabel("Commedia").check();
+    await page.getByLabel("Serata intera").check();
+    await page.getByRole("button", { name: "Un film a caso" }).click();
+    const draw = page.getByRole("region", { name: "Estratto a caso" });
+    // The only comedy: whatever the seed, the draw can't be anything else.
+    await expect(draw.getByRole("link", { name: /Tutti a tavola/ })).toBeVisible();
+    await expect(page).toHaveURL(/genre=2/);
   });
 });

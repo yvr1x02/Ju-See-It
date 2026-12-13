@@ -277,7 +277,6 @@
     "genresLegend": "Genres",
     "genresHint": "None chosen: all genres. More than one: the film needs just one of them.",
     "mineLabel": "Only on my platforms",
-    "submit": "Suggest",
     "random": "A random film",
     "suggestionsTitle": "{time, select, long {For a whole evening} 90 {For 1 hour and a half} 120 {For 2 hours} other {For 2 hours and a half}}",
     "reason": {
