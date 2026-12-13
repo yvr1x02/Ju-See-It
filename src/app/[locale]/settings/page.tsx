@@ -6,7 +6,7 @@ import type { Locale } from "@/lib/locales";
 import { getPreferences } from "@/lib/preferences-server";
 import { tmdbImage } from "@/lib/tmdb/images";
 import { getCountries, getPlatforms, type CountryOption, type PlatformOption } from "@/lib/tmdb/providers";
-import { savePlatforms, saveRegion } from "./actions";
+import { savePlatforms } from "./actions";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/settings">): Promise<Metadata> {
   const { locale } = await params;
@@ -19,7 +19,7 @@ export default async function SettingsPage({ params, searchParams }: PageProps<"
   const locale = rawLocale as Locale;
   setRequestLocale(locale);
   const saved = (await searchParams).saved;
-  const { region, platforms } = await getPreferences(locale);
+  const { region, platforms } = await getPreferences();
   const t = await getTranslations("Settings");
 
   let countries: CountryOption[];
@@ -41,40 +41,12 @@ export default async function SettingsPage({ params, searchParams }: PageProps<"
       <div className="flex flex-col gap-3">
         <h1 className="font-display text-h1 font-bold">{t("title")}</h1>
         <p className="text-ink-muted">{t("intro")}</p>
-        {saved === "region" || saved === "platforms" ? (
+        {saved === "platforms" ? (
           <p role="status" className="font-semibold text-pistachio">
-            {t(saved === "region" ? "savedRegion" : "savedPlatforms")}
+            {t("savedPlatforms")}
           </p>
         ) : null}
       </div>
-
-      <form action={saveRegion} className="flex flex-col gap-3 rounded-card border border-border bg-surface p-5">
-        <input type="hidden" name="locale" value={locale} />
-        <label htmlFor="region" className="font-display text-h2 font-semibold">
-          {t("country")}
-        </label>
-        <p id="region-hint" className="text-small text-ink-muted">
-          {t("countryHint")}
-        </p>
-        <div className="flex flex-wrap gap-3">
-          <select
-            id="region"
-            name="region"
-            defaultValue={region}
-            aria-describedby="region-hint"
-            className="min-h-11 min-w-0 flex-1 rounded-control border border-border-strong bg-bg px-3 text-ink sm:max-w-sm"
-          >
-            {countries.map((country) => (
-              <option key={country.code} value={country.code}>
-                {country.name}
-              </option>
-            ))}
-          </select>
-          <button type="submit" className="min-h-11 rounded-control border border-border-strong px-5 font-semibold text-ink hover:bg-raised">
-            {t("saveCountry")}
-          </button>
-        </div>
-      </form>
 
       <form action={savePlatforms} className="flex flex-col gap-4 rounded-card border border-border bg-surface p-5">
         <input type="hidden" name="locale" value={locale} />

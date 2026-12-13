@@ -6,7 +6,7 @@ import { Poster } from "./poster";
 
 // The whole card is one link, named by the title; the poster is decoration next to it.
 // `children` go below the link, for actions on the card (La mia lista).
-export function MovieCard({ movie, note, children }: { movie: MovieSummary; note?: string; children?: React.ReactNode }) {
+export function MovieCard({ movie, note, children }: { movie: MovieSummary; note?: React.ReactNode; children?: React.ReactNode }) {
   const t = useTranslations("Movie");
   const year = yearOf(movie.releaseDate);
   return (

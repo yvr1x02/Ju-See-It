@@ -3,12 +3,14 @@ import { notFound } from "next/navigation";
 import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
 import { MovieCard } from "@/components/movie-card";
 import { MovieRow } from "@/components/movie-row";
+import { getPremiseMatches } from "@/lib/tmdb/premise";
+import { Suspense } from "react";
 import { Poster } from "@/components/poster";
 import { TmdbProblem } from "@/components/tmdb-problem";
 import { WhereToWatch } from "@/components/where-to-watch";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/lib/locales";
-import { yearOf } from "@/lib/movie-facts";
+import { inCinemaWindow, showtimeLinks, yearOf } from "@/lib/movie-facts";
 import { getPreferences } from "@/lib/preferences-server";
 import { getSession } from "@/lib/session-server";
 import { getAccountStates } from "@/lib/tmdb/account";
@@ -27,7 +29,7 @@ function movieId(raw: string): number {
 export async function generateMetadata({ params }: PageProps<"/[locale]/movie/[id]">): Promise<Metadata> {
   const { locale, id } = await params;
   try {
-    const { region } = await getPreferences(locale as Locale);
+    const { region } = await getPreferences();
     const movie = await getMovie(movieId(id), locale as Locale, region);
     const year = yearOf(movie.releaseDate);
     return { title: year ? `${movie.title} (${year})` : movie.title };
@@ -41,7 +43,7 @@ export default async function MoviePage({ params }: PageProps<"/[locale]/movie/[
   const locale = rawLocale as Locale;
   setRequestLocale(locale);
   const id = movieId(rawId);
-  const { region, platforms } = await getPreferences(locale);
+  const { region, platforms } = await getPreferences();
 
   let movie: MovieDetails;
   try {
@@ -150,6 +152,28 @@ export default async function MoviePage({ params }: PageProps<"/[locale]/movie/[
         notStreamingNote={nextCinema ? t("inCinemasFrom", { date: day(nextCinema.date) }) : null}
       />
 
+      {inCinemaWindow(movie.releases, today) ? (
+        <section aria-labelledby="showtimes-title" className="flex flex-col gap-3 rounded-card border border-border bg-surface p-5">
+          <h2 id="showtimes-title" className="font-display text-h2 font-semibold">
+            {t("showtimes")}
+          </h2>
+          <p className="text-small text-ink-muted">{t("showtimesHint")}</p>
+          <ul className="flex flex-wrap gap-2">
+            {showtimeLinks(movie.title).map((site) => (
+              <li key={site.name}>
+                <a
+                  href={site.href}
+                  rel="noopener noreferrer"
+                  className="flex min-h-11 items-center rounded-full border border-border-strong px-4 text-small font-semibold text-ink no-underline hover:bg-raised"
+                >
+                  {site.name === "Google" ? t("showtimesSearch") : site.name}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
       <section aria-labelledby="overview-title" className="flex max-w-3xl flex-col gap-3">
         <h2 id="overview-title" className="font-display text-h2 font-semibold">
           {t("overview")}
@@ -184,6 +208,10 @@ export default async function MoviePage({ params }: PageProps<"/[locale]/movie/[
         <p className="text-ink-muted">{t("collection", { name: movie.collection.name })}</p>
       ) : null}
 
+      <Suspense fallback={null}>
+        <SamePremise id={movie.id} genreIds={movie.genres.map((genre) => genre.id)} locale={locale} />
+      </Suspense>
+
       {movie.recommendations.length ? (
         <section aria-labelledby="recommended-title" className="flex flex-col gap-4">
           <h2 id="recommended-title" className="font-display text-h2 font-semibold">
@@ -197,5 +225,35 @@ export default async function MoviePage({ params }: PageProps<"/[locale]/movie/[
         </section>
       ) : null}
     </article>
+  );
+}
+
+// "Stessa premessa" (SPEC, section 10): streamed after the rest of the page, and left out if TMDB fails.
+async function SamePremise({ id, genreIds, locale }: { id: number; genreIds: number[]; locale: Locale }) {
+  const matches = await getPremiseMatches(id, genreIds, locale).catch(() => []);
+  if (!matches.length) return null;
+  const t = await getTranslations("Movie");
+  return (
+    <section aria-labelledby="premise-title" className="flex flex-col gap-4">
+      <div className="flex flex-col gap-1">
+        <h2 id="premise-title" className="font-display text-h2 font-semibold">
+          {t("samePremise")}
+        </h2>
+        <p className="text-small text-ink-muted">{t("samePremiseHint")}</p>
+      </div>
+      <MovieRow label={t("samePremise")}>
+        {matches.map(({ movie, keywords }) => (
+          <MovieCard
+            key={movie.id}
+            movie={movie}
+            note={
+              <>
+                {t("premiseLink")} <span lang="en">{keywords.map((keyword) => keyword.name).join(", ")}</span>
+              </>
+            }
+          />
+        ))}
+      </MovieRow>
+    </section>
   );
 }

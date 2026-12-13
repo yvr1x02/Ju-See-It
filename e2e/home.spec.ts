@@ -8,9 +8,12 @@ test.describe("home", () => {
     await expect(featured.getByText("In evidenza al cinema")).toBeVisible();
     await expect(featured.getByRole("link", { name: "Scopri il film: La stella del mattino" })).toHaveAttribute("href", "/it/movie/101");
 
-    await expect(page.getByRole("list", { name: "Ora al cinema in Italia" }).getByRole("listitem")).toHaveCount(2);
+    // TMDB's "now playing" says two films; only one has an Italian cinema release of the last weeks.
+    const cinema = page.getByRole("list", { name: "Ora al cinema in Italia" });
+    await expect(cinema.getByRole("listitem")).toHaveCount(1);
+    await expect(cinema.getByText(/^Al cinema dal \d+ \w+/)).toBeVisible();
     await expect(page.getByRole("list", { name: "Di tendenza questa settimana" }).getByRole("listitem")).toHaveCount(3);
-    await expect(page.getByRole("list", { name: "In uscita questa settimana in Italia" }).getByRole("link", { name: /Il faro di vetro/ })).toBeVisible();
+    await expect(page.getByRole("list", { name: "Nuovi in streaming in Italia" }).getByRole("link", { name: /Tutti a tavola/ })).toBeVisible();
   });
 
   test("genres lead to the search", async ({ page }) => {

@@ -1,6 +1,6 @@
 # Ju see it?
 
-Client non ufficiale e complementare di [TMDB](https://www.themoviedb.org) per seguire i propri film e sapere **dove vederli**: in ogni scheda, le piattaforme di streaming del proprio paese (abbonamento, noleggio, acquisto), con in evidenza quelle che si hanno. La lista personale (watchlist, voti, preferiti) è quella dell'account TMDB.
+Client non ufficiale e complementare di [TMDB](https://www.themoviedb.org) per seguire i propri film e sapere **dove vederli**: in ogni scheda, le piattaforme di streaming in Italia (abbonamento, noleggio, acquisto), con in evidenza quelle che si hanno. La lista personale (watchlist, voti, preferiti) è quella dell'account TMDB.
 
 È la versione per i film di [Anime Tracker](https://github.com/yvr1x02/anime-tracker): un progetto-esercizio per il portfolio, dove conta la qualità dell'esecuzione più del numero di funzioni. Interfaccia in italiano, inglese, polacco e spagnolo.
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { certificationFor, releasesFor, trailerFor, yearOf } from "./movie-facts";
+import { certificationFor, inCinemaWindow, releasesFor, showtimeLinks, trailerFor, yearOf } from "./movie-facts";
 
 const releaseDates = [
   {
@@ -56,5 +56,28 @@ describe("yearOf", () => {
     expect(yearOf("1994-06-23")).toBe(1994);
     expect(yearOf("")).toBeNull();
     expect(yearOf(undefined)).toBeNull();
+  });
+});
+
+describe("inCinemaWindow", () => {
+  const cinema = (date: string) => [{ kind: "cinema" as const, date }];
+
+  it("is open from 8 weeks after the cinema release to 2 weeks before it", () => {
+    expect(inCinemaWindow(cinema("2026-12-04"), "2026-12-12")).toBe(true);
+    expect(inCinemaWindow(cinema("2026-12-20"), "2026-12-12")).toBe(true);
+    expect(inCinemaWindow(cinema("2026-10-01"), "2026-12-12")).toBe(false);
+    expect(inCinemaWindow(cinema("2027-01-15"), "2026-12-12")).toBe(false);
+  });
+
+  it("needs a cinema release", () => {
+    expect(inCinemaWindow([{ kind: "digital", date: "2026-12-04" }], "2026-12-12")).toBe(false);
+    expect(inCinemaWindow([], "2026-12-12")).toBe(false);
+  });
+});
+
+describe("showtimeLinks", () => {
+  it("searches the title's showtimes", () => {
+    const google = showtimeLinks("La stella del mattino").at(-1)!;
+    expect(new URL(google.href).searchParams.get("q")).toBe("La stella del mattino orari cinema");
   });
 });

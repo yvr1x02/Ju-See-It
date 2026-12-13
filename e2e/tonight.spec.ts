@@ -1,0 +1,94 @@
+import { expect, test, type Page } from "@playwright/test";
+
+// "Cosa guardo stasera?" and "A caso" (SPEC, section 9), on the fake TMDB.
+// Demo list: Notte d'ottobre (101 min, free on Rakuten TV), La stella del mattino (118 min, Netflix, Disney Plus).
+// Julia's watchlist: Il giardino di sale (95 min, nowhere), La stella del mattino.
+
+const suggestions = (page: Page) => page.getByRole("region", { name: /^Per / });
+
+test.describe("without login, on the demo list", () => {
+  test("suggests films that fit the time, each with its reason", async ({ page }) => {
+    await page.goto("/it/tonight");
+    await expect(page.getByText("Stai usando la lista dimostrativa.")).toBeVisible();
+    await expect(page.getByRole("radio", { name: "2 ore", exact: true })).toBeChecked();
+    const region = suggestions(page);
+    await expect(region.getByRole("heading")).toHaveText("Per 2 ore");
+    await expect(region.getByText("Gratis su Rakuten TV, 1 h 41 min")).toBeVisible();
+    await expect(region.getByText("Tra i primi che hai messo in watchlist, 1 h 58 min")).toBeVisible();
+  });
+
+  test("with less time, offers a longer one", async ({ page }) => {
+    await page.goto("/it/tonight?time=90");
+    await expect(page.getByText("Niente nella tua watchlist sta in 1 ora e mezza con questi filtri.")).toBeVisible();
+    await page.getByRole("link", { name: "Prova con 2 ore", exact: true }).click();
+    await expect(page.getByRole("radio", { name: "2 ore", exact: true })).toBeChecked();
+  });
+
+  test("draws a random film among the chosen genres, the same for the same draw", async ({ page }) => {
+    await page.goto("/it/tonight");
+    // Genres are folded away until needed.
+    await expect(page.getByRole("checkbox", { name: "Dramma" })).toBeHidden();
+    await page.locator("summary", { hasText: "Generi" }).click();
+    await page.getByRole("checkbox", { name: "Dramma" }).check();
+    await page.getByRole("radio", { name: "Serata intera" }).check();
+    await page.getByRole("radio", { name: "Solo la mia lista" }).check();
+    await page.getByRole("button", { name: "Un film a caso" }).click();
+    await expect(page).toHaveURL(/seed=\d+/);
+    const draw = page.getByRole("region", { name: "Estratto a caso" });
+    await expect(draw.getByText("L'unico film adatto della tua lista.")).toBeVisible();
+    await expect(draw.getByRole("link", { name: /La stella del mattino/ })).toBeVisible();
+    await expect(draw.getByRole("link", { name: "Un altro" })).toHaveAttribute("href", /seed=\d+/);
+  });
+
+  test("when the list has nothing, draws from TMDB", async ({ page }) => {
+    await page.goto("/it/tonight?time=90&genre=2&seed=7&source=list");
+    const draw = page.getByRole("region", { name: "Estratto a caso" });
+    await expect(draw.getByText("Nessun film adatto nella tua lista: estratto tra 1 film noti di TMDB.")).toBeVisible();
+    await expect(draw.getByRole("link", { name: /Tutti a tavola/ })).toBeVisible();
+  });
+
+  test("by default draws from the list and TMDB together, and never the same film twice in a row", async ({ page }) => {
+    // Drama for a whole evening: La stella del mattino (list) and the drama films of the fake TMDB.
+    await page.goto("/it/tonight?time=long&genre=3&seed=11");
+    const draw = page.getByRole("region", { name: "Estratto a caso" });
+    await expect(draw.getByText(/dalla tua lista e da TMDB/)).toBeVisible();
+    const first = await draw.getByRole("listitem").getByRole("link").first().getAttribute("href");
+    await draw.getByRole("link", { name: "Un altro" }).click();
+    await expect(page).toHaveURL(/skip=\d+/);
+    await expect(draw.getByRole("listitem").getByRole("link").first()).not.toHaveAttribute("href", first!);
+  });
+});
+
+test.describe("on a phone", () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  test("lands on the drawn film and draws another without scrolling back up", async ({ page }) => {
+    await page.goto("/it/tonight?genre=3");
+    await expect(page.locator("summary", { hasText: "Generi" })).toContainText("(1 scelto)");
+    await page.getByRole("radio", { name: "Serata intera" }).check();
+    await page.getByRole("button", { name: "Un film a caso" }).click();
+    await expect(page).toHaveURL(/seed=\d+.*#results$/);
+    const draw = page.getByRole("region", { name: "Estratto a caso" });
+    await expect(draw.getByRole("listitem").getByRole("link").first()).toBeInViewport();
+    await expect(draw.getByRole("link", { name: "Un altro" })).toHaveAttribute("href", /#results$/);
+  });
+});
+
+test.describe("with login and platforms", () => {
+  test("only on my platforms by default, and all films when unchecked", async ({ page, context, baseURL }) => {
+    await context.addCookies([{ name: "platforms", value: "8", url: baseURL! }]);
+    await page.goto("/it/list");
+    await page.getByRole("link", { name: "Accedi con TMDB" }).first().click();
+    await page.getByRole("link", { name: "Approve" }).click();
+
+    await page.goto("/it/tonight");
+    await expect(page.getByRole("checkbox", { name: "Solo sulle mie piattaforme" })).toBeChecked();
+    await expect(suggestions(page).getByText("Incluso in Netflix, 1 h 58 min: sta nelle tue 2 ore")).toBeVisible();
+    await expect(suggestions(page).getByRole("listitem")).toHaveCount(1);
+
+    await page.getByRole("checkbox", { name: "Solo sulle mie piattaforme" }).uncheck();
+    await page.getByRole("button", { name: "Proponi" }).click();
+    await expect(suggestions(page).getByRole("listitem")).toHaveCount(2);
+    await expect(suggestions(page).getByRole("link", { name: /Il giardino di sale/ })).toBeVisible();
+  });
+});

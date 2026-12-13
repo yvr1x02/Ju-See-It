@@ -9,23 +9,38 @@ test.describe("search page", () => {
     await expect(page.getByText("Stella polare")).toHaveCount(0);
   });
 
-  test("filters by director, keeping only the films they directed", async ({ page }) => {
+  test("results appear while typing, and the bar keeps the focus", async ({ page }) => {
     await page.goto("/it/search");
+    const bar = page.getByRole("searchbox", { name: "Titolo o nome" });
+    await bar.pressSequentially("stel", { delay: 40 });
+    await expect(page).toHaveURL(/q=stel/);
+    await expect(page.getByRole("status")).toHaveText("1 risultato per «stel»");
+    await expect(bar).toBeFocused();
+    await bar.pressSequentially("la");
+    await expect(page.getByRole("status")).toHaveText("1 risultato per «stella»");
+    await expect(bar).toHaveValue("stella");
+  });
+
+    test("filters by director, keeping only the films they directed", async ({ page }) => {
+    await page.goto("/it/search");
+    // Only the search bar shows; the filters open on request.
+    await expect(page.getByLabel("Regista")).toBeHidden();
+    await page.locator("summary", { hasText: "Filtri" }).click();
     await page.getByLabel("Regista").fill("valli");
-    await page.getByRole("button", { name: "Cerca", exact: true }).last().click();
+    await page.getByRole("button", { name: "Applica i filtri" }).click();
     await expect(page).toHaveURL(/director=valli/);
     await expect(page.getByRole("status")).toHaveText("2 film diretti da Marta Valli.");
     // Marta Valli also wrote "Notte d'ottobre": not a film she directed.
     await expect(page.getByRole("link", { name: /Notte d'ottobre/ })).toHaveCount(0);
   });
 
-  test("combines actor, decade and platform", async ({ page, context, baseURL }) => {
-    // Platforms count in the chosen country: the fake TMDB has none in the US.
-    await context.addCookies([{ name: "region", value: "IT", url: baseURL! }]);
+  test("combines actor, decade and platform", async ({ page }) => {
     await page.goto("/en/search?actor=ruiz&decade=1990&platform=8");
     await expect(page.getByRole("status")).toHaveText("1 film with Tomás Ruiz.");
     await expect(page.getByRole("link", { name: /October Night/ })).toBeVisible();
     await expect(page.getByRole("checkbox", { name: "Netflix" })).toBeChecked();
+    // Filters in the address: the panel is open and says how many are on.
+    await expect(page.getByText("(3 active)")).toBeVisible();
   });
 
   test("says when a person is not found", async ({ page }) => {

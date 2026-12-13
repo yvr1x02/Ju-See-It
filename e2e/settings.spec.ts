@@ -15,17 +15,10 @@ test.describe("preferences", () => {
     await expect(page.getByText("Netflix (la tua)")).toBeVisible();
   });
 
-  test("changing the country clears the platforms", async ({ page, context }) => {
-    await page.goto("/it/settings");
-    await page.getByRole("checkbox", { name: "Netflix" }).check();
-    await page.getByRole("button", { name: "Salva le piattaforme" }).click();
-    // Wait for the answer: React resets the form when the action ends.
-    await expect(page.getByText("1 piattaforma scelta.")).toBeVisible();
-    await page.getByLabel("Paese").selectOption("ES");
-    await page.getByRole("button", { name: "Salva il paese" }).click();
-    await expect(page.getByRole("status")).toHaveText("Paese salvato.");
-    await expect(page.getByText("Le tue piattaforme in Spagna")).toBeVisible();
-    await expect(page.getByRole("checkbox", { name: "Netflix" })).not.toBeChecked();
-    expect((await context.cookies()).find((c) => c.name === "region")?.value).toBe("ES");
+  test("offers the platforms in Italy, with no country to choose", async ({ page }) => {
+    await page.goto("/en/settings");
+    // The fake TMDB names countries only in Italian.
+    await expect(page.getByRole("group", { name: "Your platforms in Italia" })).toBeVisible();
+    await expect(page.locator("select")).toHaveCount(0);
   });
 });
