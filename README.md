@@ -4,7 +4,23 @@ Client non ufficiale e complementare di [TMDB](https://www.themoviedb.org) per s
 
 È la versione per i film di [Anime Tracker](https://github.com/yvr1x02/anime-tracker): un progetto-esercizio per il portfolio, dove conta la qualità dell'esecuzione più del numero di funzioni. Interfaccia in italiano, inglese, polacco e spagnolo.
 
-**Stato:** M0 (fondamenta). Milestone attiva: M0.
+**Stato:** v1 completa (milestone da M0 a M8). Gli screenshot qui sotto usano i dati inventati dei test, per questo le locandine sono segnaposto.
+
+| Home | Scheda del film | Cosa guardo stasera? | Uscite in Italia | Statistiche |
+|---|---|---|---|---|
+| ![Home su telefono](docs/screenshots/home-telefono.png) | ![Scheda del film su telefono](docs/screenshots/movie-telefono.png) | ![Cosa guardo stasera su telefono](docs/screenshots/tonight-telefono.png) | ![Uscite su telefono](docs/screenshots/releases-telefono.png) | ![Statistiche su telefono](docs/screenshots/stats-telefono.png) |
+
+![Scheda del film su desktop](docs/screenshots/movie-desktop.png)
+
+## Cosa fa
+
+- **Dove vederlo in Italia:** in ogni scheda le piattaforme in abbonamento, gratis, a noleggio e in acquisto, con le tue in evidenza; link agli orari dei cinema quando il film è in sala.
+- **La mia lista** sull'account TMDB: da vedere, visti con il voto, preferiti. Nessun database: la lista resta su TMDB.
+- **Ricerca** mentre scrivi, per titolo, regista o attore, con i filtri (genere, decennio, voto, piattaforme) in un pannello che si apre.
+- **Cosa guardo stasera?** Tre proposte dalla watchlist per il tempo che hai, e un film a caso con gli stessi filtri.
+- **Uscite in Italia:** al cinema e in digitale, tutta la settimana, fino a 12 settimane avanti.
+- **Statistiche** dai film visti: ore, voti, generi, decenni, registi e attori, e quale abbonamento conviene per la watchlist.
+- Pensata prima per il telefono; accessibile (WCAG 2.2 AA, controllata con axe in ogni pagina); quattro lingue.
 
 ## Come avviarlo
 
@@ -16,12 +32,13 @@ cp .env.example .env.local   # poi il token di lettura di TMDB in TMDB_API_READ_
 npm run dev                  # http://localhost:3000
 ```
 
-I comandi di lint, tipi e test sono in [CLAUDE.md](CLAUDE.md#comandi).
+I comandi di lint, tipi e test sono in [CLAUDE.md](CLAUDE.md#comandi). I test end-to-end girano su un finto TMDB locale, senza token.
 
 ## Documentazione
 
 - [Specifica](docs/SPEC.md): cosa fa l'app, schermata per schermata.
-- [Milestone](docs/MILESTONES.md): il piano di lavoro, da M0 a M8.
+- [Milestone](docs/MILESTONES.md): il piano di lavoro, da M0 a M8, con l'esito di ognuna.
+- [Direzione visiva](docs/DESIGN.md): palette, font e componenti.
 - Decisioni: [ADR-0001](docs/adr/0001-stack.md) stack, [ADR-0002](docs/adr/0002-lista-su-tmdb.md) lista su TMDB, [ADR-0003](docs/adr/0003-dati-cache-limiti.md) richieste, cache e limiti, [ADR-0004](docs/adr/0004-lingue-e-paesi.md) lingue e paesi.
 
 ---
