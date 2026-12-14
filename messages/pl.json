@@ -263,8 +263,7 @@
     "unrated": "Ocena usunięta.",
     "errorLogin": "Logowanie do TMDB wygasło: zaloguj się ponownie.",
     "errorRateLimit": "TMDB otrzymuje zbyt wiele zapytań: spróbuj ponownie za chwilę.",
-    "errorAction": "Zmiana się nie powiodła. Spróbuj ponownie.",
-    "heading": "Na Twojej liście"
+    "errorAction": "Zmiana się nie powiodła. Spróbuj ponownie."
   },
   "Tonight": {
     "title": "Co obejrzeć dziś wieczorem?",
@@ -374,7 +373,6 @@
     "remove": "Usuń z listy",
     "removed": "„{title}” usunięto z listy.",
     "emptyList": "Ta lista jest pusta. Dodawaj filmy z ich strony, w sekcji „Twoje listy”.",
-    "movieHint": "Dotknij listy, aby dodać lub usunąć film.",
     "added": "Dodano do „{name}”.",
     "removedFrom": "Usunięto z „{name}”.",
     "loading": "Wczytuję Twoje listy…",

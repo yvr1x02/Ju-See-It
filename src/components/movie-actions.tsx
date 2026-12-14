@@ -6,6 +6,7 @@ import type { MovieAction } from "@/app/api/account/movie/[id]/route";
 import { ratingValues } from "@/lib/list";
 import type { AccountStates } from "@/lib/tmdb/account";
 import { AccountActionError, sendMovieAction } from "./account-actions";
+import { movieControl, movieControlOn } from "./movie-control";
 
 type Props = { movieId: number; title: string; initial: AccountStates | null; loggedIn: boolean; loginHref: string };
 
@@ -51,17 +52,15 @@ export function MovieActions({ movieId, title, initial, loggedIn, loginHref }: P
     }
   }
 
-  const toggle = "flex min-h-11 items-center justify-center gap-2 rounded-full px-4 text-small font-semibold transition-transform motion-safe:active:scale-95";
-  const on = "bg-pistachio text-on-accent";
-  const off = "border border-border-strong text-ink hover:bg-raised";
+  // One shape for every control here and for the user's lists below: a pill, filled pistachio when "yours".
+  const toggle = movieControl;
+  const on = movieControlOn;
+  const off = "";
   const numberFormat = new Intl.NumberFormat(locale);
 
   return (
     <section aria-label={t("label", { title })} className="flex flex-col gap-3">
-      <h2 aria-hidden="true" className="text-small font-semibold uppercase tracking-wide text-ink-muted">
-        {t("heading")}
-      </h2>
-      <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
+      <div className="grid grid-cols-2 gap-2">
         <button
           type="button"
           aria-pressed={states.watchlist}
@@ -84,7 +83,7 @@ export function MovieActions({ movieId, title, initial, loggedIn, loginHref }: P
         </button>
       </div>
       <form
-        className="flex flex-wrap items-center gap-2"
+        className="grid grid-cols-2 gap-2"
         onSubmit={(event) => {
           event.preventDefault();
           const value = Number(vote);
@@ -93,22 +92,30 @@ export function MovieActions({ movieId, title, initial, loggedIn, loginHref }: P
           );
         }}
       >
-        <label htmlFor={ratingId} className="text-small font-semibold">
-          {states.rating !== null ? t("yourRating", { value: states.rating }) : t("rateLabel")}
+        <label htmlFor={ratingId} className="sr-only">
+          {t("rateLabel")}
         </label>
-        <select
-          id={ratingId}
-          value={vote}
-          onChange={(event) => setVote(event.target.value)}
-          className="min-h-11 rounded-control border border-border-strong bg-bg px-3 text-ink"
-        >
-          {ratingValues.map((value) => (
-            <option key={value} value={value}>
-              {numberFormat.format(value)}
-            </option>
-          ))}
-        </select>
-        <button type="submit" disabled={busy} className="btn btn-primary px-4 text-small">
+        {/* The vote: the star and the number in a pill like the buttons; the native list opens on tap. */}
+        <div className={`${movieControl} relative ${states.rating !== null ? movieControlOn : ""}`}>
+          <span aria-hidden="true">★</span>
+          <span aria-hidden="true">{numberFormat.format(Number(vote))}</span>
+          <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className="opacity-70">
+            <path d="M6 9l6 6 6-6" />
+          </svg>
+          <select
+            id={ratingId}
+            value={vote}
+            onChange={(event) => setVote(event.target.value)}
+            className="absolute inset-0 cursor-pointer opacity-0"
+          >
+            {ratingValues.map((value) => (
+              <option key={value} value={value}>
+                {numberFormat.format(value)}
+              </option>
+            ))}
+          </select>
+        </div>
+        <button type="submit" disabled={busy} className={movieControl}>
           {states.rating !== null ? t("changeRating") : t("saveRating")}
         </button>
         {states.rating !== null ? (
@@ -116,13 +123,14 @@ export function MovieActions({ movieId, title, initial, loggedIn, loginHref }: P
             type="button"
             disabled={busy}
             onClick={() => run({ action: "unrate" }, () => t("unrated"))}
-            className="min-h-11 rounded-control border border-border-strong px-4 text-small font-semibold text-ink hover:bg-raised"
+            className="col-span-2 justify-self-start text-small text-fuchsia underline"
           >
             {t("removeRating")}
           </button>
         ) : null}
       </form>
-      <p role="status" className={`min-h-5 text-small ${failed ? "text-amber" : "text-ink-muted"}`}>
+      {/* Takes room only when it has something to say; empty, it is still there for screen readers. */}
+      <p role="status" className={message ? `text-small ${failed ? "text-amber" : "text-ink-muted"}` : "sr-only"}>
         {message}
       </p>
     </section>

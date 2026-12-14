@@ -148,14 +148,10 @@ export default async function MoviePage({ params }: PageProps<"/[locale]/movie/[
               }
             />
           ) : null}
-          {/* Everything about the user's own list in one card, so the actions don't run into the facts. */}
-          <div className="flex flex-col gap-5 rounded-card border border-border bg-surface p-4 sm:p-5">
+          {/* Da vedere, Preferito, the vote and the user's lists: one group of controls with one look. */}
+          <div className="flex flex-col gap-2">
             <MovieActions movieId={movie.id} title={movie.title} initial={states} loggedIn={session !== null} loginHref={login} />
-            {session ? (
-              <div className="border-t border-border pt-4">
-                <MovieUserLists movieId={movie.id} />
-              </div>
-            ) : null}
+            {session ? <MovieUserLists movieId={movie.id} /> : null}
           </div>
           {movie.releases.length ? (
             // Facts, not controls: plain lines with a calendar mark, so they don't look like buttons.
