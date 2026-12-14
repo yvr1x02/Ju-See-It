@@ -67,6 +67,16 @@ Stati (errori, avvisi, conferme) da definire in M0, verificandone il contrasto.
 - Entrambi supportano i caratteri polacchi e spagnoli (da verificare in M0 sui sottoinsiemi `latin-ext`).
 - Scala fluida, componenti, movimento e budget di prestazioni: si riprendono da Anime Tracker in M0 e si adattano.
 
+## Risposta al tocco
+
+- Ogni tocco su un link o un invio di ricerca accende subito una barra fucsia in alto (`navigation-feedback.tsx`), finché arriva la pagina; la voce toccata della barra in basso mostra una linea pistacchio.
+- Tasti, chip, card e voci della barra hanno uno stato premuto (`:active`); niente lampo grigio di iOS.
+- "Da vedere" e "Preferito" cambiano subito e tornano indietro se TMDB rifiuta.
+- Le ricerche e Stasera usano `next/form`: navigazione nell'app, non ricarica della pagina.
+- Scheletri (`loading.tsx`) solo dove la pagina non chiama `notFound()`: La mia lista e Uscite. Statistiche ha il suo.
+- Ritorno in alto: tasto "Torna su" dopo uno schermo e mezzo; toccare la voce della sezione in cui si è riporta in cima.
+- Con la tastiera aperta (puntatore touch) la barra in basso si nasconde.
+
 ## Componenti (passata di stile, M7)
 
 Classi comuni in `src/app/globals.css` (`@utility`), da usare invece di ripetere le classi di Tailwind:

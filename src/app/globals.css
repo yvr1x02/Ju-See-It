@@ -44,6 +44,9 @@
     color-scheme: dark;
   }
   html {
+    /* Our own pressed states replace the grey flash of iOS; no double-tap zoom delay. */
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
     background-color: var(--color-bg);
     color: var(--color-ink);
     font-family: var(--font-sans);
@@ -133,8 +136,54 @@
   &:hover {
     background-color: var(--color-raised);
   }
+  &:active {
+    background-color: var(--color-raised);
+  }
   &:is([aria-current]:not([aria-current="false"]), :has(input:checked)) {
     border-color: var(--color-plum);
     background-color: var(--color-plum);
+  }
+}
+
+/* Navigation feedback (navigation-feedback.tsx): a bar that runs while the next page loads. */
+@keyframes nav-progress {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+.nav-progress {
+  width: 60%;
+  animation: nav-progress 900ms var(--ease-out) infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav-progress {
+    width: 100%;
+    animation: none;
+  }
+}
+
+/* Placeholders while a page loads (page-skeleton.tsx). */
+@keyframes skeleton-pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+.skeleton {
+  background-color: var(--color-raised);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .skeleton {
+    animation: skeleton-pulse 1.4s ease-in-out infinite;
+  }
+}
+
+/* With the keyboard open, iOS keeps fixed elements on the visible part of the page: the bottom bar
+   would float in the middle of the results. While typing in a field it steps aside. */
+@media (pointer: coarse) {
+  html:has(:is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="submit"]), textarea):focus) :is(.bottom-nav, .back-to-top) {
+    display: none;
   }
 }
