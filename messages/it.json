@@ -49,6 +49,7 @@
   "Movie": {
     "noYear": "Anno sconosciuto",
     "rating": "{value, number, ::.0}",
+    "endsAt": "Se inizi adesso, finisce alle {time}{tomorrow, select, yes { (domani)} other {}}",
     "runtime": "{hours, plural, =0 {} other {# h }}{minutes, plural, =0 {} other {# min}}",
     "posterOf": "Locandina di {title}",
     "originalTitle": "Titolo originale: {title}",

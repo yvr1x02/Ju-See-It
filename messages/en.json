@@ -49,6 +49,7 @@
   "Movie": {
     "noYear": "Unknown year",
     "rating": "{value, number, ::.0}",
+    "endsAt": "If you start now, it ends at {time}{tomorrow, select, yes { (tomorrow)} other {}}",
     "runtime": "{hours, plural, =0 {} other {# h }}{minutes, plural, =0 {} other {# min}}",
     "posterOf": "Poster of {title}",
     "originalTitle": "Original title: {title}",
