@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
 import Form from "next/form";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { MovieCard, MovieGrid } from "@/components/movie-card";
+import { EmptyArt } from "@/components/empty-state";
+import { MovieList, MovieListItem } from "@/components/movie-card";
 import { PersonCard } from "@/components/person-card";
 import { SearchInput } from "@/components/search-input";
 import { TmdbProblem } from "@/components/tmdb-problem";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/lib/locales";
 import { getPreferences } from "@/lib/preferences-server";
+import { getSubscriptionProviders } from "@/lib/tmdb/movie";
 import { decades, hasDiscoverFilters, parseSearchFilters, type SearchFilters } from "@/lib/search-filters";
 import { discoverMovies, getThemeKeywordIds } from "@/lib/tmdb/discover";
 import { getMovieGenres } from "@/lib/tmdb/genres";
@@ -176,16 +178,23 @@ export default async function SearchPage({ params, searchParams }: PageProps<"/[
         <h2 id="results-title" className="font-display text-h2 font-semibold">
           {t("results")}
         </h2>
-        <Results outcome={outcome} filters={filters} />
+        <Results outcome={outcome} filters={filters} region={region} mine={mine} />
       </section>
     </div>
   );
 }
 
-async function Results({ outcome, filters }: { outcome: Outcome; filters: SearchFilters }) {
+/** How many results show where they stream: one request each, in the shared 6-hour cache (ADR-0003). */
+const platformsLimit = 12;
+
+async function Results({ outcome, filters, region, mine }: { outcome: Outcome; filters: SearchFilters; region: string; mine: number[] }) {
   const t = await getTranslations("Search");
   if (outcome.kind === "problem") return <TmdbProblem error={outcome.error} />;
   if (outcome.kind === "empty") return <p className="text-ink-muted">{t("start")}</p>;
+  // Where each of the first results streams; a failure just leaves that line out.
+  const platformsOf = await Promise.all(
+    outcome.movies.map((movie, index) => (index < platformsLimit ? getSubscriptionProviders(movie.id, region).catch(() => []) : [])),
+  );
 
   if (outcome.kind === "title") {
     const total = outcome.movies.length + outcome.people.length;
@@ -194,14 +203,15 @@ async function Results({ outcome, filters }: { outcome: Outcome; filters: Search
         <p role="status" className="text-ink-muted">
           {total ? t("titleCount", { query: filters.q, count: total }) : t("noResults", { query: filters.q })}
         </p>
+        {total ? null : <EmptyArt className="mx-auto" />}
         {outcome.movies.length ? (
           <div className="flex flex-col gap-3">
             <h3 className="font-display text-xl font-semibold">{t("movies")}</h3>
-            <MovieGrid>
-              {outcome.movies.map((movie) => (
-                <MovieCard key={movie.id} movie={movie} />
+            <MovieList>
+              {outcome.movies.map((movie, index) => (
+                <MovieListItem key={movie.id} movie={movie} platforms={platformsOf[index]} mine={mine} />
               ))}
-            </MovieGrid>
+            </MovieList>
           </div>
         ) : null}
         {outcome.people.length ? (
@@ -238,12 +248,13 @@ async function Results({ outcome, filters }: { outcome: Outcome; filters: Search
                 })
               : t("filtersCount", { count: outcome.movies.length })}
           </p>
+          {outcome.movies.length ? null : <EmptyArt className="mx-auto" />}
           {outcome.movies.length ? (
-            <MovieGrid>
-              {outcome.movies.map((movie) => (
-                <MovieCard key={movie.id} movie={movie} />
+            <MovieList>
+              {outcome.movies.map((movie, index) => (
+                <MovieListItem key={movie.id} movie={movie} platforms={platformsOf[index]} mine={mine} />
               ))}
-            </MovieGrid>
+            </MovieList>
           ) : null}
         </>
       )}

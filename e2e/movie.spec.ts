@@ -107,3 +107,27 @@ test.describe("ends at", () => {
     await expect(page.getByText("Se inizi adesso, finisce alle 01:28 (domani)")).toBeVisible();
   });
 });
+
+test.describe("saga", () => {
+  test("says the film is part of a saga and shows its films in order, above the similar films", async ({ page }) => {
+    await page.goto("/it/movie/101");
+    const link = page.getByRole("link", { name: /Fa parte della saga: La saga della notte/ });
+    await expect(link).toContainText("Capitolo 2 di 2");
+    const saga = page.getByRole("region", { name: "La saga" });
+    const films = saga.getByRole("listitem");
+    await expect(films).toHaveCount(2);
+    await expect(films.first()).toContainText("Notte d'ottobre");
+    await expect(films.last()).toContainText("Questo film");
+    const sagaTop = await saga.boundingBox();
+    const similarTop = await page.getByRole("region", { name: "Film simili" }).boundingBox();
+    expect(sagaTop!.y).toBeLessThan(similarTop!.y);
+  });
+
+  test("marks the films of the saga already seen", async ({ page }) => {
+    await page.goto("/it/list");
+    await page.getByRole("link", { name: "Accedi con TMDB" }).first().click();
+    await page.getByRole("link", { name: "Approve" }).click();
+    await page.goto("/it/movie/101");
+    await expect(page.getByRole("region", { name: "La saga" }).getByRole("listitem").first()).toContainText("Visto");
+  });
+});

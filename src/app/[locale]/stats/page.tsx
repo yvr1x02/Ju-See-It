@@ -93,9 +93,9 @@ async function UserStatsView({ session, locale }: { session: Session; locale: Lo
     <div className="flex flex-col gap-10">
       <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
         {numbers.map((item) => (
-          <div key={item.label} className="flex flex-col-reverse gap-1 rounded-card border border-border bg-surface p-4">
+          <div key={item.label} className="flex flex-col-reverse gap-1 rounded-card border border-border bg-gradient-to-br from-surface to-raised p-4">
             <dt className="text-small text-ink-muted">{item.label}</dt>
-            <dd className="font-display text-h2 font-bold">{item.value}</dd>
+            <dd className="bg-gradient-to-r from-ink to-amber bg-clip-text font-display text-h2 font-bold text-transparent">{item.value}</dd>
           </div>
         ))}
       </dl>
@@ -109,21 +109,21 @@ async function UserStatsView({ session, locale }: { session: Session; locale: Lo
       ) : (
         <>
           <Section id="ratings" title={t("ratings")}>
-            <ul className="flex flex-col gap-1.5">
-              {[...stats.ratings].reverse().map((item) => (
-                <li key={item.bucket}>
+            {/* A histogram, 1 to 10 from left to right: each column opens the films with that vote. */}
+            <ul className="grid h-48 grid-cols-10 items-end gap-1.5 sm:gap-3">
+              {stats.ratings.map((item) => (
+                <li key={item.bucket} className="h-full">
                   <Link
                     href={`/list?tab=rated&rating=${item.bucket}`}
-                    className="grid grid-cols-[3rem_1fr_2.5rem] items-center gap-3 rounded-control py-1 text-ink no-underline hover:bg-raised"
+                    className="group flex h-full flex-col items-center justify-end gap-1 rounded-control text-ink no-underline"
                   >
-                    <span className="whitespace-nowrap text-right font-semibold">
-                      <span aria-hidden="true">★ </span>
-                      {item.bucket}
+                    <span className="sr-only">{t("ratingLink", { bucket: item.bucket, count: item.count })}</span>
+                    <span aria-hidden="true" className="text-[0.75rem] font-semibold text-ink-muted">
+                      {item.count || ""}
                     </span>
-                    <Bar value={item.count} max={maxRating} />
-                    <span className="text-small text-ink-muted">
-                      <span className="sr-only">{t("ratingLink", { bucket: item.bucket, count: item.count })}</span>
-                      <span aria-hidden="true">{item.count}</span>
+                    <Column value={item.count} max={maxRating} />
+                    <span aria-hidden="true" className="text-small font-semibold">
+                      {item.bucket}
                     </span>
                   </Link>
                 </li>
@@ -136,11 +136,25 @@ async function UserStatsView({ session, locale }: { session: Session; locale: Lo
               <Ranking items={stats.genres.map((genre) => ({ key: genre.id, label: genre.name, count: genre.count, href: `/search?genre=${genre.id}` }))} max={maxGenre} films={(count) => t("films", { count })} />
             </Section>
             <Section id="decades" title={t("decades")}>
-              <Ranking
-                items={stats.decades.map((item) => ({ key: item.decade, label: t("decade", { decade: item.decade }), count: item.count }))}
-                max={maxDecade}
-                films={(count) => t("films", { count })}
-              />
+              {/* Columns along time, oldest first. */}
+              <ol className="flex h-44 items-end gap-2 overflow-x-auto pb-1">
+                {[...stats.decades]
+                  .sort((a, b) => a.decade - b.decade)
+                  .map((item) => (
+                    <li key={item.decade} className="flex h-full max-w-20 min-w-11 flex-1 flex-col items-center justify-end gap-1">
+                      <span className="sr-only">
+                        {t("decade", { decade: item.decade })}: {t("films", { count: item.count })}
+                      </span>
+                      <span aria-hidden="true" className="text-[0.75rem] font-semibold text-ink-muted">
+                        {item.count}
+                      </span>
+                      <Column value={item.count} max={maxDecade} />
+                      <span aria-hidden="true" className="text-[0.75rem] font-semibold whitespace-nowrap">
+                        {`'${String(item.decade).slice(2)}`}
+                      </span>
+                    </li>
+                  ))}
+              </ol>
             </Section>
             <Section id="directors" title={t("directors")}>
               <People people={stats.directors} films={(count) => t("films", { count })} />
@@ -179,11 +193,27 @@ function Section({ id, title, children }: { id: string; title: string; children:
   );
 }
 
-/** A bar for the eye only: the number next to it says the same. Pistachio only for what is yours (DESIGN). */
+/** A bar for the eye only: the number next to it says the same. Pistachio only for what is yours (DESIGN);
+    the rest in the logo's gradient, wine to rust. */
 function Bar({ value, max, yours = false }: { value: number; max: number; yours?: boolean }) {
   return (
-    <span aria-hidden="true" className="block h-3 overflow-hidden rounded-full bg-raised">
-      <span className={`block h-full rounded-full ${yours ? "bg-pistachio" : "bg-fuchsia"}`} style={{ width: `${(value / max) * 100}%` }} />
+    <span aria-hidden="true" className="block h-3.5 overflow-hidden rounded-full bg-raised">
+      <span
+        className={`block h-full rounded-full ${yours ? "bg-pistachio" : "bg-gradient-to-r from-wine to-rust"}`}
+        style={{ width: `${(value / max) * 100}%` }}
+      />
+    </span>
+  );
+}
+
+/** A column of a histogram, for the eye only: the hidden text and the number above say the same. */
+function Column({ value, max }: { value: number; max: number }) {
+  return (
+    <span aria-hidden="true" className="flex w-full grow items-end overflow-hidden rounded-t-md bg-raised/60">
+      <span
+        className="block w-full rounded-t-md bg-gradient-to-t from-wine to-rust transition-[filter] group-hover:brightness-125"
+        style={{ height: value ? `max(0.375rem, ${(value / max) * 100}%)` : "0" }}
+      />
     </span>
   );
 }
