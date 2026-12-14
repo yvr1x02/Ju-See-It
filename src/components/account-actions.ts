@@ -1,5 +1,6 @@
 "use client";
 
+import type { CreateListResult, ListsResult } from "@/app/api/account/lists/route";
 import type { MovieAction, MovieActionResult } from "@/app/api/account/movie/[id]/route";
 
 export class AccountActionError extends Error {
@@ -20,4 +21,32 @@ export async function sendMovieAction(movieId: number, action: MovieAction): Pro
   if (response.status === 401) throw new AccountActionError("login");
   if (response.status === 429) throw new AccountActionError("rateLimit", body.retryAfter ?? null);
   throw new AccountActionError("unavailable");
+}
+
+async function accountFetch(url: string, init?: RequestInit): Promise<Response> {
+  const response = await fetch(url, { ...init, headers: { "Content-Type": "application/json", ...init?.headers } });
+  if (response.ok) return response;
+  const body = (await response.json().catch(() => ({}))) as { retryAfter?: number | null };
+  if (response.status === 401) throw new AccountActionError("login");
+  if (response.status === 429) throw new AccountActionError("rateLimit", body.retryAfter ?? null);
+  throw new AccountActionError("unavailable");
+}
+
+/** The user's own lists; with a film, whether it is in each one. */
+export async function fetchUserLists(movieId?: number): Promise<ListsResult["lists"]> {
+  const response = await accountFetch(`/api/account/lists${movieId ? `?movie=${movieId}` : ""}`, { cache: "no-store" });
+  return ((await response.json()) as ListsResult).lists;
+}
+
+export async function createUserList(name: string, locale: string, movieId?: number): Promise<CreateListResult["list"]> {
+  const response = await accountFetch("/api/account/lists", { method: "POST", body: JSON.stringify({ name, locale, movie: movieId }) });
+  return ((await response.json()) as CreateListResult).list;
+}
+
+export async function setInUserList(listId: number, movieId: number, present: boolean): Promise<void> {
+  await accountFetch(`/api/account/lists/${listId}`, { method: "POST", body: JSON.stringify({ movie: movieId, present }) });
+}
+
+export async function deleteUserList(listId: number): Promise<void> {
+  await accountFetch(`/api/account/lists/${listId}`, { method: "DELETE" });
 }

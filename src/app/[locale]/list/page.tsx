@@ -2,10 +2,11 @@ import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { ListRemoveButton } from "@/components/list-remove-button";
 import { ListStatus } from "@/components/list-status";
+import { ListTabs } from "@/components/list-tabs";
 import { MovieCard, MovieGrid } from "@/components/movie-card";
 import { TmdbProblem } from "@/components/tmdb-problem";
 import { Link } from "@/i18n/navigation";
-import { inRatingBucket, listTabs, parseListQuery, type ListQuery, type ListTab } from "@/lib/list";
+import { inRatingBucket, parseListQuery, type ListQuery, type ListTab } from "@/lib/list";
 import type { Locale } from "@/lib/locales";
 import type { Session } from "@/lib/session";
 import { getSession } from "@/lib/session-server";
@@ -136,18 +137,7 @@ async function UserList({ session, query, locale }: { session: Session; query: L
 
   return (
     <ListStatus>
-      <nav aria-label={t("tabsLabel")} className="flex flex-wrap gap-2">
-        {listTabs.map((tab) => (
-          <Link
-            key={tab}
-            href={href({ tab, rating: null, page: 1 })}
-            aria-current={tab === query.tab ? "page" : undefined}
-            className="chip"
-          >
-            {t(`tab.${tab}`)}
-          </Link>
-        ))}
-      </nav>
+      <ListTabs current={query.tab} />
 
       {query.tab === "rated" ? <RatingFilter query={query} href={href} /> : null}
 

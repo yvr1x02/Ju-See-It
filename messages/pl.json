@@ -356,5 +356,32 @@
     "platformsIntro": "Ile filmów do obejrzenia ma każda platforma w abonamencie we Włoszech: żeby wiedzieć, która się opłaca.",
     "noPlatforms": "Żaden film z listy nie jest w abonamencie we Włoszech.",
     "yours": "{name} (twoja)"
+  },
+  "Lists": {
+    "tab": "Twoje listy",
+    "title": "Twoje listy",
+    "intro": "Listy z własną nazwą, według tematu lub okazji. Są na Twoim koncie TMDB: na stronie TMDB możesz też ustawić je jako prywatne.",
+    "empty": "Nie masz jeszcze własnych list.",
+    "count": "{count, plural, =0 {Pusta} one {# film} few {# filmy} many {# filmów} other {# filmu}}",
+    "newLabel": "Nazwa nowej listy",
+    "create": "Utwórz listę",
+    "createAndAdd": "Utwórz i dodaj",
+    "back": "Wszystkie Twoje listy",
+    "delete": "Usuń listę",
+    "confirmDelete": "Usunąć „{name}” z konta TMDB? Tego nie da się cofnąć.",
+    "confirm": "Tak, usuń",
+    "cancel": "Anuluj",
+    "remove": "Usuń z listy",
+    "removed": "„{title}” usunięto z listy.",
+    "emptyList": "Ta lista jest pusta. Dodawaj filmy z ich strony, w sekcji „Twoje listy”.",
+    "movieHint": "Dotknij listy, aby dodać lub usunąć film.",
+    "added": "Dodano do „{name}”.",
+    "removedFrom": "Usunięto z „{name}”.",
+    "loading": "Wczytuję Twoje listy…",
+    "unavailable": "Twoje listy są teraz niedostępne.",
+    "errorLogin": "Logowanie do TMDB wygasło: zaloguj się ponownie.",
+    "errorRateLimit": "TMDB prosi o zwolnienie: spróbuj za kilka sekund.",
+    "errorAction": "Zmiana się nie udała. Spróbuj ponownie.",
+    "listLabel": "Lista {name}"
   }
 }

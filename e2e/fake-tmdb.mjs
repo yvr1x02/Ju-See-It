@@ -263,9 +263,12 @@ const requestTokens = new Set();
 const sessions = new Map();
 const demoListId = "7001";
 
+// Each login gets its own copy, so tests that change the account don't disturb each other.
+// "Halloween" is one of Julia's own lists (Liste), with "Notte d'ottobre" in it.
 function newAccountState() {
-  return { watchlist: [102, 101], rated: new Map([[103, 8]]), favorites: [103] };
+  return { watchlist: [102, 101], rated: new Map([[103, 8]]), favorites: [103], lists: new Map([[nextListId++, { name: "Halloween", items: [103] }]]) };
 }
+let nextListId = 8001;
 
 const randomHex = (length) => Array.from({ length }, () => Math.floor(Math.random() * 16).toString(16)).join("");
 
@@ -312,13 +315,47 @@ function accountRoute(request, url, body) {
     return { status: 200, body: { success: true } };
   }
 
-  const isAccountPath = /^\/3\/account\/\d+/.test(path) || /^\/3\/movie\/\d+\/(account_states|rating)$/.test(path);
+  const isAccountPath =
+    /^\/3\/account\/\d+/.test(path) ||
+    /^\/3\/movie\/\d+\/(account_states|rating)$/.test(path) ||
+    // The user's own lists; the demo list is read without a session, in route().
+    (/^\/3\/list(\/|$)/.test(path) && url.searchParams.has("session_id"));
   if (!isAccountPath) return null;
   const state = sessions.get(url.searchParams.get("session_id") ?? "");
   if (!state) return unauthorized;
 
   let match = path.match(/^\/3\/account\/\d+$/);
   if (match) return { status: 200, body: { id: 4242, name: "Julia", username: "julia", iso_639_1: "it", iso_3166_1: "IT" } };
+
+  if (/^\/3\/account\/\d+\/lists$/.test(path)) {
+    return { status: 200, body: page([...state.lists].map(([id, list]) => ({ id, name: list.name, item_count: list.items.length, list_type: "movie", iso_639_1: "it" }))) };
+  }
+  if (path === "/3/list" && request.method === "POST") {
+    if (!body.name) return { status: 422, body: { status_code: 5 } };
+    const id = nextListId++;
+    state.lists.set(id, { name: body.name, items: [] });
+    return { status: 201, body: { success: true, status_code: 1, list_id: id } };
+  }
+  match = path.match(/^\/3\/list\/(\d+)(\/(add_item|remove_item|item_status))?$/);
+  if (match) {
+    const list = state.lists.get(Number(match[1]));
+    if (!list) return { status: 404, body: { status_code: 34 } };
+    if (match[3] === "item_status") return { status: 200, body: { id: Number(match[1]), item_present: list.items.includes(Number(url.searchParams.get("movie_id"))) } };
+    if (match[3]) {
+      list.items = list.items.filter((id) => id !== body.media_id);
+      if (match[3] === "add_item") list.items.unshift(body.media_id);
+      return { status: 201, body: { status_code: 12 } };
+    }
+    if (request.method === "DELETE") {
+      state.lists.delete(Number(match[1]));
+      // As on TMDB: the list is gone, but the answer says 500 (status_code 11).
+      return { status: 500, body: { success: false, status_code: 11, status_message: "Internal error: Something went wrong, contact TMDb." } };
+    }
+    return {
+      status: 200,
+      body: { id: match[1], name: list.name, description: "", item_count: list.items.length, items: list.items.map((id) => ({ ...movieSummary(movies[id], language), media_type: "movie" })) },
+    };
+  }
 
   match = path.match(/^\/3\/account\/\d+\/(watchlist|rated|favorite)\/movies$/);
   if (match) {

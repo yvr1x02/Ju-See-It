@@ -27,7 +27,7 @@ export function TrailerPlayer({ trailer, title, otherLanguage }: { trailer: Trai
           <path d="M7 5v14l12-7z" />
         </svg>
         {t("trailer")}
-        {otherLanguage ? <span className="font-normal opacity-90">({otherLanguage})</span> : null}
+        {otherLanguage ? <span className="font-normal">({otherLanguage})</span> : null}
       </button>
     );
   }
