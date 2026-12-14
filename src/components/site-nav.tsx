@@ -112,12 +112,15 @@ export function BottomNav() {
                     scrollToTop();
                   }
                 }}
-                className="relative flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl px-0.5 active:bg-raised text-center text-[0.6875rem] leading-tight font-semibold text-ink-muted no-underline aria-[current=page]:text-pistachio"
+                className="group relative flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl px-0.5 text-center text-[0.6875rem] leading-tight font-semibold text-ink-muted no-underline aria-[current=page]:text-pistachio"
               >
-                <PendingMark />
-                <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24">
-                  {item.icon}
-                </svg>
+                {/* The icon sits in a pill: lit for the section you are in, pulsing while a tapped one loads. */}
+                <span className="relative flex h-8 w-14 items-center justify-center rounded-full transition-colors group-active:bg-raised group-aria-[current=page]:bg-pistachio/15">
+                  <PendingMark />
+                  <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" className="relative">
+                    {item.icon}
+                  </svg>
+                </span>
                 {t(item.label)}
               </Link>
             </li>
@@ -127,8 +130,10 @@ export function BottomNav() {
   );
 }
 
-// While the tapped item's page loads, a pistachio line over it: the tap was received.
+// While the tapped item's page loads, its pill glows in the logo's gradient: the tap was received.
 function PendingMark() {
   const { pending } = useLinkStatus();
-  return pending ? <span aria-hidden="true" className="absolute inset-x-4 top-0 h-0.5 rounded-full bg-pistachio" /> : null;
+  return pending ? (
+    <span aria-hidden="true" className="absolute inset-0 rounded-full bg-gradient-to-r from-wine/60 to-rust/60 motion-safe:animate-pulse" />
+  ) : null;
 }

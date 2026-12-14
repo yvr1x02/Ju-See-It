@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
 import { MovieCard, MovieGrid } from "@/components/movie-card";
+import { FadeImage } from "@/components/fade-image";
 import { Poster } from "@/components/poster";
+import { tmdbImage } from "@/lib/tmdb/images";
 import { TmdbProblem } from "@/components/tmdb-problem";
 import { Link } from "@/i18n/navigation";
 import { isUpcoming, sortFilmography, type CreditMovie, type FilmographySort, type Role, isSelf } from "@/lib/filmography";
@@ -82,13 +84,29 @@ export default async function PersonPage({ params, searchParams }: PageProps<"/[
     { role: "acting", count: person.acting.length },
   ];
 
+  const photo = tmdbImage(person.profilePath, "h632");
+
   return (
-    <article className="flex flex-col gap-10">
-      <div className="flex flex-col gap-8 md:flex-row">
-        <div className="w-40 shrink-0 sm:w-52">
-          <Poster path={person.profilePath} size="h632" alt={t("photoOf", { name: person.name })} kind="profile" priority />
+    <article className="relative isolate flex flex-col gap-10">
+      {/* The person's own photo, enlarged and blurred, behind the top of the page: the same opening as a film's page. */}
+      {photo ? (
+        <div aria-hidden="true" className="absolute inset-x-[-1.25rem] -top-8 -z-10 h-80 overflow-hidden sm:inset-x-[-2rem] sm:-top-10 sm:h-[26rem]">
+          <FadeImage src={photo} alt="" fill unoptimized sizes="100vw" className="scale-125 object-cover object-[50%_25%] opacity-60 blur-2xl" />
+          <div className="absolute inset-0 bg-gradient-to-b from-bg/10 via-bg/50 to-bg" />
         </div>
-        <div className="flex min-w-0 max-w-3xl flex-col gap-3">
+      ) : null}
+      <div className="flex flex-col items-center gap-5 pt-2 text-center md:flex-row md:items-end md:text-left">
+        <div className="w-44 shrink-0 sm:w-52">
+          <Poster
+            path={person.profilePath}
+            size="h632"
+            alt={t("photoOf", { name: person.name })}
+            kind="profile"
+            priority
+            className="shadow-[0_12px_32px_rgb(0_0_0/0.6)] ring-1 ring-border"
+          />
+        </div>
+        <div className="flex min-w-0 max-w-3xl flex-col items-center gap-3 md:items-start">
           <h1 className="font-display text-h1 font-bold">{person.name}</h1>
           {person.department ? <p className="text-ink-muted">{t("department", { department: person.department })}</p> : null}
           {person.birthday ? (
@@ -101,7 +119,7 @@ export default async function PersonPage({ params, searchParams }: PageProps<"/[
             </p>
           ) : null}
           {person.biography ? (
-            <div className="flex flex-col gap-2">
+            <div className="flex flex-col gap-2 text-left">
               {person.biographyLanguage === "en" ? <p className="text-small text-ink-muted">{t("biographyInEnglish")}</p> : null}
               <p lang={person.biographyLanguage ?? undefined} className="line-clamp-[12] whitespace-pre-line">
                 {person.biography}

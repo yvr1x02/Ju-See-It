@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Image from "next/image";
+import { FadeImage } from "@/components/fade-image";
 import { notFound } from "next/navigation";
 import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
 import { MovieCard } from "@/components/movie-card";
@@ -87,7 +87,7 @@ export default async function MoviePage({ params }: PageProps<"/[locale]/movie/[
       {/* The film's own still across the top, fading into the page: decoration behind poster and title. */}
       {backdrop ? (
         <div aria-hidden="true" className="absolute inset-x-[-1.25rem] -top-8 -z-10 h-72 overflow-hidden sm:inset-x-[-2rem] sm:-top-10 sm:h-[28rem]">
-          <Image src={backdrop} alt="" fill unoptimized priority sizes="100vw" className="object-cover object-top opacity-85" />
+          <FadeImage src={backdrop} alt="" fill unoptimized priority sizes="100vw" className="object-cover object-top opacity-85" />
           <div className="absolute inset-0 bg-gradient-to-b from-bg/10 via-bg/45 to-bg" />
         </div>
       ) : null}
@@ -228,13 +228,22 @@ export default async function MoviePage({ params }: PageProps<"/[locale]/movie/[
           <h2 id="cast-title" className="font-display text-h2 font-semibold">
             {t("cast")}
           </h2>
-          <ul className="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3 lg:grid-cols-4">
+          {/* A row of round photos that scrolls sideways, as on the film's poster credits. */}
+          <ul
+            aria-label={t("cast")}
+            className="-mx-5 flex snap-x scroll-px-5 gap-3 overflow-x-auto px-5 pb-2 sm:-mx-8 sm:scroll-px-8 sm:px-8"
+          >
             {movie.cast.map((person) => (
-              <li key={person.id} className="flex flex-col">
-                <Link href={`/person/${person.id}`} className="font-semibold">
-                  {person.name}
+              <li key={person.id} className="w-24 shrink-0 snap-start">
+                <Link href={`/person/${person.id}`} className="group flex flex-col items-center gap-2 text-center text-ink no-underline active:opacity-70">
+                  <CastPhoto path={person.profilePath} name={person.name} />
+                  <span className="text-small leading-snug font-semibold group-hover:underline">{person.name}</span>
                 </Link>
-                {person.role ? <span className="text-small text-ink-muted">{isSelf(person.role) ? t("asSelf", { gender: person.gender }) : person.role}</span> : null}
+                {person.role ? (
+                  <p className="mt-0.5 line-clamp-2 text-center text-[0.75rem] leading-snug text-ink-muted">
+                    {isSelf(person.role) ? t("asSelf", { gender: person.gender }) : person.role}
+                  </p>
+                ) : null}
               </li>
             ))}
           </ul>
@@ -259,5 +268,20 @@ export default async function MoviePage({ params }: PageProps<"/[locale]/movie/[
         </section>
       ) : null}
     </article>
+  );
+}
+
+function CastPhoto({ path, name }: { path: string | null; name: string }) {
+  const src = tmdbImage(path, "w185");
+  return (
+    <span className="relative flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-full bg-raised ring-1 ring-border">
+      {src ? (
+        <FadeImage src={src} alt="" fill unoptimized sizes="80px" className="object-cover" />
+      ) : (
+        <span aria-hidden="true" className="font-display text-2xl text-ink-muted">
+          {name.charAt(0)}
+        </span>
+      )}
+    </span>
   );
 }

@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { FadeImage } from "@/components/fade-image";
 import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
 import { Greeting } from "@/components/greeting";
 import { MovieCard } from "@/components/movie-card";
@@ -112,7 +112,7 @@ async function Featured({ movie }: { movie: FeaturedMovie }) {
   return (
     <section aria-labelledby="featured-title" className="relative isolate flex min-h-80 flex-col justify-end overflow-hidden rounded-card border border-border bg-surface sm:min-h-96">
       {backdrop ? (
-        <Image src={backdrop} alt="" fill unoptimized priority sizes="100vw" className="-z-10 object-cover opacity-90" />
+        <FadeImage src={backdrop} alt="" fill unoptimized priority sizes="100vw" className="-z-10 object-cover opacity-90" />
       ) : (
         <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-br from-plum via-crimson to-rust opacity-60" />
       )}
