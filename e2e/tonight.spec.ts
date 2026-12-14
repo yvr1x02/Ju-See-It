@@ -47,15 +47,39 @@ test.describe("without login, on the demo list", () => {
     await expect(draw.getByRole("link", { name: /Tutti a tavola/ })).toBeVisible();
   });
 
-  test("by default draws from the list and TMDB together, and never the same film twice in a row", async ({ page }) => {
+  test("by default draws from the list and TMDB together, and never a film drawn before", async ({ page }) => {
     // Drama for a whole evening: La stella del mattino (list) and the drama films of the fake TMDB.
     await page.goto("/it/tonight?time=long&genre=3&seed=11");
     const draw = page.getByRole("region", { name: "Estratto a caso" });
     await expect(draw.getByText(/dalla tua lista e da TMDB/)).toBeVisible();
-    const first = await draw.getByRole("listitem").getByRole("link").first().getAttribute("href");
-    await draw.getByRole("link", { name: "Un altro" }).click();
-    await expect(page).toHaveURL(/skip=\d+/);
-    await expect(draw.getByRole("listitem").getByRole("link").first()).not.toHaveAttribute("href", first!);
+    const card = draw.getByRole("listitem").getByRole("link").first();
+    const drawn = [await card.getAttribute("href")];
+    // Three films fit: "Un altro" twice draws the other two, never one already drawn.
+    for (let step = 0; step < 2; step += 1) {
+      const url = page.url();
+      await draw.getByRole("link", { name: "Un altro" }).click();
+      await expect(page).not.toHaveURL(url);
+      await expect(page).toHaveURL(/seen=\d+/);
+      const href = await card.getAttribute("href");
+      expect(drawn).not.toContain(href);
+      drawn.push(href);
+    }
+    // All drawn: the main button brings back the one drawn longest ago.
+    const url = page.url();
+    await page.getByRole("button", { name: "Un film a caso" }).click();
+    await expect(page).not.toHaveURL(url);
+    await expect(card).toHaveAttribute("href", drawn[0]!);
+  });
+});
+
+test.describe("genres", () => {
+  test("count only the film's main genre", async ({ page }) => {
+    // Notte d'ottobre has genres 1 (main) and 4: it is drawn for 1, not for 4.
+    await page.goto("/it/tonight?time=long&genre=1&seed=5");
+    const draw = page.getByRole("region", { name: "Estratto a caso" });
+    await expect(draw.getByRole("link", { name: /Notte d'ottobre/ })).toBeVisible();
+    await page.goto("/it/tonight?time=long&genre=4&seed=5");
+    await expect(draw.getByText("Nessun film adatto, neanche su TMDB. Prova con meno filtri.")).toBeVisible();
   });
 });
 
