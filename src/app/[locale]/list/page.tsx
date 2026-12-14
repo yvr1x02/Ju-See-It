@@ -163,10 +163,34 @@ async function UserList({ session, query, locale }: { session: Session; query: L
           <EmptyList tab={query.tab} filtered={query.rating !== null} />
         )}
         {loaded.totalPages > 1 ? (
-          <nav aria-label={t("pagesLabel")} className="flex flex-wrap items-center gap-4">
-            {loaded.page > 1 ? <Link href={href({ page: loaded.page - 1 })}>{t("previous")}</Link> : null}
-            <span className="text-small text-ink-muted">{t("pageOf", { page: loaded.page, total: loaded.totalPages })}</span>
-            {loaded.page < loaded.totalPages ? <Link href={href({ page: loaded.page + 1 })}>{t("next")}</Link> : null}
+          // The page number on top, then two buttons of the same size: the missing one stays as a dimmed
+          // placeholder, so "Successiva" never jumps to the left on the first page.
+          <nav aria-label={t("pagesLabel")} className="flex flex-col items-center gap-3 border-t border-border pt-6">
+            <p className="text-small font-semibold text-ink-muted">{t("pageOf", { page: loaded.page, total: loaded.totalPages })}</p>
+            <div className="grid w-full max-w-md grid-cols-2 gap-2">
+              {loaded.page > 1 ? (
+                <Link href={href({ page: loaded.page - 1 })} aria-label={t("previous")} className="btn btn-outline">
+                  <Chevron direction="left" />
+                  {t("previousShort")}
+                </Link>
+              ) : (
+                <span aria-hidden="true" className="btn btn-outline cursor-default opacity-40 hover:bg-transparent">
+                  <Chevron direction="left" />
+                  {t("previousShort")}
+                </span>
+              )}
+              {loaded.page < loaded.totalPages ? (
+                <Link href={href({ page: loaded.page + 1 })} aria-label={t("next")} className="btn btn-outline">
+                  {t("nextShort")}
+                  <Chevron direction="right" />
+                </Link>
+              ) : (
+                <span aria-hidden="true" className="btn btn-outline cursor-default opacity-40 hover:bg-transparent">
+                  {t("nextShort")}
+                  <Chevron direction="right" />
+                </span>
+              )}
+            </div>
           </nav>
         ) : null}
       </section>
@@ -205,5 +229,13 @@ async function EmptyList({ tab, filtered }: { tab: ListTab; filtered: boolean })
         <Link href="/search">{t("goSearch")}</Link>
       </p>
     </div>
+  );
+}
+
+function Chevron({ direction }: { direction: "left" | "right" }) {
+  return (
+    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d={direction === "left" ? "M15 6l-6 6 6 6" : "M9 6l6 6-6 6"} />
+    </svg>
   );
 }
