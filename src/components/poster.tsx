@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { FadeImage } from "./fade-image";
 import { tmdbImage, type PosterSize, type ProfileSize } from "@/lib/tmdb/images";
 
 // TMDB images at TMDB's own sizes, unoptimized: they are already resized, and nothing is stored here (CLAUDE.md).
@@ -39,7 +39,7 @@ export function Poster({
   }
   return (
     <div className={box}>
-      <Image src={src} alt={alt} width={342} height={513} unoptimized priority={priority} className="h-full w-full object-cover" />
+      <FadeImage src={src} alt={alt} width={342} height={513} unoptimized priority={priority} className="h-full w-full object-cover" />
     </div>
   );
 }

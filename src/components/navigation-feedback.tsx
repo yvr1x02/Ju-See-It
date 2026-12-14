@@ -3,7 +3,7 @@
 import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 
-// A thin bar at the top as soon as a link or a search form is tapped, until the new page arrives:
+// A small spinning ring at the top as soon as a link or a search form is tapped, until the new page arrives:
 // pages wait for TMDB on the server, and without it a tap looks like it did nothing.
 export function NavigationFeedback() {
   const pathname = usePathname();
@@ -74,8 +74,8 @@ export function NavigationFeedback() {
   }, [pending]);
 
   return (
-    <div aria-hidden="true" className="pointer-events-none fixed inset-x-0 top-0 z-50 h-0.5 overflow-hidden">
-      {pending ? <div className="nav-progress h-full bg-fuchsia" /> : null}
+    <div aria-hidden="true" className="pointer-events-none fixed inset-x-0 top-[calc(env(safe-area-inset-top)+4.5rem)] z-50 flex justify-center">
+      {pending ? <div className="nav-progress" /> : null}
     </div>
   );
 }
