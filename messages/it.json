@@ -81,7 +81,15 @@
     "showtimesHint": "I cinema non condividono gli orari con altre app: li trovi sul sito del circuito o con una ricerca vicino a te.",
     "showtimesSearch": "Cerca gli orari vicino a te",
     "streamingSummary": "{kind, select, subscription {In abbonamento su {names}} free {Gratis su {names}} rent {A noleggio su {names}} other {In acquisto su {names}}}",
-    "asSelf": "{gender, select, female {Nel ruolo di sé stessa} male {Nel ruolo di sé stesso} other {Nel ruolo di sé stesso/a}}"
+    "asSelf": "{gender, select, female {Nel ruolo di sé stessa} male {Nel ruolo di sé stesso} other {Nel ruolo di sé stesso/a}}",
+    "imagesOf": "Ingrandisci le immagini di {title}",
+    "backdropOf": "Immagine da {title}"
+  },
+  "ImageViewer": {
+    "close": "Chiudi",
+    "previous": "Immagine precedente",
+    "next": "Immagine successiva",
+    "position": "Immagine {position} di {total}"
   },
   "Person": {
     "department": "{department, select, Directing {Regia} Acting {Recitazione} Writing {Sceneggiatura} Production {Produzione} Sound {Musica e suono} Camera {Fotografia} Editing {Montaggio} other {{department}}}",

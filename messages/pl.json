@@ -81,7 +81,15 @@
     "showtimesHint": "Kina nie udostępniają repertuaru innym aplikacjom: znajdziesz go na stronie sieci kin albo wyszukując w pobliżu.",
     "showtimesSearch": "Szukaj seansów w pobliżu",
     "streamingSummary": "{kind, select, subscription {W abonamencie: {names}} free {Za darmo: {names}} rent {Do wypożyczenia: {names}} other {Do kupienia: {names}}}",
-    "asSelf": "{gender, select, female {Jako ona sama} male {Jako on sam} other {We własnej osobie}}"
+    "asSelf": "{gender, select, female {Jako ona sama} male {Jako on sam} other {We własnej osobie}}",
+    "imagesOf": "Powiększ zdjęcia z filmu {title}",
+    "backdropOf": "Kadr z filmu {title}"
+  },
+  "ImageViewer": {
+    "close": "Zamknij",
+    "previous": "Poprzednie zdjęcie",
+    "next": "Następne zdjęcie",
+    "position": "Zdjęcie {position} z {total}"
   },
   "Person": {
     "department": "{department, select, Directing {Reżyseria} Acting {Aktorstwo} Writing {Scenariusz} Production {Produkcja} Sound {Muzyka i dźwięk} Camera {Zdjęcia} Editing {Montaż} other {{department}}}",

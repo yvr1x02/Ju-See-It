@@ -182,6 +182,9 @@ const keywords = {
   104: [{ id: 9001, name: "homecoming" }],
 };
 
+// Only "Il giardino di sale" has pictures (for the full-screen viewer): the tests answer image.tmdb.org themselves.
+const images = { 102: { poster: "/e2e-poster.png", backdrop: "/e2e-backdrop.png" } };
+
 const titleOf = (movie, language) => movie.title[language] ?? movie.title["en-US"];
 
 function movieSummary(movie, language) {
@@ -189,11 +192,11 @@ function movieSummary(movie, language) {
     id: movie.id,
     title: titleOf(movie, language),
     original_title: movie.original_title,
-    poster_path: null,
+    poster_path: images[movie.id]?.poster ?? null,
     release_date: movie.release_date,
     vote_average: movie.vote_average,
     popularity: popularity[movie.id] ?? 1,
-    backdrop_path: null,
+    backdrop_path: images[movie.id]?.backdrop ?? null,
     overview: movie.overview[language] ?? "",
     genre_ids: movie.genres,
     adult: false,
@@ -464,7 +467,7 @@ function route(url) {
           ...movieSummary(movie, language),
           overview: movie.overview[language] ?? "",
           tagline: "",
-          backdrop_path: null,
+          backdrop_path: images[id]?.backdrop ?? null,
           runtime: movie.runtime,
           ...((params.get("append_to_response") ?? "").split(",").includes("keywords") ? { keywords: { keywords: keywords[id] ?? [] } } : {}),
           ...((params.get("append_to_response") ?? "").split(",").includes("credits") ? { credits: movieCredits(movie) } : {}),
