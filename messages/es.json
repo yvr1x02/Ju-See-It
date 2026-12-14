@@ -263,7 +263,8 @@
     "unrated": "Valoración quitada.",
     "errorLogin": "Tu acceso a TMDB ha caducado: vuelve a entrar.",
     "errorRateLimit": "TMDB está recibiendo demasiadas solicitudes: inténtalo de nuevo en un momento.",
-    "errorAction": "El cambio no ha funcionado. Inténtalo de nuevo."
+    "errorAction": "El cambio no ha funcionado. Inténtalo de nuevo.",
+    "heading": "En tu lista"
   },
   "Tonight": {
     "title": "¿Qué veo esta noche?",
@@ -365,7 +366,6 @@
     "count": "{count, plural, =0 {Vacía} one {# película} other {# películas}}",
     "newLabel": "Nombre de la nueva lista",
     "create": "Crear lista",
-    "createAndAdd": "Crear y añadir",
     "back": "Todas tus listas",
     "delete": "Eliminar la lista",
     "confirmDelete": "¿Eliminar «{name}» de tu cuenta de TMDB? No se puede deshacer.",
@@ -382,6 +382,7 @@
     "errorLogin": "Tu acceso a TMDB ha caducado: vuelve a entrar.",
     "errorRateLimit": "TMDB pide ir más despacio: inténtalo en unos segundos.",
     "errorAction": "El cambio no se ha guardado. Inténtalo de nuevo.",
-    "listLabel": "Lista {name}"
+    "listLabel": "Lista {name}",
+    "noListsYet": "Aún no tienes listas propias: <link>crea una en Tus listas</link>."
   }
 }

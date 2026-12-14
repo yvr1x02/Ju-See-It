@@ -3,7 +3,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import { useId, useState, useTransition } from "react";
-import { useRouter } from "@/i18n/navigation";
+import { Link, useRouter } from "@/i18n/navigation";
 import { listNameMaxLength } from "@/lib/user-lists";
 import { AccountActionError, createUserList, deleteUserList, fetchUserLists, setInUserList } from "./account-actions";
 import { useAnnounce } from "./list-status";
@@ -89,11 +89,10 @@ export function CreateListForm() {
 
 /**
  * Movie page: the user's lists as toggles, pressed when the film is in the list. A tap changes it at once
- * and goes back if TMDB refuses; a new list can be made here, with the film already in it.
+ * and goes back if TMDB refuses. New lists are made only on "Le tue liste" (user's choice, 2026-12-14).
  */
 export function MovieUserLists({ movieId }: { movieId: number }) {
   const t = useTranslations("Lists");
-  const locale = useLocale();
   const client = useQueryClient();
   const key = ["user-lists", movieId];
   const { data: lists, isPending, isError } = useQuery({ queryKey: key, queryFn: () => fetchUserLists(movieId), staleTime: 0 });
@@ -129,6 +128,7 @@ export function MovieUserLists({ movieId }: { movieId: number }) {
         <p className="text-small text-ink-muted">{t("unavailable")}</p>
       ) : (
         <>
+          {/* Lists are made on "Le tue liste": here only the film goes in or out. */}
           {lists.length ? (
             <>
               <p className="text-small text-ink-muted">{t("movieHint")}</p>
@@ -149,21 +149,9 @@ export function MovieUserLists({ movieId }: { movieId: number }) {
                 ))}
               </ul>
             </>
-          ) : null}
-          <NewListForm
-            label={t("createAndAdd")}
-            onCreate={async (name) => {
-              setFailed(false);
-              try {
-                const list = await createUserList(name, locale, movieId);
-                client.setQueryData<typeof lists>(key, (old) => [...(old ?? []), list]);
-                setMessage(t("added", { name }));
-              } catch (cause) {
-                setFailed(true);
-                setMessage(problem(t, cause));
-              }
-            }}
-          />
+          ) : (
+            <p className="text-small text-ink-muted">{t.rich("noListsYet", { link: (chunks) => <Link href="/lists">{chunks}</Link> })}</p>
+          )}
         </>
       )}
       <p role="status" className={`min-h-5 text-small ${failed ? "text-amber" : "text-ink-muted"}`}>

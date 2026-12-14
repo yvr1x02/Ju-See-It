@@ -38,8 +38,8 @@ export async function fetchUserLists(movieId?: number): Promise<ListsResult["lis
   return ((await response.json()) as ListsResult).lists;
 }
 
-export async function createUserList(name: string, locale: string, movieId?: number): Promise<CreateListResult["list"]> {
-  const response = await accountFetch("/api/account/lists", { method: "POST", body: JSON.stringify({ name, locale, movie: movieId }) });
+export async function createUserList(name: string, locale: string): Promise<CreateListResult["list"]> {
+  const response = await accountFetch("/api/account/lists", { method: "POST", body: JSON.stringify({ name, locale }) });
   return ((await response.json()) as CreateListResult).list;
 }
 

@@ -70,12 +70,13 @@ export default async function MoviePage({ params }: PageProps<"/[locale]/movie/[
   const today = new Date().toISOString().slice(0, 10);
   const nextCinema = movie.releases.find((release) => release.kind === "cinema" && release.date >= today);
 
+  // Short facts never break inside; the genres, which can be long, may.
   const facts = [
-    year ? String(year) : null,
-    movie.runtime ? t("runtime", { hours: Math.floor(movie.runtime / 60), minutes: movie.runtime % 60 }) : null,
-    movie.genres.map((genre) => genre.name).join(", ") || null,
-    movie.certification,
-  ].filter(Boolean);
+    { text: year ? String(year) : null, short: true },
+    { text: movie.runtime ? t("runtime", { hours: Math.floor(movie.runtime / 60), minutes: movie.runtime % 60 }) : null, short: true },
+    { text: movie.genres.map((genre) => genre.name).join(", ") || null, short: false },
+    { text: movie.certification, short: true },
+  ].filter((fact) => fact.text);
 
   return (
     <article className="flex flex-col gap-10">
@@ -92,12 +93,18 @@ export default async function MoviePage({ params }: PageProps<"/[locale]/movie/[
             ) : null}
             {movie.tagline ? <p className="font-display text-xl italic text-ink-muted">{movie.tagline}</p> : null}
           </div>
+          {/* The line breaks between facts, not inside a short one ("1 h" and "58 min" apart). */}
           <p className="text-ink-muted">
-            {facts.join(" · ")}
+            {facts.map((fact, index) => (
+              <span key={index}>
+                {index > 0 ? " · " : ""}
+                <span className={fact.short ? "whitespace-nowrap" : undefined}>{fact.text}</span>
+              </span>
+            ))}
             {movie.voteCount > 0 ? (
               <>
                 {" · "}
-                <span className="font-semibold text-amber">
+                <span className="font-semibold whitespace-nowrap text-amber">
                   ★ {t("rating", { value: movie.voteAverage })}
                 </span>
                 <span className="sr-only"> {t("votes", { count: movie.voteCount })}</span>
@@ -129,22 +136,27 @@ export default async function MoviePage({ params }: PageProps<"/[locale]/movie/[
             </p>
           ) : null}
         </div>
-        <div className="col-span-2 flex min-w-0 flex-col gap-4 md:col-span-1 md:col-start-2">
-          <div className="flex flex-col gap-3">
-            {movie.trailer ? (
-              <TrailerPlayer
-                trailer={movie.trailer}
-                title={movie.title}
-                otherLanguage={
-                  movie.trailer.language && movie.trailer.language !== locale
-                    ? t("trailerIn", { language: new Intl.DisplayNames([locale], { type: "language" }).of(movie.trailer.language) ?? movie.trailer.language })
-                    : null
-                }
-              />
+        <div className="col-span-2 flex min-w-0 flex-col gap-6 md:col-span-1 md:col-start-2">
+          {movie.trailer ? (
+            <TrailerPlayer
+              trailer={movie.trailer}
+              title={movie.title}
+              otherLanguage={
+                movie.trailer.language && movie.trailer.language !== locale
+                  ? t("trailerIn", { language: new Intl.DisplayNames([locale], { type: "language" }).of(movie.trailer.language) ?? movie.trailer.language })
+                  : null
+              }
+            />
+          ) : null}
+          {/* Everything about the user's own list in one card, so the actions don't run into the facts. */}
+          <div className="flex flex-col gap-5 rounded-card border border-border bg-surface p-4 sm:p-5">
+            <MovieActions movieId={movie.id} title={movie.title} initial={states} loggedIn={session !== null} loginHref={login} />
+            {session ? (
+              <div className="border-t border-border pt-4">
+                <MovieUserLists movieId={movie.id} />
+              </div>
             ) : null}
           </div>
-          <MovieActions movieId={movie.id} title={movie.title} initial={states} loggedIn={session !== null} loginHref={login} />
-          {session ? <MovieUserLists movieId={movie.id} /> : null}
           {movie.releases.length ? (
             // Facts, not controls: plain lines with a calendar mark, so they don't look like buttons.
             <ul className="flex flex-col gap-1 text-small text-ink-muted">

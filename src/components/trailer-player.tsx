@@ -21,7 +21,7 @@ export function TrailerPlayer({ trailer, title, otherLanguage }: { trailer: Trai
           setOpen(true);
           requestAnimationFrame(() => closer.current?.focus());
         }}
-        className="btn btn-accent self-start"
+        className="btn btn-accent w-full sm:w-auto sm:self-start"
       >
         <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
           <path d="M7 5v14l12-7z" />

@@ -51,14 +51,17 @@ export function MovieActions({ movieId, title, initial, loggedIn, loginHref }: P
     }
   }
 
-  const toggle = "flex min-h-11 items-center gap-2 rounded-full px-4 text-small font-semibold transition-transform motion-safe:active:scale-95";
+  const toggle = "flex min-h-11 items-center justify-center gap-2 rounded-full px-4 text-small font-semibold transition-transform motion-safe:active:scale-95";
   const on = "bg-pistachio text-on-accent";
   const off = "border border-border-strong text-ink hover:bg-raised";
   const numberFormat = new Intl.NumberFormat(locale);
 
   return (
     <section aria-label={t("label", { title })} className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-center gap-2">
+      <h2 aria-hidden="true" className="text-small font-semibold uppercase tracking-wide text-ink-muted">
+        {t("heading")}
+      </h2>
+      <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
         <button
           type="button"
           aria-pressed={states.watchlist}

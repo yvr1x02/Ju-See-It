@@ -3,11 +3,11 @@ import { isLocale } from "@/lib/locales";
 import { listNameMaxLength } from "@/lib/user-lists";
 import { isSameOrigin } from "@/lib/session";
 import { getSession } from "@/lib/session-server";
-import { createUserList, getUserLists, getUserListsWithMovie, setInUserList, type UserList } from "@/lib/tmdb/lists";
+import { createUserList, getUserLists, getUserListsWithMovie, type UserList } from "@/lib/tmdb/lists";
 import { tmdbErrorResponse } from "../tmdb-error-response";
 
 export type ListsResult = { lists: (UserList & { hasMovie?: boolean })[] };
-export type CreateListResult = { list: UserList & { hasMovie?: boolean } };
+export type CreateListResult = { list: UserList };
 
 // The user's lists; with ?movie=ID, also whether that film is in each one (movie page).
 export async function GET(request: NextRequest) {
@@ -22,20 +22,18 @@ export async function GET(request: NextRequest) {
   }
 }
 
-// A new list, by name; with `movie`, the film goes straight into it (movie page).
+// A new list, by name ("Le tue liste").
 export async function POST(request: NextRequest) {
   if (!isSameOrigin(request.headers.get("origin"), request.url)) return NextResponse.json({ error: "origin" }, { status: 403 });
   const session = await getSession();
   if (!session) return NextResponse.json({ error: "login" }, { status: 401 });
-  const body = (await request.json().catch(() => null)) as { name?: unknown; movie?: unknown; locale?: unknown } | null;
+  const body = (await request.json().catch(() => null)) as { name?: unknown; locale?: unknown } | null;
   const name = typeof body?.name === "string" ? body.name.trim() : "";
-  const movie = typeof body?.movie === "number" && Number.isInteger(body.movie) && body.movie > 0 ? body.movie : null;
   const locale = typeof body?.locale === "string" && isLocale(body.locale) ? body.locale : "it";
   if (!name || name.length > listNameMaxLength) return NextResponse.json({ error: "request" }, { status: 400 });
   try {
     const id = await createUserList(session, name, locale);
-    if (movie) await setInUserList(session, id, movie, true);
-    return NextResponse.json<CreateListResult>({ list: { id, name, count: movie ? 1 : 0, ...(movie ? { hasMovie: true } : {}) } }, { status: 201 });
+    return NextResponse.json<CreateListResult>({ list: { id, name, count: 0 } }, { status: 201 });
   } catch (error) {
     return tmdbErrorResponse(error);
   }
