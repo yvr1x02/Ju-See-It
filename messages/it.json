@@ -47,7 +47,8 @@
   "NotFound": {
     "title": "Pagina non trovata",
     "body": "L’indirizzo non corrisponde a nessuna pagina.",
-    "home": "Torna alla pagina iniziale"
+    "home": "Torna alla pagina iniziale",
+    "search": "Cerca un film"
   },
   "Movie": {
     "noYear": "Anno sconosciuto",
@@ -111,7 +112,8 @@
     "rateLimit": "TMDB sta ricevendo troppe richieste. Riprova tra poco.",
     "rateLimitSeconds": "TMDB sta ricevendo troppe richieste. Riprova tra {seconds, plural, one {# secondo} other {# secondi}}.",
     "errorTitle": "Qualcosa è andato storto",
-    "retry": "Riprova"
+    "retry": "Riprova",
+    "home": "Torna alla Home"
   },
   "QuickSearch": {
     "button": "Cerca",

@@ -4,7 +4,7 @@ Si lavora su **una milestone alla volta**: quella segnata come attiva. Ogni mile
 
 **Regola per ogni milestone:** ogni nuova pagina entra nel controllo di accessibilità (axe, WCAG 2.2 AA) nello stesso commit che la aggiunge, in italiano e in polacco.
 
-**Milestone attiva:** M7 (in revisione nella pull request; M6 chiusa il 2026-12-13; M0 resta aperta solo per il logo TMDB)
+**Milestone attiva:** M8 (in revisione nella pull request; M7 chiusa il 2026-12-13; M0 resta aperta solo per il logo TMDB)
 
 ## M0 — Fondamenta (lavoro fatto il 2026-12-11; chiusura dopo la pubblicazione su Vercel)
 
@@ -113,6 +113,12 @@ Esito del 2026-12-13:
 ## M8 — Rifinitura
 
 - Accessibilità, telefono, stati vuoti e di errore, documentazione, prova in produzione, README con gli screenshot.
+
+Esito del 2026-12-14:
+
+- **Errori e attese:** la pagina d'errore offre "Riprova" e "Torna alla Home"; la pagina non trovata porta alla Ricerca o alla Home; niente `loading.tsx` generale: farebbe partire la pagina prima di sapere se il film esiste, e un film inesistente risponderebbe 200 invece di 404 (le Statistiche hanno la loro attesa); `global-error.tsx` per quando non si carica neanche il layout.
+- **README** con cosa fa l'app e gli screenshot (telefono e desktop, dati dei test) in `docs/screenshots/`.
+- **Aperti:** il logo TMDB nel footer (serve il file ufficiale da themoviedb.org, non raggiungibile da qui); la prova in produzione con il token vero, sull'anteprima di Vercel.
 
 ## Dopo la v1
 

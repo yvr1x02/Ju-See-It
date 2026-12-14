@@ -47,7 +47,8 @@
   "NotFound": {
     "title": "Nie znaleziono strony",
     "body": "Ten adres nie odpowiada żadnej stronie.",
-    "home": "Wróć na stronę główną"
+    "home": "Wróć na stronę główną",
+    "search": "Wyszukaj film"
   },
   "Movie": {
     "noYear": "Rok nieznany",
@@ -111,7 +112,8 @@
     "rateLimit": "TMDB otrzymuje zbyt wiele zapytań. Spróbuj ponownie za chwilę.",
     "rateLimitSeconds": "TMDB otrzymuje zbyt wiele zapytań. Spróbuj ponownie za {seconds, plural, one {# sekundę} few {# sekundy} many {# sekund} other {# sekundy}}.",
     "errorTitle": "Coś poszło nie tak",
-    "retry": "Spróbuj ponownie"
+    "retry": "Spróbuj ponownie",
+    "home": "Wróć do strony głównej"
   },
   "QuickSearch": {
     "button": "Szukaj",

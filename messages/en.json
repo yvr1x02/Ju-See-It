@@ -47,7 +47,8 @@
   "NotFound": {
     "title": "Page not found",
     "body": "This address doesn't match any page.",
-    "home": "Back to the home page"
+    "home": "Back to the home page",
+    "search": "Search for a film"
   },
   "Movie": {
     "noYear": "Unknown year",
@@ -111,7 +112,8 @@
     "rateLimit": "TMDB is receiving too many requests. Try again shortly.",
     "rateLimitSeconds": "TMDB is receiving too many requests. Try again in {seconds, plural, one {# second} other {# seconds}}.",
     "errorTitle": "Something went wrong",
-    "retry": "Try again"
+    "retry": "Try again",
+    "home": "Back to Home"
   },
   "QuickSearch": {
     "button": "Search",
