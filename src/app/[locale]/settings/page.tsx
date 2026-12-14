@@ -70,29 +70,17 @@ export default async function SettingsPage({ params, searchParams }: PageProps<"
         <fieldset className="flex flex-col gap-3">
           <legend className="font-display text-h2 font-semibold">{t("platforms", { country: countryName })}</legend>
           <p className="text-small text-ink-muted">{t("platformsHint", { count: platforms.length })}</p>
-          {/* Each platform a tile with its logo; the checkbox stays for keyboards and screen readers. */}
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
+          <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
             {options.map((platform) => {
               const logo = tmdbImage(platform.logoPath, "w92");
               return (
                 <label
                   key={platform.id}
-                  className="relative flex min-h-28 cursor-pointer flex-col items-center justify-center gap-2 rounded-card border border-border p-3 text-center text-small font-semibold hover:bg-raised has-[:checked]:border-pistachio has-[:checked]:bg-raised has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-3 has-[:focus-visible]:outline-pistachio"
+                  className="flex min-h-12 cursor-pointer items-center gap-3 rounded-control border border-border px-3 has-[:checked]:border-pistachio has-[:checked]:bg-raised"
                 >
-                  <input type="checkbox" name="platform" value={platform.id} defaultChecked={platforms.includes(platform.id)} className="peer absolute inset-0 size-full cursor-pointer appearance-none rounded-card opacity-0" />
-                  {logo ? (
-                    <Image src={logo} alt="" width={48} height={48} unoptimized className="size-12 rounded-xl" />
-                  ) : (
-                    <span aria-hidden="true" className="flex size-12 items-center justify-center rounded-xl bg-raised font-display text-xl">
-                      {platform.name.charAt(0)}
-                    </span>
-                  )}
+                  <input type="checkbox" name="platform" value={platform.id} defaultChecked={platforms.includes(platform.id)} className="size-5 accent-[#b7c46a]" />
+                  {logo ? <Image src={logo} alt="" width={28} height={28} unoptimized className="size-7 rounded" /> : null}
                   <span>{platform.name}</span>
-                  <span aria-hidden="true" className="absolute top-2 right-2 hidden size-6 items-center justify-center rounded-full bg-pistachio text-on-accent peer-checked:flex">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M5 12.5l4.5 4.5L19 7.5" />
-                    </svg>
-                  </span>
                 </label>
               );
             })}

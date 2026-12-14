@@ -140,9 +140,8 @@
     background-color: var(--color-raised);
   }
   &:is([aria-current]:not([aria-current="false"]), :has(input:checked)) {
-    border-color: var(--color-ink);
-    background-color: var(--color-ink);
-    color: var(--color-bg);
+    border-color: var(--color-plum);
+    background-color: var(--color-plum);
   }
 }
 
