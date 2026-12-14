@@ -15,6 +15,7 @@ import { getPreferences } from "@/lib/preferences-server";
 import { getSession } from "@/lib/session-server";
 import { getAccountStates } from "@/lib/tmdb/account";
 import { MovieActions } from "@/components/movie-actions";
+import { MovieUserLists } from "@/components/user-list-controls";
 import { TmdbNotFoundError } from "@/lib/tmdb/client";
 import { getMovie, tmdbWatchPage, type MovieDetails } from "@/lib/tmdb/movie";
 import { getCountries } from "@/lib/tmdb/providers";
@@ -141,6 +142,7 @@ export default async function MoviePage({ params }: PageProps<"/[locale]/movie/[
             ) : null}
           </div>
           <MovieActions movieId={movie.id} title={movie.title} initial={states} loggedIn={session !== null} loginHref={login} />
+          {session ? <MovieUserLists movieId={movie.id} /> : null}
           {movie.releases.length ? (
             // Facts, not controls: plain lines with a calendar mark, so they don't look like buttons.
             <ul className="flex flex-col gap-1 text-small text-ink-muted">

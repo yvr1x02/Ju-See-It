@@ -355,5 +355,32 @@
     "platformsIntro": "Cuántas películas por ver incluye cada plataforma en su suscripción en Italia: para saber cuál compensa.",
     "noPlatforms": "Ninguna película de la lista está en suscripción en Italia.",
     "yours": "{name} (tuya)"
+  },
+  "Lists": {
+    "tab": "Tus listas",
+    "title": "Tus listas",
+    "intro": "Listas con tu propio nombre, por tema u ocasión. Están en tu cuenta de TMDB: desde la web de TMDB también puedes hacerlas privadas.",
+    "empty": "Aún no tienes listas propias.",
+    "count": "{count, plural, =0 {Vacía} one {# película} other {# películas}}",
+    "newLabel": "Nombre de la nueva lista",
+    "create": "Crear lista",
+    "createAndAdd": "Crear y añadir",
+    "back": "Todas tus listas",
+    "delete": "Eliminar la lista",
+    "confirmDelete": "¿Eliminar «{name}» de tu cuenta de TMDB? No se puede deshacer.",
+    "confirm": "Sí, eliminar",
+    "cancel": "Cancelar",
+    "remove": "Quitar de la lista",
+    "removed": "«{title}» quitada de la lista.",
+    "emptyList": "Esta lista está vacía. Añade películas desde su página, en la sección «Tus listas».",
+    "movieHint": "Toca una lista para añadir o quitar la película.",
+    "added": "Añadida a «{name}».",
+    "removedFrom": "Quitada de «{name}».",
+    "loading": "Cargando tus listas…",
+    "unavailable": "Tus listas no están disponibles ahora.",
+    "errorLogin": "Tu acceso a TMDB ha caducado: vuelve a entrar.",
+    "errorRateLimit": "TMDB pide ir más despacio: inténtalo en unos segundos.",
+    "errorAction": "El cambio no se ha guardado. Inténtalo de nuevo.",
+    "listLabel": "Lista {name}"
   }
 }

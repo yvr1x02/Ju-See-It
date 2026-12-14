@@ -61,6 +61,8 @@ export function scrollToTop() {
 }
 
 function isCurrent(pathname: string, href: Item["href"]) {
+  // The user's own lists (/lists) are part of "La mia lista".
+  if (href === "/list" && (pathname === "/lists" || pathname.startsWith("/lists/"))) return true;
   return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
 }
 
