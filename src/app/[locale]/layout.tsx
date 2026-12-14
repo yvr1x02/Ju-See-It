@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Fraunces, Inter } from "next/font/google";
+import Image from "next/image";
 import { notFound } from "next/navigation";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
@@ -59,9 +60,10 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
               <Link
                 href="/"
                 aria-label={t("home")}
-                className="flex min-h-11 items-center rounded-control font-display text-2xl font-bold text-ink no-underline"
+                className="flex min-h-11 items-center rounded-control no-underline"
               >
-                Ju saw it<span className="text-pistachio">?</span>
+                {/* The user's own logo, for personal use (2026-12-14). The link's name is "Home"; the image is decoration. */}
+                <Image src="/logo.png" alt="" width={451} height={120} priority className="h-10 w-auto sm:h-11" />
               </Link>
               <div className="flex items-center gap-1 sm:gap-2">
                 <QuickSearch />
