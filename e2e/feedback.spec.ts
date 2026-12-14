@@ -34,3 +34,27 @@ test.describe("on the phone", () => {
     await expect(bar).toBeVisible();
   });
 });
+
+test.describe("loading bar", () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+  test("is off once the page arrives, also back where the tap started", async ({ page }) => {
+    await page.goto("/it/releases");
+    const bar = page.locator(".nav-progress");
+    await page.locator("nav.bottom-nav").getByRole("link", { name: "Home" }).click();
+    await expect(page).toHaveURL(/\/it$/);
+    await expect(bar).toHaveCount(0);
+    await page.goBack();
+    await expect(page).toHaveURL(/\/it\/releases$/);
+    await expect(bar).toHaveCount(0);
+    await page.locator("nav.bottom-nav").getByRole("link", { name: "Cerca" }).click();
+    await expect(page).toHaveURL(/\/it\/search$/);
+    await expect(bar).toHaveCount(0);
+  });
+
+  test("does not light up for a link to the page already on screen", async ({ page }) => {
+    await page.goto("/it");
+    await page.getByRole("link", { name: "Ju saw it?, pagina iniziale" }).click();
+    await expect(page.locator(".nav-progress")).toHaveCount(0);
+  });
+});
