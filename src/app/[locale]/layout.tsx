@@ -43,6 +43,8 @@ export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Pr
 export const viewport: Viewport = {
   colorScheme: "dark",
   themeColor: "#140a12",
+  // Without "cover", iOS reports no safe areas and the bottom bar ends up under the home indicator.
+  viewportFit: "cover",
 };
 
 export default async function LocaleLayout({ children, params }: LayoutProps<"/[locale]">) {
@@ -53,7 +55,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
 
   return (
     <html lang={locale} className={`${fraunces.variable} ${inter.variable}`}>
-      <body className="flex min-h-dvh flex-col pb-[calc(3.5rem+env(safe-area-inset-bottom))] lg:pb-0">
+      <body className="flex min-h-dvh flex-col pb-[calc(4.5rem+max(0.5rem,env(safe-area-inset-bottom)))] lg:pb-0">
         <NextIntlClientProvider>
           <QueryProvider>
           <a

@@ -88,8 +88,8 @@ export function BottomNav() {
   const t = useTranslations("Layout");
   const pathname = usePathname();
   return (
-    <nav aria-label={t("mainNav")} className="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-bg/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden">
-      <ul className="grid grid-cols-5">
+    <nav aria-label={t("mainNav")} className="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-bg/95 pt-1 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur lg:hidden">
+      <ul className="mx-auto grid max-w-xl grid-cols-5 px-[max(0.5rem,env(safe-area-inset-left))]">
         {items
           .filter((item) => item.phone)
           .map((item) => (
@@ -97,7 +97,7 @@ export function BottomNav() {
               <Link
                 href={item.href}
                 aria-current={isCurrent(pathname, item.href) ? "page" : undefined}
-                className="flex min-h-14 flex-col items-center justify-center gap-0.5 px-0.5 text-center text-[0.6875rem] leading-tight font-semibold text-ink-muted no-underline aria-[current=page]:text-pistachio"
+                className="flex min-h-14 flex-col items-center justify-center gap-1 px-0.5 text-center text-[0.6875rem] leading-tight font-semibold text-ink-muted no-underline aria-[current=page]:text-pistachio"
               >
                 <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24">
                   {item.icon}
