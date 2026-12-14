@@ -22,6 +22,15 @@ Client non ufficiale e complementare di [TMDB](https://www.themoviedb.org) per s
 - **Statistiche** dai film visti: ore, voti, generi, decenni, registi e attori, e quale abbonamento conviene per la watchlist.
 - Pensata prima per il telefono; accessibile (WCAG 2.2 AA, controllata con axe in ogni pagina); quattro lingue.
 
+## Sul telefono, come un'app
+
+Il sito si installa sulla schermata Home e si apre a tutto schermo, senza la barra del browser:
+
+- **iPhone (Safari):** tasto Condividi → *Aggiungi alla schermata Home*.
+- **Android (Chrome):** menu ⋮ → *Installa app* (o *Aggiungi a schermata Home*).
+
+Nome, icona e colori stanno in `src/app/manifest.ts` e `public/icons/`.
+
 ## Come avviarlo
 
 Serve Node 22.

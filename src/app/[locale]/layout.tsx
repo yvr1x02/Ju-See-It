@@ -27,6 +27,13 @@ export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Pr
   return {
     title: { template: "%s · Ju saw it?", default: "Ju saw it?" },
     description: t("description"),
+    applicationName: "Ju saw it?",
+    // Installed on the phone's home screen (manifest.ts): icon, name and status bar on iOS.
+    appleWebApp: { capable: true, title: "Ju saw it?", statusBarStyle: "black" },
+    icons: {
+      icon: [{ url: "/icons/favicon-48.png", sizes: "48x48", type: "image/png" }],
+      apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180" }],
+    },
     alternates: {
       languages: Object.fromEntries(routing.locales.map((other) => [other, `/${other}`])),
     },
