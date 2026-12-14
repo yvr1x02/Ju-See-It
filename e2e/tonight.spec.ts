@@ -72,6 +72,17 @@ test.describe("without login, on the demo list", () => {
   });
 });
 
+test.describe("genres", () => {
+  test("count only the film's main genre", async ({ page }) => {
+    // Notte d'ottobre has genres 1 (main) and 4: it is drawn for 1, not for 4.
+    await page.goto("/it/tonight?time=long&genre=1&seed=5");
+    const draw = page.getByRole("region", { name: "Estratto a caso" });
+    await expect(draw.getByRole("link", { name: /Notte d'ottobre/ })).toBeVisible();
+    await page.goto("/it/tonight?time=long&genre=4&seed=5");
+    await expect(draw.getByText("Nessun film adatto, neanche su TMDB. Prova con meno filtri.")).toBeVisible();
+  });
+});
+
 test.describe("psychological", () => {
   test("is a genre of the draw, matched through TMDB's keywords", async ({ page }) => {
     // Only Notte d'ottobre (demo list) has "psychological thriller".

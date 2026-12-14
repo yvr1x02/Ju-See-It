@@ -292,7 +292,7 @@
       "long": "Whole evening"
     },
     "genresLegend": "Genres",
-    "genresHint": "None chosen: all genres. More than one: the film needs just one of them.",
+    "genresHint": "None chosen: all genres. What counts is the film's main genre: with more than one chosen, it needs to be one of them.",
     "mineLabel": "Only on my platforms",
     "random": "A random film",
     "suggestionsTitle": "{time, select, long {For a whole evening} 90 {For 1 hour and a half} 120 {For 2 hours} other {For 2 hours and a half}}",

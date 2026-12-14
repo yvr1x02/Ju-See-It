@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addSeen, drawPool, eligible, fitsTime, parseTonightQuery, pickRandom, randomPage, randomPages, suggest, seenLimit, type Candidate } from "./tonight";
+import { addSeen, drawPool, eligible, fitsTime, hasMainGenre, parseTonightQuery, pickRandom, randomPage, randomPages, suggest, seenLimit, type Candidate } from "./tonight";
 
 const netflix = { id: 8, name: "Netflix" };
 const disney = { id: 337, name: "Disney Plus" };
@@ -85,6 +85,20 @@ describe("suggest", () => {
     const films = [film(0, 100, { genreIds: [35], subscription: [netflix] }), film(1, 100, { genreIds: [18] })];
     expect(eligible(films, { ...query, genres: [35] }, []).map((candidate) => candidate.id)).toEqual([0]);
     expect(eligible(films, { ...query, mine: true }, [8]).map((candidate) => candidate.id)).toEqual([0]);
+  });
+
+  it("counts only the film's main genre, the first TMDB lists", () => {
+    const films = [film(0, 100, { genreIds: [27, 53] }), film(1, 100, { genreIds: [18, 27] }), film(2, 100, { genreIds: [35] })];
+    expect(eligible(films, { ...query, genres: [27] }, []).map((candidate) => candidate.id)).toEqual([0]);
+    expect(eligible(films, { ...query, genres: [27, 35] }, []).map((candidate) => candidate.id)).toEqual([0, 2]);
+  });
+});
+
+describe("hasMainGenre", () => {
+  it("needs the first genre among the chosen ones", () => {
+    expect(hasMainGenre([18, 27], [27])).toBe(false);
+    expect(hasMainGenre([27, 18], [27])).toBe(true);
+    expect(hasMainGenre([], [27])).toBe(false);
   });
 });
 

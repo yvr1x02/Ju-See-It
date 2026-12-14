@@ -93,10 +93,18 @@ function onMine<C extends Candidate>(candidate: C, platforms: number[]): Offer |
   return candidate.subscription.find((offer) => platforms.includes(offer.id)) ?? null;
 }
 
-/** No genre chosen: any. Otherwise one of the genres, or the theme's keywords (any of them is enough). */
+/**
+ * The film's main genre is one of the chosen ones: TMDB lists a film's genres main first, and a drama
+ * with a touch of horror is not a horror film (user's request, 2026-12-14).
+ */
+export function hasMainGenre(genreIds: number[], genres: number[]): boolean {
+  return genreIds.length > 0 && genres.includes(genreIds[0]);
+}
+
+/** No genre chosen: any. Otherwise a main genre among the chosen ones, or the theme's keywords (any of them is enough). */
 function matchesGenres(candidate: Candidate, query: TonightQuery): boolean {
   if (!query.genres.length && !query.theme) return true;
-  if (candidate.genreIds.some((genre) => query.genres.includes(genre))) return true;
+  if (hasMainGenre(candidate.genreIds, query.genres)) return true;
   return query.theme !== null && candidate.keywords.some((keyword) => themeKeywords[query.theme!].includes(keyword));
 }
 

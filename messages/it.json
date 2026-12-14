@@ -292,7 +292,7 @@
       "long": "Serata intera"
     },
     "genresLegend": "Generi",
-    "genresHint": "Nessuno scelto: tutti i generi. Più di uno: basta che il film ne abbia uno.",
+    "genresHint": "Nessuno scelto: tutti i generi. Conta il genere principale del film: con più generi, basta che sia uno di quelli.",
     "mineLabel": "Solo sulle mie piattaforme",
     "random": "Un film a caso",
     "suggestionsTitle": "{time, select, long {Per una serata intera} 90 {Per 1 ora e mezza} 120 {Per 2 ore} other {Per 2 ore e mezza}}",

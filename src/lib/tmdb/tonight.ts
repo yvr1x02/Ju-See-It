@@ -1,6 +1,6 @@
 import "server-only";
 import { tmdbLanguage, type Locale } from "@/lib/locales";
-import { maxMinutes, randomPage, type Candidate, type TonightQuery } from "@/lib/tonight";
+import { hasMainGenre, maxMinutes, randomPage, type Candidate, type TonightQuery } from "@/lib/tonight";
 import type { RawCountryProviders } from "@/lib/watch-providers";
 import { cacheFor, tmdbClient, unwrap } from "./client";
 import { getThemeKeywordIds } from "./discover";
@@ -109,5 +109,7 @@ async function randomPoolPage({ query, genres, keywords, platforms, region, loca
     }),
     "i film a caso",
   );
-  return compact((data.results ?? []).map(toMovieSummary));
+  // TMDB matches any of a film's genres: keep only the films whose main genre was chosen.
+  const results = (data.results ?? []).filter((movie) => !genres.length || hasMainGenre(movie.genre_ids ?? [], genres));
+  return compact(results.map(toMovieSummary));
 }
