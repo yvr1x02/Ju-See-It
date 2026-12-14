@@ -81,7 +81,15 @@
     "showtimesHint": "Cinemas don't share their showtimes with other apps: find them on the chain's site or with a search near you.",
     "showtimesSearch": "Search showtimes near you",
     "streamingSummary": "{kind, select, subscription {Streaming on {names}} free {Free on {names}} rent {To rent on {names}} other {To buy on {names}}}",
-    "asSelf": "{gender, select, female {As herself} male {As himself} other {As themselves}}"
+    "asSelf": "{gender, select, female {As herself} male {As himself} other {As themselves}}",
+    "imagesOf": "Enlarge the images of {title}",
+    "backdropOf": "Still from {title}"
+  },
+  "ImageViewer": {
+    "close": "Close",
+    "previous": "Previous image",
+    "next": "Next image",
+    "position": "Image {position} of {total}"
   },
   "Person": {
     "department": "{department, select, Directing {Directing} Acting {Acting} Writing {Writing} Production {Production} Sound {Music and sound} Camera {Cinematography} Editing {Editing} other {{department}}}",

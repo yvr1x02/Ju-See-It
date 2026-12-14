@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { FadeImage } from "@/components/fade-image";
+import { ImageViewer, type ViewerImage } from "@/components/image-viewer";
 import { notFound } from "next/navigation";
 import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
 import { MovieCard } from "@/components/movie-card";
@@ -101,6 +102,14 @@ export default async function MoviePage({ params }: PageProps<"/[locale]/movie/[
   ].filter((fact) => fact.text);
 
   const backdrop = tmdbImage(movie.backdropPath, "w1280");
+  // Tapping the poster opens it full screen, with the film's still beside it.
+  const viewerImages: ViewerImage[] = [
+    { path: movie.posterPath, alt: t("posterOf", { title: movie.title }), width: 1000, height: 1500 },
+    { path: movie.backdropPath, alt: t("backdropOf", { title: movie.title }), width: 1920, height: 1080 },
+  ].flatMap(({ path, ...image }) => {
+    const src = tmdbImage(path, "original");
+    return src ? [{ src, ...image }] : [];
+  });
 
   return (
     <article className="relative isolate flex flex-col gap-10">
@@ -114,7 +123,13 @@ export default async function MoviePage({ params }: PageProps<"/[locale]/movie/[
       {/* On the phone the poster stays small beside the title; actions and dates use the full width below. */}
       <div className={`grid grid-cols-[6.5rem_minmax(0,1fr)] gap-x-4 gap-y-5 sm:grid-cols-[12rem_minmax(0,1fr)] sm:gap-x-8 md:grid-cols-[15rem_minmax(0,1fr)] ${backdrop ? "pt-36 sm:pt-56" : ""}`}>
         <div className="md:row-span-2">
-          <Poster path={movie.posterPath} size="w500" alt={t("posterOf", { title: movie.title })} priority className="shadow-[0_12px_32px_rgb(0_0_0/0.6)]" />
+          {viewerImages.length ? (
+            <ImageViewer images={viewerImages} label={t("imagesOf", { title: movie.title })}>
+              <Poster path={movie.posterPath} size="w500" alt={t("posterOf", { title: movie.title })} priority className="shadow-[0_12px_32px_rgb(0_0_0/0.6)]" />
+            </ImageViewer>
+          ) : (
+            <Poster path={movie.posterPath} size="w500" alt={t("posterOf", { title: movie.title })} priority className="shadow-[0_12px_32px_rgb(0_0_0/0.6)]" />
+          )}
         </div>
         <div className="flex min-w-0 flex-col gap-3 sm:gap-4">
           <div className="flex flex-col gap-2">

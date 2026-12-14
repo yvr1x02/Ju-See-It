@@ -131,3 +131,33 @@ test.describe("saga", () => {
     await expect(page.getByRole("region", { name: "La saga" }).getByRole("listitem").first()).toContainText("Visto");
   });
 });
+
+test.describe("image viewer", () => {
+  // A 2×3 PNG stands in for every TMDB picture.
+  const png = Buffer.from(
+    "iVBORw0KGgoAAAANSUhEUgAAAAIAAAADCAIAAAA2iEnWAAAAEElEQVR4nGOYzeAORAwoFAA5qwVNPaHMbAAAAABJRU5ErkJggg==",
+    "base64",
+  );
+
+  test("opens the poster and the still full screen, and closes again", async ({ page }) => {
+    await page.route("https://image.tmdb.org/**", (route) => route.fulfill({ contentType: "image/png", body: png }));
+    await page.goto("/it/movie/102");
+    const opener = page.getByRole("button", { name: "Ingrandisci le immagini di Il giardino di sale" });
+    await opener.click();
+    const viewer = page.getByRole("dialog", { name: "Ingrandisci le immagini di Il giardino di sale" });
+    await expect(viewer).toBeVisible();
+    await expect(viewer.getByRole("img", { name: "Locandina di Il giardino di sale" })).toHaveAttribute("src", /\/original\/e2e-poster\.png$/);
+    await expect(viewer.getByRole("img", { name: "Immagine da Il giardino di sale" })).toHaveAttribute("src", /\/original\/e2e-backdrop\.png$/);
+    await page.keyboard.press("Escape");
+    await expect(viewer).toBeHidden();
+    await expect(opener).toBeFocused();
+    await opener.click();
+    await viewer.getByRole("button", { name: "Chiudi" }).click();
+    await expect(viewer).toBeHidden();
+  });
+
+  test("has no viewer when the film has no pictures", async ({ page }) => {
+    await page.goto("/it/movie/101");
+    await expect(page.getByRole("button", { name: /Ingrandisci le immagini/ })).toHaveCount(0);
+  });
+});

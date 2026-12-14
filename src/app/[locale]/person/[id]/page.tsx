@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
 import { MovieCard, MovieGrid } from "@/components/movie-card";
 import { FadeImage } from "@/components/fade-image";
+import { ImageViewer } from "@/components/image-viewer";
 import { Poster } from "@/components/poster";
 import { tmdbImage } from "@/lib/tmdb/images";
 import { TmdbProblem } from "@/components/tmdb-problem";
@@ -97,14 +98,30 @@ export default async function PersonPage({ params, searchParams }: PageProps<"/[
       ) : null}
       <div className="flex flex-col items-center gap-5 pt-2 text-center md:flex-row md:items-end md:text-left">
         <div className="w-44 shrink-0 sm:w-52">
-          <Poster
-            path={person.profilePath}
-            size="h632"
-            alt={t("photoOf", { name: person.name })}
-            kind="profile"
-            priority
-            className="shadow-[0_12px_32px_rgb(0_0_0/0.6)] ring-1 ring-border"
-          />
+          {person.profilePath ? (
+            <ImageViewer
+              images={[{ src: tmdbImage(person.profilePath, "original")!, alt: t("photoOf", { name: person.name }), width: 1000, height: 1500 }]}
+              label={t("photoOf", { name: person.name })}
+            >
+              <Poster
+                path={person.profilePath}
+                size="h632"
+                alt={t("photoOf", { name: person.name })}
+                kind="profile"
+                priority
+                className="shadow-[0_12px_32px_rgb(0_0_0/0.6)] ring-1 ring-border"
+              />
+            </ImageViewer>
+          ) : (
+            <Poster
+              path={person.profilePath}
+              size="h632"
+              alt={t("photoOf", { name: person.name })}
+              kind="profile"
+              priority
+              className="shadow-[0_12px_32px_rgb(0_0_0/0.6)] ring-1 ring-border"
+            />
+          )}
         </div>
         <div className="flex min-w-0 max-w-3xl flex-col items-center gap-3 md:items-start">
           <h1 className="font-display text-h1 font-bold">{person.name}</h1>
