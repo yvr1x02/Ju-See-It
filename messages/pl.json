@@ -263,7 +263,8 @@
     "unrated": "Ocena usunięta.",
     "errorLogin": "Logowanie do TMDB wygasło: zaloguj się ponownie.",
     "errorRateLimit": "TMDB otrzymuje zbyt wiele zapytań: spróbuj ponownie za chwilę.",
-    "errorAction": "Zmiana się nie powiodła. Spróbuj ponownie."
+    "errorAction": "Zmiana się nie powiodła. Spróbuj ponownie.",
+    "heading": "Na Twojej liście"
   },
   "Tonight": {
     "title": "Co obejrzeć dziś wieczorem?",
@@ -382,6 +383,7 @@
     "errorLogin": "Logowanie do TMDB wygasło: zaloguj się ponownie.",
     "errorRateLimit": "TMDB prosi o zwolnienie: spróbuj za kilka sekund.",
     "errorAction": "Zmiana się nie udała. Spróbuj ponownie.",
-    "listLabel": "Lista {name}"
+    "listLabel": "Lista {name}",
+    "newList": "Nowa lista"
   }
 }

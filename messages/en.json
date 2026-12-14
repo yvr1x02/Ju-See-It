@@ -263,7 +263,8 @@
     "unrated": "Rating removed.",
     "errorLogin": "Your TMDB sign-in has expired: sign in again.",
     "errorRateLimit": "TMDB is receiving too many requests: try again shortly.",
-    "errorAction": "The change didn't go through. Try again."
+    "errorAction": "The change didn't go through. Try again.",
+    "heading": "In your list"
   },
   "Tonight": {
     "title": "What shall I watch tonight?",
@@ -382,6 +383,7 @@
     "errorLogin": "Your TMDB login has expired: log in again.",
     "errorRateLimit": "TMDB asks to slow down: try again in a few seconds.",
     "errorAction": "The change didn't go through. Try again.",
-    "listLabel": "List {name}"
+    "listLabel": "List {name}",
+    "newList": "New list"
   }
 }

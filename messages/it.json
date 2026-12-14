@@ -263,7 +263,8 @@
     "unrated": "Voto tolto.",
     "errorLogin": "L'accesso a TMDB è scaduto: accedi di nuovo.",
     "errorRateLimit": "TMDB sta ricevendo troppe richieste: riprova tra poco.",
-    "errorAction": "La modifica non è riuscita. Riprova."
+    "errorAction": "La modifica non è riuscita. Riprova.",
+    "heading": "Nella tua lista"
   },
   "Tonight": {
     "title": "Cosa guardo stasera?",
@@ -382,6 +383,7 @@
     "errorLogin": "L'accesso a TMDB è scaduto: accedi di nuovo.",
     "errorRateLimit": "TMDB chiede di rallentare: riprova tra qualche secondo.",
     "errorAction": "La modifica non è riuscita. Riprova.",
-    "listLabel": "Lista {name}"
+    "listLabel": "Lista {name}",
+    "newList": "Nuova lista"
   }
 }

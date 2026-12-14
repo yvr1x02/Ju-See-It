@@ -7,13 +7,14 @@ export async function ListTabs({ current }: { current: ListTab | "lists" }) {
   const t = await getTranslations("List");
   const lists = await getTranslations("Lists");
   return (
-    <nav aria-label={t("tabsLabel")} className="flex flex-wrap gap-2">
+    // On the phone one row that scrolls sideways, instead of a second line of chips.
+    <nav aria-label={t("tabsLabel")} className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
       {listTabs.map((tab) => (
-        <Link key={tab} href={`/list?tab=${tab}`} aria-current={tab === current ? "page" : undefined} className="chip">
+        <Link key={tab} href={`/list?tab=${tab}`} aria-current={tab === current ? "page" : undefined} className="chip shrink-0">
           {t(`tab.${tab}`)}
         </Link>
       ))}
-      <Link href="/lists" aria-current={current === "lists" ? "page" : undefined} className="chip">
+      <Link href="/lists" aria-current={current === "lists" ? "page" : undefined} className="chip shrink-0">
         {lists("tab")}
       </Link>
     </nav>

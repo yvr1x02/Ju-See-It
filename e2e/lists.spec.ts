@@ -53,9 +53,13 @@ test("a new list from the film's page already holds the film", async ({ page }) 
   await login(page, "/it/list");
   await page.goto("/it/movie/102");
   const lists = page.getByRole("region", { name: "Le tue liste" });
+  await expect(lists.getByLabel("Nome della nuova lista")).toHaveCount(0);
+  await lists.getByRole("button", { name: "Nuova lista" }).click();
+  await expect(lists.getByLabel("Nome della nuova lista")).toBeFocused();
   await lists.getByLabel("Nome della nuova lista").fill("Primavera");
   await lists.getByRole("button", { name: "Crea e aggiungi" }).click();
   await expect(lists.getByRole("button", { name: "Primavera" })).toHaveAttribute("aria-pressed", "true");
+  await expect(lists.getByLabel("Nome della nuova lista")).toHaveCount(0);
   await page.goto("/it/lists");
   await expect(page.getByRole("link", { name: /Primavera/ })).toContainText("1 film");
 });
