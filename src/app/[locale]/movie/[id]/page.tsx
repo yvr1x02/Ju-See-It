@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
 import { MovieCard } from "@/components/movie-card";
 import { MovieRow } from "@/components/movie-row";
+import { EndsAt } from "@/components/ends-at";
 import { Poster } from "@/components/poster";
 import { TmdbProblem } from "@/components/tmdb-problem";
 import { TrailerPlayer } from "@/components/trailer-player";
@@ -102,6 +103,7 @@ export default async function MoviePage({ params }: PageProps<"/[locale]/movie/[
               </>
             ) : null}
           </p>
+          {movie.runtime ? <EndsAt runtime={movie.runtime} /> : null}
           {groups.length ? (
             // The page's key fact, without scrolling: where it streams, linked to the full list below.
             <a href="#where-title" className="self-start font-semibold text-pistachio">

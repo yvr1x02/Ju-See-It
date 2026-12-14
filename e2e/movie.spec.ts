@@ -91,3 +91,19 @@ test.describe("trailer", () => {
     await expect(page.getByRole("button", { name: "Guarda il trailer (in inglese)" })).toBeVisible();
   });
 });
+
+test.describe("ends at", () => {
+  test.use({ timezoneId: "Europe/Rome" });
+
+  test("says when the film ends if started now, in the browser's time zone", async ({ page }) => {
+    await page.clock.setFixedTime(new Date("2026-12-14T21:50:00+01:00"));
+    await page.goto("/it/movie/101");
+    await expect(page.getByText("Se inizi adesso, finisce alle 23:48")).toBeVisible();
+  });
+
+  test("says when it ends tomorrow", async ({ page }) => {
+    await page.clock.setFixedTime(new Date("2026-12-14T23:30:00+01:00"));
+    await page.goto("/it/movie/101");
+    await expect(page.getByText("Se inizi adesso, finisce alle 01:28 (domani)")).toBeVisible();
+  });
+});

@@ -49,6 +49,7 @@
   "Movie": {
     "noYear": "Rok nieznany",
     "rating": "{value, number, ::.0}",
+    "endsAt": "Jeśli zaczniesz teraz, skończy się o {time}{tomorrow, select, yes { (jutro)} other {}}",
     "runtime": "{hours, plural, =0 {} other {# godz. }}{minutes, plural, =0 {} other {# min}}",
     "posterOf": "Plakat filmu {title}",
     "originalTitle": "Tytuł oryginalny: {title}",
