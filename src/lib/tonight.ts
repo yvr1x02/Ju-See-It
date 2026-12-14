@@ -17,8 +17,8 @@ export type TonightQuery = {
   round: number;
   seed: number | null;
   source: DrawSource;
-  /** The film drawn last: "Un altro" does not draw it again. */
-  skip: number | null;
+  /** The films drawn so far, oldest first: a new draw leaves them out while it has anything else. */
+  seen: number[];
 };
 
 type Params = Record<string, string | string[] | undefined>;
@@ -33,7 +33,10 @@ export function parseTonightQuery(params: Params, hasPlatforms: boolean): Tonigh
   const mineParam = all(params.mine).at(-1);
   const round = Number(first(params.round));
   const seed = Number(first(params.seed));
-  const skip = Number(first(params.skip));
+  // "seen" is a comma-separated list; old links carry "skip", the film drawn last.
+  const seen = [...new Set([...all(params.skip), ...all(params.seen)].flatMap((value) => value.split(",")).map(Number))]
+    .filter((id) => Number.isInteger(id) && id > 0)
+    .slice(-seenLimit);
   return {
     time,
     genres,
@@ -42,8 +45,16 @@ export function parseTonightQuery(params: Params, hasPlatforms: boolean): Tonigh
     round: Number.isInteger(round) && round >= 0 && round < 50 ? round : 0,
     seed: Number.isInteger(seed) && seed > 0 && seed < 2 ** 31 ? seed : null,
     source: drawSources.find((source) => source === first(params.source)) ?? "all",
-    skip: Number.isInteger(skip) && skip > 0 ? skip : null,
+    seen,
   };
+}
+
+/** How many drawn films the address remembers: enough for an evening, short enough for a link. */
+export const seenLimit = 40;
+
+/** The history after a draw: the drawn film moves to the end, the oldest fall off. */
+export function addSeen(seen: number[], id: number): number[] {
+  return [...seen.filter((other) => other !== id), id].slice(-seenLimit);
 }
 
 /** A new draw for "Un film a caso" and "Un altro". */
@@ -152,10 +163,11 @@ export function randomPage(seed: number): number {
 export type DrawEntry<M> = { movie: M; inList: boolean };
 
 /**
- * The films a draw picks from: the list's films and TMDB's, without duplicates, and without the film
- * drawn last when there is anything else.
+ * The films a draw picks from: the list's films and TMDB's, without duplicates, and without the films
+ * already drawn. When every film has been drawn, the ones drawn longest ago come back first, and never
+ * the film drawn last when there is anything else.
  */
-export function drawPool<M extends { id: number }>(list: M[], tmdb: M[], skip: number | null): DrawEntry<M>[] {
+export function drawPool<M extends { id: number }>(list: M[], tmdb: M[], drawn: number[]): DrawEntry<M>[] {
   const seen = new Set<number>();
   const pool: DrawEntry<M>[] = [];
   for (const [movies, inList] of [[list, true], [tmdb, false]] as const) {
@@ -165,6 +177,12 @@ export function drawPool<M extends { id: number }>(list: M[], tmdb: M[], skip: n
       pool.push({ movie, inList });
     }
   }
-  const fresh = pool.filter((entry) => entry.movie.id !== skip);
-  return fresh.length ? fresh : pool;
+  // Leave out the most recent draws, as many as possible while something is left.
+  let fresh = pool;
+  for (const id of [...drawn].reverse()) {
+    const next = fresh.filter((entry) => entry.movie.id !== id);
+    if (!next.length) break;
+    fresh = next;
+  }
+  return fresh;
 }

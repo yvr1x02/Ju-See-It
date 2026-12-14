@@ -7,7 +7,7 @@ import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/lib/locales";
 import { getPreferences } from "@/lib/preferences-server";
 import { getSession } from "@/lib/session-server";
-import { drawPool, drawSources, eligible, newSeed, parseTonightQuery, pickRandom, suggest, timeChoices, type Reason, type TonightQuery } from "@/lib/tonight";
+import { addSeen, drawPool, drawSources, eligible, newSeed, parseTonightQuery, pickRandom, suggest, timeChoices, type Reason, type TonightQuery } from "@/lib/tonight";
 import { getDemoList, getListPage } from "@/lib/tmdb/account";
 import { getMovieGenres } from "@/lib/tmdb/genres";
 import { getRandomPool, getTonightCandidates, type TonightCandidate } from "@/lib/tmdb/tonight";
@@ -61,12 +61,14 @@ export default async function TonightPage({ params, searchParams }: PageProps<"/
     const fromList = eligible(candidates, query, platforms).map((candidate) => candidate.movie);
     // "Solo la mia lista" draws from the list, and from TMDB only when the list has nothing that fits.
     const tmdb = query.source === "all" || !fromList.length ? await getRandomPool(query, platforms, region, locale, query.seed).catch(() => []) : [];
-    const pool = drawPool(fromList, tmdb, query.skip);
+    const pool = drawPool(fromList, tmdb, query.seen);
     const picked = pickRandom(pool, query.seed);
     const from = query.source === "list" ? (fromList.length ? "list" : "tmdb") : "all";
     draw = picked ? { movie: picked.movie, inList: picked.inList, from, count: pool.length } : { movie: null };
   }
 
+  // The films drawn so far, the one on screen included: "Un altro" and the button leave them out.
+  const seen = draw?.movie ? addSeen(query.seen, draw.movie.id) : query.seen;
   const link = (next: Partial<TonightQuery>) => {
     const merged = { ...query, ...next };
     const search = new URLSearchParams({ time: merged.time });
@@ -76,7 +78,7 @@ export default async function TonightPage({ params, searchParams }: PageProps<"/
     if (merged.round) search.set("round", String(merged.round));
     if (merged.source !== "all") search.set("source", merged.source);
     if (merged.seed) search.set("seed", String(merged.seed));
-    if (merged.seed && merged.skip) search.set("skip", String(merged.skip));
+    if (merged.seen.length) search.set("seen", merged.seen.join(","));
     return `/tonight?${search}`;
   };
   // TMDB's genres plus "Psicologico" (keywords), in alphabetical order, as in the search.
@@ -103,7 +105,7 @@ export default async function TonightPage({ params, searchParams }: PageProps<"/
           Sending lands on the results (#results), so on a phone nobody has to scroll down to them. */}
       <Form
         id="choices"
-        key={JSON.stringify({ ...query, seed: null, round: 0, skip: null })}
+        key={JSON.stringify({ ...query, seed: null, round: 0, seen: null })}
         action="#results"
         className="flex scroll-mt-4 flex-col gap-5 rounded-card border border-border bg-surface p-4 sm:p-5"
       >
@@ -165,6 +167,7 @@ export default async function TonightPage({ params, searchParams }: PageProps<"/
         <div className="sticky bottom-[calc(3.75rem+max(0.5rem,env(safe-area-inset-bottom)))] z-10 -mx-4 -mb-4 grid rounded-b-card border-t border-border bg-surface p-4 sm:static sm:m-0 sm:flex sm:border-0 sm:p-0">
           {/* A field, not the button's value: Form (client navigation) leaves out the button that sent it. */}
           <input type="hidden" name="seed" value={newSeed()} />
+          {seen.length ? <input type="hidden" name="seen" value={seen.join(",")} /> : null}
           <button type="submit" className="btn btn-primary">
             {t("random")}
           </button>
@@ -198,7 +201,7 @@ export default async function TonightPage({ params, searchParams }: PageProps<"/
               <p role="status">{t("randomNone")}</p>
             )}
             <Link
-              href={`${link({ seed: newSeed(), round: 0, skip: draw.movie?.id ?? null })}#results`}
+              href={`${link({ seed: newSeed(), round: 0, seen })}#results`}
               className="btn btn-accent self-stretch sm:self-start"
             >
               {t("another")}
