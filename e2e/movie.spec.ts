@@ -67,3 +67,27 @@ test.describe("movie page", () => {
     expect(response?.status()).toBe(404);
   });
 });
+
+test.describe("trailer", () => {
+  // The player is YouTube's: the tests stay offline and only check what the page asks for.
+  test.beforeEach(async ({ page }) => {
+    await page.route(/youtube(-nocookie)?\.com/, (route) => route.fulfill({ status: 200, contentType: "text/html", body: "<title>player</title>" }));
+  });
+
+  test("plays in the page, and closing it gives the focus back", async ({ page }) => {
+    await page.goto("/it/movie/101");
+    const open = page.getByRole("button", { name: "Guarda il trailer" });
+    await open.click();
+    const player = page.locator('iframe[title^="Trailer di"]');
+    await expect(player).toHaveAttribute("src", /^https:\/\/www\.youtube-nocookie\.com\/embed\/fake-trailer\?.*autoplay=1/);
+    await expect(page.getByRole("link", { name: /Apri su YouTube/ })).toHaveAttribute("href", "https://www.youtube.com/watch?v=fake-trailer");
+    await page.getByRole("button", { name: "Chiudi il trailer" }).click();
+    await expect(player).toHaveCount(0);
+    await expect(open).toBeFocused();
+  });
+
+  test("without an Italian trailer, the English one says so", async ({ page }) => {
+    await page.goto("/it/movie/103");
+    await expect(page.getByRole("button", { name: "Guarda il trailer (in inglese)" })).toBeVisible();
+  });
+});

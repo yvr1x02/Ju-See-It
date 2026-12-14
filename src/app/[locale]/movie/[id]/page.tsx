@@ -5,6 +5,7 @@ import { MovieCard } from "@/components/movie-card";
 import { MovieRow } from "@/components/movie-row";
 import { Poster } from "@/components/poster";
 import { TmdbProblem } from "@/components/tmdb-problem";
+import { TrailerPlayer } from "@/components/trailer-player";
 import { WhereToWatch } from "@/components/where-to-watch";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/lib/locales";
@@ -126,20 +127,17 @@ export default async function MoviePage({ params }: PageProps<"/[locale]/movie/[
           ) : null}
         </div>
         <div className="col-span-2 flex min-w-0 flex-col gap-4 md:col-span-1 md:col-start-2">
-          <div className="flex flex-wrap gap-3">
+          <div className="flex flex-col gap-3">
             {movie.trailer ? (
-              <a
-                href={movie.trailer}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn btn-accent"
-              >
-                <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-                  <path d="M7 5v14l12-7z" />
-                </svg>
-                {t("trailer")}
-                <span className="sr-only"> {t("newTab")}</span>
-              </a>
+              <TrailerPlayer
+                trailer={movie.trailer}
+                title={movie.title}
+                otherLanguage={
+                  movie.trailer.language && movie.trailer.language !== locale
+                    ? t("trailerIn", { language: new Intl.DisplayNames([locale], { type: "language" }).of(movie.trailer.language) ?? movie.trailer.language })
+                    : null
+                }
+              />
             ) : null}
           </div>
           <MovieActions movieId={movie.id} title={movie.title} initial={states} loggedIn={session !== null} loginHref={login} />

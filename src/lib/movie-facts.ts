@@ -54,14 +54,16 @@ export function showtimeLinks(title: string): { name: string; href: string }[] {
 
 type Video = { site?: string; type?: string; key?: string; official?: boolean; iso_639_1?: string };
 
-/** The YouTube trailer to link: official first, then any trailer, then a teaser. */
-export function trailerFor(videos: Video[] | undefined): string | null {
+export type Trailer = { key: string; language: string | null };
+
+/** The YouTube trailer to play: official first, then any trailer, then a teaser. */
+export function trailerFor(videos: Video[] | undefined): Trailer | null {
   const youtube = (videos ?? []).filter((video) => video.site === "YouTube" && video.key);
   const pick =
     youtube.find((video) => video.type === "Trailer" && video.official) ??
     youtube.find((video) => video.type === "Trailer") ??
     youtube.find((video) => video.type === "Teaser");
-  return pick ? `https://www.youtube.com/watch?v=${pick.key}` : null;
+  return pick?.key ? { key: pick.key, language: pick.iso_639_1 ?? null } : null;
 }
 
 /** Year of a "YYYY-MM-DD" date, or null for TMDB's empty dates. */

@@ -73,7 +73,7 @@ TMDB non ha stati come AniList: la lista si compone di tre elenchi dell'account.
 - Locandina e sfondo, titolo italiano e originale, anno, durata, generi, classificazione italiana (T, VM14, VM18), voto medio TMDB.
 - Trama in italiano (o in inglese con `lang="en"` e l'indicazione, se manca la traduzione).
 - **Regista** e **cast principale** (8 nomi), ognuno con link alla sua pagina.
-- **Trailer** (YouTube, solo al clic, per non caricare il player prima).
+- **Trailer**: si guarda nella pagina (player di `youtube-nocookie.com`, caricato solo al tocco: prima nulla va a YouTube), con il link "Apri su YouTube". Prima il trailer nella lingua della pagina, altrimenti quello inglese, indicato sul tasto.
 - **Dove vederlo in Italia:** vedi sezione dedicata.
 - **Uscita in Italia:** al cinema e in digitale, con le date.
 - Saga (`belongs_to_collection`) e film consigliati.

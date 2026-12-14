@@ -54,6 +54,10 @@
     "originalTitle": "Tytuł oryginalny: {title}",
     "votes": "{count, plural, one {z # głosu} other {z # głosów}}",
     "directedBy": "Reżyseria",
+    "trailerOf": "Zwiastun: {title}",
+    "closeTrailer": "Zamknij zwiastun",
+    "openOnYoutube": "Otwórz w YouTube",
+    "trailerIn": "{language}",
     "trailer": "Obejrzyj zwiastun",
     "newTab": "(otwiera się w nowej karcie)",
     "release": {

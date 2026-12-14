@@ -43,7 +43,11 @@ describe("trailerFor", () => {
         { site: "YouTube", type: "Trailer", key: "u" },
         { site: "YouTube", type: "Trailer", key: "o", official: true },
       ]),
-    ).toBe("https://www.youtube.com/watch?v=o");
+    ).toEqual({ key: "o", language: null });
+  });
+
+  it("keeps the trailer's language", () => {
+    expect(trailerFor([{ site: "YouTube", type: "Trailer", key: "k", iso_639_1: "it" }])).toEqual({ key: "k", language: "it" });
   });
 
   it("is null without YouTube videos", () => {

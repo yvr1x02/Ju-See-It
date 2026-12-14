@@ -1,7 +1,7 @@
 import "server-only";
 import { genderOf, type Gender } from "@/lib/filmography";
 import { tmdbLanguage, type Locale } from "@/lib/locales";
-import { certificationFor, releasesFor, trailerFor, type Release } from "@/lib/movie-facts";
+import { certificationFor, releasesFor, trailerFor, type Release, type Trailer } from "@/lib/movie-facts";
 import type { RawCountryProviders } from "@/lib/watch-providers";
 import { cacheFor, tmdbClient, TmdbNotFoundError, unwrap } from "./client";
 import { compact, toMovieSummary, type MovieSummary } from "./types";
@@ -28,7 +28,7 @@ export type MovieDetails = {
   cast: CreditPerson[];
   certification: string | null;
   releases: Release[];
-  trailer: string | null;
+  trailer: Trailer | null;
   providers: RawCountryProviders | undefined;
   recommendations: MovieSummary[];
 };
@@ -41,10 +41,14 @@ export async function getMovie(id: number, locale: Locale, region: string): Prom
   const language = tmdbLanguage[locale];
   const facts = tmdbClient(cacheFor.sevenDays);
   const path = { movie_id: id };
-  const [movie, credits, videos, releaseDates, providers, recommendations] = await Promise.all([
+  // Videos in the page's language first, else in English: TMDB filters videos by one language at a time.
+  const videosIn = (videoLanguage: string) =>
+    facts.GET("/3/movie/{movie_id}/videos", { params: { path, query: { language: videoLanguage } } }).then((r) => unwrap(r, "i video"));
+  const [movie, credits, videos, englishVideos, releaseDates, providers, recommendations] = await Promise.all([
     facts.GET("/3/movie/{movie_id}", { params: { path, query: { language } } }).then((r) => unwrap(r, "il film")),
     facts.GET("/3/movie/{movie_id}/credits", { params: { path, query: { language } } }).then((r) => unwrap(r, "il cast")),
-    facts.GET("/3/movie/{movie_id}/videos", { params: { path, query: { language: `${locale},en` } } }).then((r) => unwrap(r, "i video")),
+    videosIn(language),
+    locale === "en" ? null : videosIn("en-US"),
     facts.GET("/3/movie/{movie_id}/release_dates", { params: { path } }).then((r) => unwrap(r, "le uscite")),
     tmdbClient(cacheFor.sixHours)
       .GET("/3/movie/{movie_id}/watch/providers", { params: { path } })
@@ -89,7 +93,7 @@ export async function getMovie(id: number, locale: Locale, region: string): Prom
     cast: compact((credits.cast ?? []).slice(0, 8).map((member) => person(member, member.character))),
     certification: certificationFor(releaseDates.results, region),
     releases: releasesFor(releaseDates.results, region),
-    trailer: trailerFor(videos.results),
+    trailer: trailerFor(videos.results) ?? trailerFor(englishVideos?.results),
     providers: (providers.results as Record<string, RawCountryProviders> | undefined)?.[region],
     recommendations: compact(((recommendations as { results?: Parameters<typeof toMovieSummary>[0][] }).results ?? []).map(toMovieSummary)).slice(0, 8),
   };
