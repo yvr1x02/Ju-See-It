@@ -233,7 +233,7 @@ export function DeleteUserListButton({ listId, name }: { listId: number; name: s
               setBusy(false);
             }
           }}
-          className="btn btn-accent px-4 text-small"
+          className="btn btn-primary px-4 text-small"
         >
           {t("confirm")}
         </button>

@@ -199,7 +199,7 @@ export default async function TonightPage({ params, searchParams }: PageProps<"/
             )}
             <Link
               href={`${link({ seed: newSeed(), round: 0, skip: draw.movie?.id ?? null })}#results`}
-              className="btn btn-accent self-stretch sm:self-start"
+              className="btn btn-outline self-stretch sm:self-start"
             >
               {t("another")}
             </Link>

@@ -92,7 +92,7 @@ export function LanguageSwitcher() {
                 aria-current={isCurrent ? "true" : undefined}
                 onClick={() => setOpen(false)}
                 className={`flex min-h-11 items-center justify-between gap-4 rounded-lg px-3 text-small no-underline ${
-                  isCurrent ? "bg-plum font-semibold text-ink" : "text-ink hover:bg-raised"
+                  isCurrent ? "bg-ink font-semibold text-bg" : "text-ink hover:bg-raised"
                 }`}
               >
                 {localeNames[locale]}

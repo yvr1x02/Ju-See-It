@@ -45,7 +45,7 @@ export async function WhereToWatch({
                       }`}
                     >
                       {logo ? <Image src={logo} alt="" width={32} height={32} unoptimized className="size-8 rounded-full" /> : (
-                        <span aria-hidden="true" className="flex size-8 items-center justify-center rounded-full bg-plum text-small text-white">
+                        <span aria-hidden="true" className="flex size-8 items-center justify-center rounded-full bg-raised text-small text-ink">
                           {provider.name.charAt(0)}
                         </span>
                       )}

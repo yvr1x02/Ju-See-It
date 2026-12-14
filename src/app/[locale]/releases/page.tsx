@@ -114,25 +114,36 @@ export default async function ReleasesPage({ params, searchParams }: PageProps<"
 
       {/* The whole week at once, a day under the other: each day a row of films that scrolls sideways,
           a day without releases one short line. */}
-      <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-1">
         {groups.map(({ day: value, releases: items }) => {
           const title = show(value, { weekday: "long", day: "numeric", month: "long" });
+          // A day without releases is one quiet line, so a calm week doesn't fill the screen.
+          if (!items.length) {
+            return (
+              <section key={value} aria-labelledby={`day-${value}`} className="flex flex-wrap items-baseline gap-x-2 py-1.5">
+                <h2 id={`day-${value}`} className="text-small font-semibold text-ink-muted first-letter:uppercase">
+                  {title}
+                </h2>
+                {value === today ? <span className="rounded-full bg-pistachio px-2 py-0.5 text-[0.6875rem] font-bold uppercase text-on-accent">{t("today")}</span> : null}
+                <span aria-hidden="true" className="text-small text-ink-muted">·</span>
+                <span className="text-small text-ink-muted">{t("none")}</span>
+              </section>
+            );
+          }
           return (
-            <section key={value} aria-labelledby={`day-${value}`} className="flex flex-col gap-3 border-t border-border pt-4">
+            <section key={value} aria-labelledby={`day-${value}`} className="my-3 flex flex-col gap-3 border-y border-border py-4">
               <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
                 <h2 id={`day-${value}`} className="font-display text-xl font-semibold first-letter:uppercase">
                   {title}
                 </h2>
                 {value === today ? <span className="rounded-full bg-pistachio px-2 py-0.5 text-[0.6875rem] font-bold uppercase text-on-accent">{t("today")}</span> : null}
-                <span className="text-small text-ink-muted">{items.length ? t("dayCount", { count: items.length }) : t("none")}</span>
+                <span className="text-small text-ink-muted">{t("dayCount", { count: items.length })}</span>
               </div>
-              {items.length ? (
-                <MovieRow label={title}>
-                  {items.map((release) => (
-                    <MovieCard key={`${release.movie.id}-${release.kind}`} movie={release.movie} note={t(`kind.${release.kind}`)} />
-                  ))}
-                </MovieRow>
-              ) : null}
+              <MovieRow label={title}>
+                {items.map((release) => (
+                  <MovieCard key={`${release.movie.id}-${release.kind}`} movie={release.movie} note={t(`kind.${release.kind}`)} />
+                ))}
+              </MovieRow>
             </section>
           );
         })}
