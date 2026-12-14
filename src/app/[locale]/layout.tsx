@@ -78,7 +78,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
                 className="flex min-h-11 items-center rounded-control no-underline"
               >
                 {/* The user's own logo, for personal use (2026-12-14). The link's name is "Home"; the image is decoration. */}
-                <Image src="/logo.png" alt="" width={451} height={120} priority className="h-10 w-auto sm:h-11" />
+                <Image src="/logo.png" alt="" width={417} height={120} priority className="h-10 w-auto sm:h-11" />
               </Link>
               <div className="flex items-center gap-1 sm:gap-2">
                 <QuickSearch />
