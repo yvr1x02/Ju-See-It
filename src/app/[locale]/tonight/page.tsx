@@ -162,7 +162,7 @@ export default async function TonightPage({ params, searchParams }: PageProps<"/
         ) : null}
         {/* One button (user's request, 2026-12-13): it draws a film with the choices above and refreshes the
             suggestions with them. On a phone it stays on screen, just above the bottom navigation. */}
-        <div className="sticky bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-10 -mx-4 -mb-4 grid rounded-b-card border-t border-border bg-surface p-4 sm:static sm:m-0 sm:flex sm:border-0 sm:p-0">
+        <div className="sticky bottom-[calc(3.75rem+max(0.5rem,env(safe-area-inset-bottom)))] z-10 -mx-4 -mb-4 grid rounded-b-card border-t border-border bg-surface p-4 sm:static sm:m-0 sm:flex sm:border-0 sm:p-0">
           <button type="submit" name="seed" value={newSeed()} className="btn btn-primary">
             {t("random")}
           </button>
