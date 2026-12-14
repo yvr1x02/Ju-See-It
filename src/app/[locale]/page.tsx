@@ -49,7 +49,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
   const featured = nowPlaying.ok ? nowPlaying.value.featured : null;
 
   return (
-    <div className="flex flex-col gap-12">
+    <div className="flex flex-col gap-10">
       <section className="flex max-w-3xl flex-col gap-3">
         <h1 className="font-display text-h1 font-bold">
           <Greeting />
@@ -57,7 +57,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
         <p className="hidden text-ink-muted sm:block">{t("intro")}</p>
         {/* On the phone the two buttons are one under the other, the same width; side by side from sm. */}
         <div className="grid gap-3 sm:flex sm:flex-wrap">
-          <Link href="/tonight" className="btn btn-accent">
+          <Link href="/tonight" className="btn btn-primary">
             <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
               <path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" />
             </svg>
@@ -91,7 +91,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
               <li key={genre.id}>
                 <Link
                   href={`/search?genre=${genre.id}`}
-                  className="flex min-h-11 items-center rounded-full bg-olive px-4 text-small font-semibold text-ink no-underline hover:brightness-125"
+                  className="chip"
                 >
                   {genre.name}
                 </Link>
@@ -110,22 +110,22 @@ async function Featured({ movie }: { movie: FeaturedMovie }) {
   const t = await getTranslations("Home");
   const backdrop = tmdbImage(movie.backdropPath, "w1280");
   return (
-    <section aria-labelledby="featured-title" className="relative overflow-hidden rounded-card border border-border bg-surface">
+    <section aria-labelledby="featured-title" className="relative isolate flex min-h-80 flex-col justify-end overflow-hidden rounded-card border border-border bg-surface sm:min-h-96">
       {backdrop ? (
-        <Image src={backdrop} alt="" fill unoptimized priority sizes="100vw" className="object-cover opacity-40" />
+        <Image src={backdrop} alt="" fill unoptimized priority sizes="100vw" className="-z-10 object-cover opacity-90" />
       ) : (
-        <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-br from-plum via-crimson to-rust opacity-60" />
+        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-br from-plum via-crimson to-rust opacity-60" />
       )}
-      <div className="relative flex max-w-2xl flex-col gap-3 bg-gradient-to-r from-bg/90 via-bg/70 to-transparent p-6 sm:p-10">
-        <p className="text-small font-semibold uppercase tracking-wide text-pistachio">{t("featured")}</p>
+      <div className="flex flex-col gap-3 bg-gradient-to-t from-bg via-bg/85 to-transparent p-6 pt-24 sm:p-10 sm:pt-32">
+        <p className="text-small font-semibold text-ink-muted">{t("featured")}</p>
         <h2 id="featured-title" className="font-display text-h2 font-bold">
           {movie.title}
         </h2>
-        {movie.overview ? <p className="line-clamp-4 text-ink">{movie.overview}</p> : null}
+        {movie.overview ? <p className="line-clamp-3 max-w-2xl text-ink">{movie.overview}</p> : null}
         <Link
           href={`/movie/${movie.id}`}
           aria-label={`${t("featuredCta")}: ${movie.title}`}
-          className="btn btn-primary self-start"
+          className="btn btn-outline self-start bg-bg/40 backdrop-blur-sm"
         >
           {t("featuredCta")}
         </Link>

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { notFound } from "next/navigation";
 import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
 import { MovieCard } from "@/components/movie-card";
@@ -19,6 +20,7 @@ import { MovieActions } from "@/components/movie-actions";
 import { MovieUserLists } from "@/components/user-list-controls";
 import { TmdbNotFoundError } from "@/lib/tmdb/client";
 import { getMovie, tmdbWatchPage, type MovieDetails } from "@/lib/tmdb/movie";
+import { tmdbImage } from "@/lib/tmdb/images";
 import { getCountries } from "@/lib/tmdb/providers";
 import { groupProviders } from "@/lib/watch-providers";
 
@@ -78,12 +80,21 @@ export default async function MoviePage({ params }: PageProps<"/[locale]/movie/[
     { text: movie.certification, short: true },
   ].filter((fact) => fact.text);
 
+  const backdrop = tmdbImage(movie.backdropPath, "w1280");
+
   return (
-    <article className="flex flex-col gap-10">
+    <article className="relative isolate flex flex-col gap-10">
+      {/* The film's own still across the top, fading into the page: decoration behind poster and title. */}
+      {backdrop ? (
+        <div aria-hidden="true" className="absolute inset-x-[-1.25rem] -top-8 -z-10 h-72 overflow-hidden sm:inset-x-[-2rem] sm:-top-10 sm:h-[28rem]">
+          <Image src={backdrop} alt="" fill unoptimized priority sizes="100vw" className="object-cover object-top opacity-85" />
+          <div className="absolute inset-0 bg-gradient-to-b from-bg/10 via-bg/45 to-bg" />
+        </div>
+      ) : null}
       {/* On the phone the poster stays small beside the title; actions and dates use the full width below. */}
-      <div className="grid grid-cols-[6.5rem_minmax(0,1fr)] gap-x-4 gap-y-5 sm:grid-cols-[12rem_minmax(0,1fr)] sm:gap-x-8 md:grid-cols-[15rem_minmax(0,1fr)]">
+      <div className={`grid grid-cols-[6.5rem_minmax(0,1fr)] gap-x-4 gap-y-5 sm:grid-cols-[12rem_minmax(0,1fr)] sm:gap-x-8 md:grid-cols-[15rem_minmax(0,1fr)] ${backdrop ? "pt-36 sm:pt-56" : ""}`}>
         <div className="md:row-span-2">
-          <Poster path={movie.posterPath} size="w500" alt={t("posterOf", { title: movie.title })} priority />
+          <Poster path={movie.posterPath} size="w500" alt={t("posterOf", { title: movie.title })} priority className="shadow-[0_12px_32px_rgb(0_0_0/0.6)]" />
         </div>
         <div className="flex min-w-0 flex-col gap-3 sm:gap-4">
           <div className="flex flex-col gap-2">

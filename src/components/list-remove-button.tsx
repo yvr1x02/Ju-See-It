@@ -33,15 +33,19 @@ export function ListRemoveButton({ movieId, title, tab }: { movieId: number; tit
 
   return (
     <div className="flex flex-col gap-1">
+      {/* A small round button on the poster's corner, so the grid shows films and not a row of buttons. */}
       <button
         type="button"
         onClick={remove}
         disabled={pending}
         // The visible text, then the film: each card's button has its own name.
         aria-label={`${t(`remove.${tab}`)}: ${title}`}
-        className="min-h-11 self-start rounded-full border border-border-strong px-3 text-small font-semibold text-ink hover:bg-raised disabled:opacity-60"
+        title={t(`remove.${tab}`)}
+        className="absolute top-2 right-2 flex size-11 items-center justify-center rounded-full border border-border-strong bg-bg/85 text-ink backdrop-blur-sm hover:bg-raised disabled:opacity-60 motion-safe:active:scale-95"
       >
-        {t(`remove.${tab}`)}
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
+          <path d="M6 6l12 12M18 6L6 18" />
+        </svg>
       </button>
       {error ? (
         <p role="alert" className="text-small text-amber">
