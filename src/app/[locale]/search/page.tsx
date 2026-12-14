@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Form from "next/form";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { MovieCard, MovieGrid } from "@/components/movie-card";
 import { PersonCard } from "@/components/person-card";
@@ -96,7 +97,7 @@ export default async function SearchPage({ params, searchParams }: PageProps<"/[
       <h1 className="font-display text-h1 font-bold">{t("title")}</h1>
 
       {/* The key remounts the filters when a link changes them, but not while typing: the bar keeps focus. */}
-      <form key={JSON.stringify({ ...filters, q: "" })} action="" method="get" role="search" className="flex flex-col gap-3">
+      <Form key={JSON.stringify({ ...filters, q: "" })} action="" role="search" className="flex flex-col gap-3">
         <div className="flex gap-2">
           <SearchInput defaultValue={filters.q} label={t("query")} placeholder={t("queryHint")} />
           <button type="submit" className="btn btn-primary min-h-12 shrink-0">
@@ -169,7 +170,7 @@ export default async function SearchPage({ params, searchParams }: PageProps<"/[
             </div>
           </fieldset>
         </details>
-      </form>
+      </Form>
 
       <section aria-labelledby="results-title" className="flex flex-col gap-6">
         <h2 id="results-title" className="font-display text-h2 font-semibold">

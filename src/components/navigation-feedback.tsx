@@ -1,0 +1,56 @@
+"use client";
+
+import { usePathname, useSearchParams } from "next/navigation";
+import { useEffect, useState } from "react";
+
+// A thin bar at the top as soon as a link or a search form is tapped, until the new page arrives:
+// pages wait for TMDB on the server, and without it a tap looks like it did nothing.
+export function NavigationFeedback() {
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  // The address the tap started from: once the address on screen is another, the navigation is over.
+  const current = `${pathname}?${searchParams}`;
+  const [startedAt, setStartedAt] = useState<string | null>(null);
+  const pending = startedAt === current;
+
+  useEffect(() => {
+    const here = () => window.location.pathname + window.location.search;
+    const start = () => setStartedAt(`${window.location.pathname}?${new URLSearchParams(window.location.search)}`);
+
+    function onClick(event: MouseEvent) {
+      // No check on defaultPrevented: Link and Form prevent the browser's navigation to do their own.
+      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const anchor = (event.target as Element | null)?.closest?.("a");
+      if (!anchor || anchor.target === "_blank" || anchor.hasAttribute("download")) return;
+      const url = new URL(anchor.href, window.location.href);
+      if (url.origin !== window.location.origin || url.pathname.startsWith("/api/")) return;
+      if (url.pathname + url.search === here()) return;
+      start();
+    }
+
+    function onSubmit(event: SubmitEvent) {
+      const form = event.target as HTMLFormElement;
+      if (form.method === "get") start();
+    }
+
+    document.addEventListener("click", onClick);
+    document.addEventListener("submit", onSubmit);
+    return () => {
+      document.removeEventListener("click", onClick);
+      document.removeEventListener("submit", onSubmit);
+    };
+  }, []);
+
+  // Never stuck: if the navigation fails or is cancelled, the bar goes away by itself.
+  useEffect(() => {
+    if (!pending) return;
+    const timer = setTimeout(() => setStartedAt(null), 15000);
+    return () => clearTimeout(timer);
+  }, [pending]);
+
+  return (
+    <div aria-hidden="true" className="pointer-events-none fixed inset-x-0 top-0 z-50 h-0.5 overflow-hidden">
+      {pending ? <div className="nav-progress h-full bg-fuchsia" /> : null}
+    </div>
+  );
+}

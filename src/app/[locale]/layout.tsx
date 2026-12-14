@@ -2,10 +2,13 @@ import type { Metadata, Viewport } from "next";
 import { Fraunces, Inter } from "next/font/google";
 import Image from "next/image";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { AccountMenu } from "@/components/account-menu";
 import { BottomNav, HeaderNav } from "@/components/site-nav";
+import { BackToTop } from "@/components/back-to-top";
+import { NavigationFeedback } from "@/components/navigation-feedback";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { QueryProvider } from "@/components/query-provider";
 import { QuickSearch } from "@/components/quick-search";
@@ -58,6 +61,9 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
       <body className="flex min-h-dvh flex-col pb-[calc(4.5rem+max(0.5rem,env(safe-area-inset-bottom)))] lg:pb-0">
         <NextIntlClientProvider>
           <QueryProvider>
+          <Suspense>
+            <NavigationFeedback />
+          </Suspense>
           <a
             href="#content"
             className="sr-only focus:not-sr-only focus:m-2 focus:flex focus:min-h-11 focus:items-center focus:self-start focus:rounded-control focus:bg-raised focus:px-4 focus:text-small focus:font-semibold focus:text-ink"
@@ -89,6 +95,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
             {children}
           </main>
           <BottomNav />
+          <BackToTop />
           </QueryProvider>
         </NextIntlClientProvider>
       </body>

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Form from "next/form";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { MovieCard, MovieGrid } from "@/components/movie-card";
 import { TmdbProblem } from "@/components/tmdb-problem";
@@ -100,11 +101,10 @@ export default async function TonightPage({ params, searchParams }: PageProps<"/
 
       {/* The key remounts the form after a link changes the choices: default values apply only on mount.
           Sending lands on the results (#results), so on a phone nobody has to scroll down to them. */}
-      <form
+      <Form
         id="choices"
         key={JSON.stringify({ ...query, seed: null, round: 0, skip: null })}
         action="#results"
-        method="get"
         className="flex scroll-mt-4 flex-col gap-5 rounded-card border border-border bg-surface p-4 sm:p-5"
       >
         <fieldset className="flex flex-col gap-2">
@@ -163,11 +163,13 @@ export default async function TonightPage({ params, searchParams }: PageProps<"/
         {/* One button (user's request, 2026-12-13): it draws a film with the choices above and refreshes the
             suggestions with them. On a phone it stays on screen, just above the bottom navigation. */}
         <div className="sticky bottom-[calc(3.75rem+max(0.5rem,env(safe-area-inset-bottom)))] z-10 -mx-4 -mb-4 grid rounded-b-card border-t border-border bg-surface p-4 sm:static sm:m-0 sm:flex sm:border-0 sm:p-0">
-          <button type="submit" name="seed" value={newSeed()} className="btn btn-primary">
+          {/* A field, not the button's value: Form (client navigation) leaves out the button that sent it. */}
+          <input type="hidden" name="seed" value={newSeed()} />
+          <button type="submit" className="btn btn-primary">
             {t("random")}
           </button>
         </div>
-      </form>
+      </Form>
 
       <div id="results" className="flex scroll-mt-4 flex-col gap-8">
         <a href="#choices" className="self-start text-small sm:hidden">

@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { useLinkStatus } from "next/link";
 import { Link, usePathname } from "@/i18n/navigation";
 
 type Item = {
@@ -54,6 +55,11 @@ const items: Item[] = [
   },
 ];
 
+export function scrollToTop() {
+  const smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  window.scrollTo({ top: 0, behavior: smooth ? "smooth" : "auto" });
+}
+
 function isCurrent(pathname: string, href: Item["href"]) {
   return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
 }
@@ -88,7 +94,7 @@ export function BottomNav() {
   const t = useTranslations("Layout");
   const pathname = usePathname();
   return (
-    <nav aria-label={t("mainNav")} className="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-bg/95 pt-1 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur lg:hidden">
+    <nav aria-label={t("mainNav")} className="bottom-nav fixed inset-x-0 bottom-0 z-20 border-t border-border bg-bg/95 pt-1 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur lg:hidden">
       <ul className="mx-auto grid max-w-xl grid-cols-5 px-[max(0.5rem,env(safe-area-inset-left))]">
         {items
           .filter((item) => item.phone)
@@ -97,8 +103,16 @@ export function BottomNav() {
               <Link
                 href={item.href}
                 aria-current={isCurrent(pathname, item.href) ? "page" : undefined}
-                className="flex min-h-14 flex-col items-center justify-center gap-1 px-0.5 text-center text-[0.6875rem] leading-tight font-semibold text-ink-muted no-underline aria-[current=page]:text-pistachio"
+                onClick={(event) => {
+                  // As in phone apps: tapping the section you are in, scrolled down, goes back to the top.
+                  if (pathname === item.href && !window.location.search && window.scrollY > 0) {
+                    event.preventDefault();
+                    scrollToTop();
+                  }
+                }}
+                className="relative flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl px-0.5 active:bg-raised text-center text-[0.6875rem] leading-tight font-semibold text-ink-muted no-underline aria-[current=page]:text-pistachio"
               >
+                <PendingMark />
                 <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24">
                   {item.icon}
                 </svg>
@@ -109,4 +123,10 @@ export function BottomNav() {
       </ul>
     </nav>
   );
+}
+
+// While the tapped item's page loads, a pistachio line over it: the tap was received.
+function PendingMark() {
+  const { pending } = useLinkStatus();
+  return pending ? <span aria-hidden="true" className="absolute inset-x-4 top-0 h-0.5 rounded-full bg-pistachio" /> : null;
 }

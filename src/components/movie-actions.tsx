@@ -30,14 +30,18 @@ export function MovieActions({ movieId, title, initial, loggedIn, loginHref }: P
     );
   }
 
-  async function run(action: MovieAction, done: (next: AccountStates, removed: boolean) => string) {
+  // `optimistic`: what the buttons show at once, before TMDB answers; on an error they go back.
+  async function run(action: MovieAction, done: (next: AccountStates, removed: boolean) => string, optimistic?: AccountStates) {
+    const before = states;
     setBusy(true);
     setFailed(false);
+    if (optimistic) setStates(optimistic);
     try {
       const result = await sendMovieAction(movieId, action);
       setStates(result.states);
       setMessage(done(result.states, result.removedFromWatchlist));
     } catch (error) {
+      if (optimistic) setStates(before);
       setFailed(true);
       if (error instanceof AccountActionError && error.reason === "login") setMessage(t("errorLogin"));
       else if (error instanceof AccountActionError && error.reason === "rateLimit") setMessage(t("errorRateLimit"));
@@ -47,7 +51,7 @@ export function MovieActions({ movieId, title, initial, loggedIn, loginHref }: P
     }
   }
 
-  const toggle = "flex min-h-11 items-center gap-2 rounded-full px-4 text-small font-semibold";
+  const toggle = "flex min-h-11 items-center gap-2 rounded-full px-4 text-small font-semibold transition-transform motion-safe:active:scale-95";
   const on = "bg-pistachio text-on-accent";
   const off = "border border-border-strong text-ink hover:bg-raised";
   const numberFormat = new Intl.NumberFormat(locale);
@@ -59,7 +63,7 @@ export function MovieActions({ movieId, title, initial, loggedIn, loginHref }: P
           type="button"
           aria-pressed={states.watchlist}
           disabled={busy}
-          onClick={() => run({ action: "watchlist", value: !states.watchlist }, (next) => (next.watchlist ? t("addedWatchlist") : t("removedWatchlist")))}
+          onClick={() => run({ action: "watchlist", value: !states.watchlist }, (next) => (next.watchlist ? t("addedWatchlist") : t("removedWatchlist")), { ...states, watchlist: !states.watchlist })}
           className={`${toggle} ${states.watchlist ? on : off}`}
         >
           <span aria-hidden="true">{states.watchlist ? "✓" : "+"}</span>
@@ -69,7 +73,7 @@ export function MovieActions({ movieId, title, initial, loggedIn, loginHref }: P
           type="button"
           aria-pressed={states.favorite}
           disabled={busy}
-          onClick={() => run({ action: "favorite", value: !states.favorite }, (next) => (next.favorite ? t("addedFavorite") : t("removedFavorite")))}
+          onClick={() => run({ action: "favorite", value: !states.favorite }, (next) => (next.favorite ? t("addedFavorite") : t("removedFavorite")), { ...states, favorite: !states.favorite })}
           className={`${toggle} ${states.favorite ? on : off}`}
         >
           <span aria-hidden="true">{states.favorite ? "♥" : "♡"}</span>
