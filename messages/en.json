@@ -263,8 +263,7 @@
     "unrated": "Rating removed.",
     "errorLogin": "Your TMDB sign-in has expired: sign in again.",
     "errorRateLimit": "TMDB is receiving too many requests: try again shortly.",
-    "errorAction": "The change didn't go through. Try again.",
-    "heading": "In your list"
+    "errorAction": "The change didn't go through. Try again."
   },
   "Tonight": {
     "title": "What shall I watch tonight?",
@@ -374,7 +373,6 @@
     "remove": "Remove from list",
     "removed": "“{title}” removed from the list.",
     "emptyList": "This list is empty. Add films from their page, in the “Your lists” section.",
-    "movieHint": "Tap a list to add or remove the film.",
     "added": "Added to “{name}”.",
     "removedFrom": "Removed from “{name}”.",
     "loading": "Loading your lists…",

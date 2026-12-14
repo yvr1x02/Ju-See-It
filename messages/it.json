@@ -263,8 +263,7 @@
     "unrated": "Voto tolto.",
     "errorLogin": "L'accesso a TMDB è scaduto: accedi di nuovo.",
     "errorRateLimit": "TMDB sta ricevendo troppe richieste: riprova tra poco.",
-    "errorAction": "La modifica non è riuscita. Riprova.",
-    "heading": "Nella tua lista"
+    "errorAction": "La modifica non è riuscita. Riprova."
   },
   "Tonight": {
     "title": "Cosa guardo stasera?",
@@ -374,7 +373,6 @@
     "remove": "Togli dalla lista",
     "removed": "«{title}» tolto dalla lista.",
     "emptyList": "Questa lista è vuota. Aggiungi i film dalla loro pagina, nella sezione «Le tue liste».",
-    "movieHint": "Tocca una lista per aggiungere o togliere il film.",
     "added": "Aggiunto a «{name}».",
     "removedFrom": "Tolto da «{name}».",
     "loading": "Carico le tue liste…",

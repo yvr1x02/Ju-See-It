@@ -263,8 +263,7 @@
     "unrated": "Valoración quitada.",
     "errorLogin": "Tu acceso a TMDB ha caducado: vuelve a entrar.",
     "errorRateLimit": "TMDB está recibiendo demasiadas solicitudes: inténtalo de nuevo en un momento.",
-    "errorAction": "El cambio no ha funcionado. Inténtalo de nuevo.",
-    "heading": "En tu lista"
+    "errorAction": "El cambio no ha funcionado. Inténtalo de nuevo."
   },
   "Tonight": {
     "title": "¿Qué veo esta noche?",
@@ -374,7 +373,6 @@
     "remove": "Quitar de la lista",
     "removed": "«{title}» quitada de la lista.",
     "emptyList": "Esta lista está vacía. Añade películas desde su página, en la sección «Tus listas».",
-    "movieHint": "Toca una lista para añadir o quitar la película.",
     "added": "Añadida a «{name}».",
     "removedFrom": "Quitada de «{name}».",
     "loading": "Cargando tus listas…",

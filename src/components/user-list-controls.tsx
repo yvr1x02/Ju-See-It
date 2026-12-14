@@ -7,6 +7,7 @@ import { Link, useRouter } from "@/i18n/navigation";
 import { listNameMaxLength } from "@/lib/user-lists";
 import { AccountActionError, createUserList, deleteUserList, fetchUserLists, setInUserList } from "./account-actions";
 import { useAnnounce } from "./list-status";
+import { movieControl, movieControlOn } from "./movie-control";
 
 type Translate = ReturnType<typeof useTranslations<"Lists">>;
 
@@ -118,8 +119,8 @@ export function MovieUserLists({ movieId }: { movieId: number }) {
   }
 
   return (
-    <section aria-labelledby="user-lists-title" className="flex flex-col gap-3">
-      <h2 id="user-lists-title" className="text-small font-semibold uppercase tracking-wide text-ink-muted">
+    <section aria-labelledby="user-lists-title" className="flex flex-col gap-2">
+      <h2 id="user-lists-title" className="sr-only">
         {t("title")}
       </h2>
       {isPending ? (
@@ -131,8 +132,7 @@ export function MovieUserLists({ movieId }: { movieId: number }) {
           {/* Lists are made on "Le tue liste": here only the film goes in or out. */}
           {lists.length ? (
             <>
-              <p className="text-small text-ink-muted">{t("movieHint")}</p>
-              <ul className="flex flex-wrap gap-2">
+              <ul className="grid grid-cols-2 gap-2">
                 {lists.map((list) => (
                   <li key={list.id}>
                     <button
@@ -140,10 +140,13 @@ export function MovieUserLists({ movieId }: { movieId: number }) {
                       aria-pressed={list.hasMovie === true}
                       disabled={busy === list.id}
                       onClick={() => toggle(list.id, list.name, !list.hasMovie)}
-                      className="chip transition-transform aria-pressed:border-plum aria-pressed:bg-plum motion-safe:active:scale-95"
+                      className={`${movieControl} w-full ${list.hasMovie ? movieControlOn : ""}`}
                     >
-                      <span aria-hidden="true">{list.hasMovie ? "✓" : "+"}</span>
-                      {list.name}
+                      {/* A list mark, so a list reads as a list next to "Da vedere" and "Preferito". */}
+                      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="shrink-0">
+                        {list.hasMovie ? <path d="M4 7h11M4 12h8M4 17h6M14 16l2.5 2.5L21 13" /> : <path d="M4 7h11M4 12h11M4 17h7M18 14v6M15 17h6" />}
+                      </svg>
+                      <span className="truncate">{list.name}</span>
                     </button>
                   </li>
                 ))}
@@ -154,7 +157,7 @@ export function MovieUserLists({ movieId }: { movieId: number }) {
           )}
         </>
       )}
-      <p role="status" className={`min-h-5 text-small ${failed ? "text-amber" : "text-ink-muted"}`}>
+      <p role="status" className={message ? `text-small ${failed ? "text-amber" : "text-ink-muted"}` : "sr-only"}>
         {message}
       </p>
     </section>
