@@ -49,19 +49,13 @@ test("create a list, fill it from a film's page, empty it and delete it", async 
   await expect(page.getByRole("link", { name: /Halloween/ })).toBeVisible();
 });
 
-test("a new list from the film's page already holds the film", async ({ page }) => {
-  await login(page, "/it/list");
+test("lists are made only on Le tue liste, not on the film's page", async ({ page }) => {
+  await login(page);
   await page.goto("/it/movie/102");
   const lists = page.getByRole("region", { name: "Le tue liste" });
+  await expect(lists.getByRole("button", { name: "Halloween" })).toBeVisible();
   await expect(lists.getByLabel("Nome della nuova lista")).toHaveCount(0);
-  await lists.getByRole("button", { name: "Nuova lista" }).click();
-  await expect(lists.getByLabel("Nome della nuova lista")).toBeFocused();
-  await lists.getByLabel("Nome della nuova lista").fill("Primavera");
-  await lists.getByRole("button", { name: "Crea e aggiungi" }).click();
-  await expect(lists.getByRole("button", { name: "Primavera" })).toHaveAttribute("aria-pressed", "true");
-  await expect(lists.getByLabel("Nome della nuova lista")).toHaveCount(0);
-  await page.goto("/it/lists");
-  await expect(page.getByRole("link", { name: /Primavera/ })).toContainText("1 film");
+  await expect(lists.getByRole("button", { name: /Nuova lista|Crea/ })).toHaveCount(0);
 });
 
 test("an unknown list is not found", async ({ page }) => {

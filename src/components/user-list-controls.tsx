@@ -3,7 +3,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import { useId, useState, useTransition } from "react";
-import { useRouter } from "@/i18n/navigation";
+import { Link, useRouter } from "@/i18n/navigation";
 import { listNameMaxLength } from "@/lib/user-lists";
 import { AccountActionError, createUserList, deleteUserList, fetchUserLists, setInUserList } from "./account-actions";
 import { useAnnounce } from "./list-status";
@@ -17,7 +17,7 @@ function problem(t: Translate, error: unknown) {
 }
 
 /** A name field and a button, for a new list. */
-function NewListForm({ label, onCreate, autoFocus = false }: { label: string; onCreate: (name: string) => Promise<void>; autoFocus?: boolean }) {
+function NewListForm({ label, onCreate }: { label: string; onCreate: (name: string) => Promise<void> }) {
   const t = useTranslations("Lists");
   const id = useId();
   const [name, setName] = useState("");
@@ -46,7 +46,6 @@ function NewListForm({ label, onCreate, autoFocus = false }: { label: string; on
           value={name}
           onChange={(event) => setName(event.target.value)}
           maxLength={listNameMaxLength}
-          autoFocus={autoFocus}
           required
           enterKeyHint="done"
           className="min-h-11 rounded-control border border-border-strong bg-bg px-3 text-ink"
@@ -90,19 +89,16 @@ export function CreateListForm() {
 
 /**
  * Movie page: the user's lists as toggles, pressed when the film is in the list. A tap changes it at once
- * and goes back if TMDB refuses; a new list can be made here, with the film already in it.
+ * and goes back if TMDB refuses. New lists are made only on "Le tue liste" (user's choice, 2026-12-14).
  */
 export function MovieUserLists({ movieId }: { movieId: number }) {
   const t = useTranslations("Lists");
-  const locale = useLocale();
   const client = useQueryClient();
   const key = ["user-lists", movieId];
   const { data: lists, isPending, isError } = useQuery({ queryKey: key, queryFn: () => fetchUserLists(movieId), staleTime: 0 });
   const [message, setMessage] = useState("");
   const [failed, setFailed] = useState(false);
   const [busy, setBusy] = useState<number | null>(null);
-  // The form for a new list stays closed until asked for: most of the time a tap on a list is enough.
-  const [creating, setCreating] = useState(false);
 
   async function toggle(listId: number, name: string, present: boolean) {
     setBusy(listId);
@@ -132,59 +128,30 @@ export function MovieUserLists({ movieId }: { movieId: number }) {
         <p className="text-small text-ink-muted">{t("unavailable")}</p>
       ) : (
         <>
-          {lists.length ? <p className="text-small text-ink-muted">{t("movieHint")}</p> : null}
-          <ul className="flex flex-wrap gap-2">
-            {lists.map((list) => (
-              <li key={list.id}>
-                <button
-                  type="button"
-                  aria-pressed={list.hasMovie === true}
-                  disabled={busy === list.id}
-                  onClick={() => toggle(list.id, list.name, !list.hasMovie)}
-                  className="chip transition-transform aria-pressed:border-plum aria-pressed:bg-plum motion-safe:active:scale-95"
-                >
-                  <span aria-hidden="true">{list.hasMovie ? "✓" : "+"}</span>
-                  {list.name}
-                </button>
-              </li>
-            ))}
-            {creating ? null : (
-              <li>
-                <button
-                  type="button"
-                  aria-expanded={false}
-                  onClick={() => setCreating(true)}
-                  className="chip border-dashed text-ink-muted transition-transform motion-safe:active:scale-95"
-                >
-                  <span aria-hidden="true">＋</span>
-                  {t("newList")}
-                </button>
-              </li>
-            )}
-          </ul>
-          {creating ? (
-            <div className="flex flex-col gap-2">
-              <NewListForm
-                autoFocus
-                label={t("createAndAdd")}
-                onCreate={async (name) => {
-                  setFailed(false);
-                  try {
-                    const list = await createUserList(name, locale, movieId);
-                    client.setQueryData<typeof lists>(key, (old) => [...(old ?? []), list]);
-                    setMessage(t("added", { name }));
-                    setCreating(false);
-                  } catch (cause) {
-                    setFailed(true);
-                    setMessage(problem(t, cause));
-                  }
-                }}
-              />
-              <button type="button" onClick={() => setCreating(false)} className="self-start text-small text-fuchsia underline">
-                {t("cancel")}
-              </button>
-            </div>
-          ) : null}
+          {/* Lists are made on "Le tue liste": here only the film goes in or out. */}
+          {lists.length ? (
+            <>
+              <p className="text-small text-ink-muted">{t("movieHint")}</p>
+              <ul className="flex flex-wrap gap-2">
+                {lists.map((list) => (
+                  <li key={list.id}>
+                    <button
+                      type="button"
+                      aria-pressed={list.hasMovie === true}
+                      disabled={busy === list.id}
+                      onClick={() => toggle(list.id, list.name, !list.hasMovie)}
+                      className="chip transition-transform aria-pressed:border-plum aria-pressed:bg-plum motion-safe:active:scale-95"
+                    >
+                      <span aria-hidden="true">{list.hasMovie ? "✓" : "+"}</span>
+                      {list.name}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </>
+          ) : (
+            <p className="text-small text-ink-muted">{t.rich("noListsYet", { link: (chunks) => <Link href="/lists">{chunks}</Link> })}</p>
+          )}
         </>
       )}
       <p role="status" className={`min-h-5 text-small ${failed ? "text-amber" : "text-ink-muted"}`}>

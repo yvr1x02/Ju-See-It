@@ -366,7 +366,6 @@
     "count": "{count, plural, =0 {Vuota} one {# film} other {# film}}",
     "newLabel": "Nome della nuova lista",
     "create": "Crea lista",
-    "createAndAdd": "Crea e aggiungi",
     "back": "Tutte le tue liste",
     "delete": "Elimina la lista",
     "confirmDelete": "Eliminare «{name}» dal tuo account TMDB? Non si può annullare.",
@@ -384,6 +383,6 @@
     "errorRateLimit": "TMDB chiede di rallentare: riprova tra qualche secondo.",
     "errorAction": "La modifica non è riuscita. Riprova.",
     "listLabel": "Lista {name}",
-    "newList": "Nuova lista"
+    "noListsYet": "Non hai ancora liste tue: <link>creane una in Le tue liste</link>."
   }
 }

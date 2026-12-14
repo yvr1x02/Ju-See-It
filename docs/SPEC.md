@@ -107,7 +107,7 @@ Il cuore del progetto.
 - **Filtro per piattaforma:** "Da vedere su Netflix", per scegliere dalla watchlist cosa si può vedere subito.
 - Ordine: aggiunti di recente, voto, anno, durata.
 - Azioni sulla card: voto, preferito, togli; card che escono dalla lista con focus e annuncio come in Anime Tracker.
-- **Le tue liste** (richiesta del 2026-12-14): liste con un nome scelto dall'utente ("Halloween", "Da vedere con Julia"), salvate come liste v3 sul suo account TMDB, mai copiate qui. `/[lang]/lists` le elenca e ne crea di nuove; `/[lang]/lists/[id]` mostra i film, li toglie ed elimina la lista dopo una conferma nella pagina. Nella pagina del film ogni lista è un tasto premuto se il film c'è; da lì si crea anche una lista nuova con il film già dentro. Solo film: le serie di una lista fatta su TMDB non compaiono.
+- **Le tue liste** (richiesta del 2026-12-14): liste con un nome scelto dall'utente ("Halloween", "Da vedere con Julia"), salvate come liste v3 sul suo account TMDB, mai copiate qui. `/[lang]/lists` le elenca e ne crea di nuove; `/[lang]/lists/[id]` mostra i film, li toglie ed elimina la lista dopo una conferma nella pagina. Nella pagina del film ogni lista è un tasto premuto se il film c'è; le liste si creano solo da "Le tue liste" (scelta dell'utente, 2026-12-14). Solo film: le serie di una lista fatta su TMDB non compaiono.
 
 ### 7. Uscite in Italia (`/[lang]/releases`) — fatta in M5
 
