@@ -54,6 +54,10 @@
     "originalTitle": "Titolo originale: {title}",
     "votes": "{count, plural, one {su # voto} other {su # voti}}",
     "directedBy": "Regia di",
+    "trailerOf": "Trailer di {title}",
+    "closeTrailer": "Chiudi il trailer",
+    "openOnYoutube": "Apri su YouTube",
+    "trailerIn": "in {language}",
     "trailer": "Guarda il trailer",
     "newTab": "(si apre in una nuova scheda)",
     "release": {

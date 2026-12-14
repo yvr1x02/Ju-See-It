@@ -114,7 +114,7 @@ const movies = {
     cast: [[202, "Il capotreno"]],
     release_dates: { US: [{ type: 3, certification: "R", release_date: "1994-10-21T00:00:00.000Z" }] },
     providers: { IT: { flatrate: offer(8), free: offer(35) } },
-    videos: [],
+    videos: [{ site: "YouTube", key: "fake-october", type: "Trailer", official: true, iso_639_1: "en" }],
     recommendations: [101],
   },
 };
@@ -433,7 +433,8 @@ function route(url) {
       case "/keywords":
         return { id, keywords: keywords[id] ?? [] };
       case "/videos":
-        return { id, results: movie.videos };
+        // Like TMDB: only the videos in the asked language.
+        return { id, results: movie.videos.filter((video) => video.iso_639_1 === language.slice(0, 2)) };
       case "/release_dates":
         return { id, results: Object.entries(movie.release_dates).map(([iso_3166_1, release_dates]) => ({ iso_3166_1, release_dates })) };
       case "/watch/providers":
