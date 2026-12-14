@@ -116,9 +116,11 @@ Esito del 2026-12-13:
 
 Esito del 2026-12-14:
 
+- **Meno scritte** (richiesta dell'utente: l'app è un suo promemoria): tolto il footer; avviso TMDB e credito JustWatch solo nella sezione "Crediti" delle Preferenze; tolte la riga JustWatch e "aggiornati ogni qualche ora" dal riquadro Dove vederlo, quella delle Statistiche e la nota sul cookie delle Preferenze.
+
 - **Errori e attese:** la pagina d'errore offre "Riprova" e "Torna alla Home"; la pagina non trovata porta alla Ricerca o alla Home; niente `loading.tsx` generale: farebbe partire la pagina prima di sapere se il film esiste, e un film inesistente risponderebbe 200 invece di 404 (le Statistiche hanno la loro attesa); `global-error.tsx` per quando non si carica neanche il layout.
 - **README** con cosa fa l'app e gli screenshot (telefono e desktop, dati dei test) in `docs/screenshots/`.
-- **Aperti:** il logo TMDB nel footer (serve il file ufficiale da themoviedb.org, non raggiungibile da qui); la prova in produzione con il token vero, sull'anteprima di Vercel.
+- **Aperti:** il logo TMDB nei Crediti, se lo si vuole (serve il file ufficiale da themoviedb.org, non raggiungibile da qui); la prova in produzione con il token vero, sull'anteprima di Vercel.
 
 ## Dopo la v1
 

@@ -43,4 +43,4 @@ I comandi di lint, tipi e test sono in [CLAUDE.md](CLAUDE.md#comandi). I test en
 
 ---
 
-This product uses the TMDB API but is not endorsed or certified by TMDB. Dati sulle piattaforme forniti da [JustWatch](https://www.justwatch.com). Nessun uso commerciale.
+This product uses the TMDB API but is not endorsed or certified by TMDB. Dati sulle piattaforme forniti da [JustWatch](https://www.justwatch.com).

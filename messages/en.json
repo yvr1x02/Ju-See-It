@@ -15,12 +15,6 @@
     "navReleases": "Releases",
     "navStats": "Stats"
   },
-  "Footer": {
-    "unofficial": "Ju saw it? is an unofficial TMDB client, not affiliated with TMDB.",
-    "tmdbNotice": "This product uses the TMDB API but is not endorsed or certified by TMDB.",
-    "providers": "Streaming data provided by JustWatch.",
-    "noCommercial": "No commercial use."
-  },
   "Home": {
     "greeting": {
       "plain": "{part, select, morning {Good morning} afternoon {Good afternoon} evening {Good evening} other {Hello}}",
@@ -143,9 +137,7 @@
     "mine": "{name} (yours)",
     "watchPage": "All offers on TMDB",
     "newTab": "(opens in a new tab)",
-    "choosePlatforms": "<link>Choose your platforms</link> to see them first.",
-    "attribution": "Streaming data provided by JustWatch.",
-    "freshness": "Updated every few hours."
+    "choosePlatforms": "<link>Choose your platforms</link> to see them first."
   },
   "Search": {
     "title": "Search",
@@ -183,10 +175,11 @@
     "platforms": "Your platforms in {country}",
     "platformsHint": "{count, plural, =0 {No platforms chosen.} one {# platform chosen.} other {# platforms chosen.}}",
     "savePlatforms": "Save platforms",
-    "privacy": "These preferences stay in a cookie in your browser and are not sent to anyone.",
     "accountTitle": "Account and language",
     "tmdbAccount": "TMDB account",
-    "language": "Language"
+    "language": "Language",
+    "creditsTitle": "Credits",
+    "providers": "Platform data provided by JustWatch."
   },
   "Account": {
     "login": "Sign in with TMDB",
@@ -355,7 +348,6 @@
     "platforms": "Your watchlist by platform",
     "platformsIntro": "How many films to watch each platform includes in its subscription in Italy: to see which one is worth it.",
     "noPlatforms": "No film of the watchlist is on a subscription in Italy.",
-    "yours": "{name} (yours)",
-    "justWatch": "Platform data provided by JustWatch."
+    "yours": "{name} (yours)"
   }
 }

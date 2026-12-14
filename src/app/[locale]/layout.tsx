@@ -8,7 +8,6 @@ import { BottomNav, HeaderNav } from "@/components/site-nav";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { QueryProvider } from "@/components/query-provider";
 import { QuickSearch } from "@/components/quick-search";
-import { SiteFooter } from "@/components/site-footer";
 import { Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import "../globals.css";
@@ -78,7 +77,6 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
           <main id="content" tabIndex={-1} className="mx-auto w-full max-w-7xl flex-1 px-5 pt-8 pb-10 outline-none sm:px-8 sm:pt-10">
             {children}
           </main>
-          <SiteFooter />
           <BottomNav />
           </QueryProvider>
         </NextIntlClientProvider>

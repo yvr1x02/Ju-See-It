@@ -15,12 +15,6 @@
     "navReleases": "Premiery",
     "navStats": "Statystyki"
   },
-  "Footer": {
-    "unofficial": "Ju saw it? to nieoficjalny klient TMDB, niepowiązany z TMDB.",
-    "tmdbNotice": "This product uses the TMDB API but is not endorsed or certified by TMDB.",
-    "providers": "Dane o platformach dostarcza JustWatch.",
-    "noCommercial": "Bez użytku komercyjnego."
-  },
   "Home": {
     "greeting": {
       "plain": "{part, select, morning {Dzień dobry} afternoon {Dzień dobry} evening {Dobry wieczór} other {Cześć}}",
@@ -143,9 +137,7 @@
     "mine": "{name} (Twoja)",
     "watchPage": "Wszystkie oferty na TMDB",
     "newTab": "(otwiera się w nowej karcie)",
-    "choosePlatforms": "<link>Wybierz swoje platformy</link>, aby widzieć je na początku.",
-    "attribution": "Dane o platformach dostarcza JustWatch.",
-    "freshness": "Aktualizowane co kilka godzin."
+    "choosePlatforms": "<link>Wybierz swoje platformy</link>, aby widzieć je na początku."
   },
   "Search": {
     "title": "Wyszukiwanie",
@@ -183,10 +175,11 @@
     "platforms": "Twoje platformy ({country})",
     "platformsHint": "{count, plural, =0 {Nie wybrano platform.} one {Wybrano # platformę.} few {Wybrano # platformy.} many {Wybrano # platform.} other {Wybrano # platformy.}}",
     "savePlatforms": "Zapisz platformy",
-    "privacy": "Te ustawienia zostają w pliku cookie w Twojej przeglądarce i nie są nikomu wysyłane.",
     "accountTitle": "Konto i język",
     "tmdbAccount": "Konto TMDB",
-    "language": "Język"
+    "language": "Język",
+    "creditsTitle": "Podziękowania",
+    "providers": "Dane o platformach dostarcza JustWatch."
   },
   "Account": {
     "login": "Zaloguj się przez TMDB",
@@ -355,7 +348,6 @@
     "platforms": "Twoja lista do obejrzenia według platform",
     "platformsIntro": "Ile filmów do obejrzenia ma każda platforma w abonamencie we Włoszech: żeby wiedzieć, która się opłaca.",
     "noPlatforms": "Żaden film z listy nie jest w abonamencie we Włoszech.",
-    "yours": "{name} (twoja)",
-    "justWatch": "Dane o platformach dostarcza JustWatch."
+    "yours": "{name} (twoja)"
   }
 }

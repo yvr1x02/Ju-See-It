@@ -163,7 +163,6 @@ async function UserStatsView({ session, locale }: { session: Session; locale: Lo
         ) : (
           <p className="text-ink-muted">{t("noPlatforms")}</p>
         )}
-        <p className="text-small text-ink-muted">{t("justWatch")}</p>
       </Section>
     </div>
   );

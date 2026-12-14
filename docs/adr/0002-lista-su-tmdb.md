@@ -20,7 +20,7 @@ Scelta dell'utente del 2026-12-11: **account TMDB**.
 - La lista dell'utente esiste solo sul suo account TMDB: **watchlist** ("Da vedere"), **voti** ("Visto", con il voto da 0,5 a 10) e **preferiti** ("Preferito"). L'app la mostra e la modifica, senza copie sul server o nel browser, oltre alla cache temporanea delle risposte.
 - **Login** con l'autenticazione utente di TMDB, gestita dal server Next.js. Il token resta in un cookie `__Host-` `HttpOnly`, `Secure`, `SameSite=Lax`; non arriva mai al JavaScript della pagina, agli indirizzi o ai log. Le modifiche passano da Route Handler che controllano l'`Origin`, come in Anime Tracker.
 - **Preferenze dell'app** (piattaforme possedute, paese, lingua) non sono dati di TMDB: stanno in cookie normali, anche senza login.
-- **Attribuzione** su ogni pagina: "This product uses the TMDB API but is not endorsed or certified by TMDB", con il logo TMDB approvato. Dove compaiono le piattaforme: "Dati sulle piattaforme forniti da JustWatch".
+- **Attribuzione:** "This product uses the TMDB API but is not endorsed or certified by TMDB" e "Dati sulle piattaforme forniti da JustWatch". Dal 2026-12-14 (scelta dell'utente: app personale) stanno una volta sola nella sezione "Crediti" delle Preferenze, che la FAQ di TMDB ammette ("About" o "Credits"), invece che in un footer su ogni pagina.
 - **Nessun uso commerciale**, condizione per l'uso gratuito dell'API.
 
 ## Da verificare in M2, sulle API vere
