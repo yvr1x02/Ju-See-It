@@ -89,7 +89,7 @@ Il cuore del progetto.
 - **Le tue piattaforme vengono prima** e sono evidenziate: "Incluso nel tuo abbonamento a Netflix".
 - **Niente in streaming:** "In Italia non è disponibile in streaming." Se il film è al cinema o esce a breve, lo dice con la data.
 - **Link:** TMDB non dà i link diretti alle piattaforme. Il pulsante "Vedi dove guardarlo" porta alla pagina di TMDB con i link veri, in una nuova scheda annunciata.
-- **Attribuzione obbligatoria:** "Dati sulle piattaforme forniti da JustWatch", con link.
+- **Attribuzione:** "Dati sulle piattaforme forniti da JustWatch", con link, nei Crediti delle Preferenze (dal 2026-12-14).
 - **Freschezza:** cache lato server di 6 ore, con "Aggiornato alle 18:00" come il componente di freschezza di Anime Tracker. Le disponibilità cambiano: la pagina lo dice.
 
 ### 5. Persona (`/[lang]/person/[id]`)
@@ -164,7 +164,7 @@ Calcolate dalla lista dei Visti.
 - **Selettore della lingua:** un menu a tendina nell'header (pulsante con la lingua attuale, elenco di link), che si chiude con Esc o uscendo con il focus (decisione del 2026-12-11).
 - Interfaccia in italiano, inglese, polacco e spagnolo, con i testi in file di traduzione per lingua (nessun testo scritto nei componenti); date, orari, numeri e durate formattati con `Intl` nella lingua scelta. Codice, file e identificatori in inglese; documentazione in italiano. Le route restano in inglese sotto il prefisso della lingua (`/it/movie/[id]`), perché sono condivise da quattro lingue (cambia la regola di Anime Tracker).
 - I test e2e e axe girano almeno in italiano e in polacco (le parole più lunghe mettono alla prova il layout a 320px).
-- **Attribuzioni** su ogni pagina: "This product uses the TMDB API but is not endorsed or certified by TMDB" con il logo TMDB approvato, e "Dati sulle piattaforme forniti da JustWatch" dove compaiono le piattaforme.
+- **Attribuzioni** (dal 2026-12-14, scelta dell'utente): niente footer; l'avviso TMDB e il credito a JustWatch stanno nella sezione "Crediti" delle Preferenze.
 - Immagini (locandine, foto, loghi) dagli URL di TMDB, mai nel repository.
 - Rispetto dei limiti di TMDB (circa 40 richieste al secondo per IP): cache lato server per i dati uguali per tutti, niente polling, 429 gestiti, ricerca con attesa tra un tasto e l'altro.
 - Accessibilità WCAG 2.2 AA, controlli axe su ogni pagina, come in Anime Tracker.

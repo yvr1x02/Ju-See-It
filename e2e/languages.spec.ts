@@ -53,12 +53,14 @@ test("TMDB data arrives in the interface language", async ({ page }) => {
   await expect(page.getByRole("link", { name: "Fantascienza" })).toBeVisible();
 });
 
-test("every page shows the TMDB and JustWatch attributions", async ({ page }) => {
-  for (const path of ["/it", "/en", "/pl", "/es"]) {
+test("the TMDB and JustWatch credits are in the Preferences, with no footer", async ({ page }) => {
+  await page.goto("/it");
+  await expect(page.getByRole("contentinfo")).toHaveCount(0);
+  for (const path of ["/it/settings", "/en/settings", "/pl/settings", "/es/settings"]) {
     await page.goto(path);
-    const footer = page.getByRole("contentinfo");
-    await expect(footer).toContainText("This product uses the TMDB API but is not endorsed or certified by TMDB.");
-    await expect(footer.getByRole("link", { name: /JustWatch/ })).toBeVisible();
+    const credits = page.locator("section", { has: page.locator("#credits-title") });
+    await expect(credits).toContainText("This product uses the TMDB API but is not endorsed or certified by TMDB.");
+    await expect(credits.getByRole("link", { name: /JustWatch/ })).toBeVisible();
   }
 });
 

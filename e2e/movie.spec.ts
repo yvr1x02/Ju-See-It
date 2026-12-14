@@ -11,7 +11,6 @@ test.describe("movie page", () => {
     const where = page.getByRole("region", { name: "Dove vederlo in Italia" });
     await expect(where.getByRole("heading", { name: "In abbonamento" })).toBeVisible();
     await expect(where.getByRole("listitem")).toHaveText(["NNetflix", "DDisney Plus", "AApple TV", "AApple TV"]);
-    await expect(where.getByText("Dati sulle piattaforme forniti da JustWatch.")).toBeVisible();
     await expect(where.getByRole("link", { name: /Tutte le offerte su TMDB/ })).toHaveAttribute(
       "href",
       "https://www.themoviedb.org/movie/101/watch?locale=IT",

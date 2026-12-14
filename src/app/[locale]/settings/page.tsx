@@ -92,7 +92,19 @@ export default async function SettingsPage({ params, searchParams }: PageProps<"
           </button>
         </div>
       </form>
-      <p className="text-small text-ink-muted">{t("privacy")}</p>
+      {/* TMDB asks for its notice in an "About" or "Credits" section (its FAQ): here, once, instead of a footer
+          on every page (user's choice, 2026-12-14). JustWatch is credited here too, for the platform data. */}
+      <section aria-labelledby="credits-title" className="flex flex-col gap-1 text-small text-ink-muted">
+        <h2 id="credits-title" className="font-semibold text-ink">
+          {t("creditsTitle")}
+        </h2>
+        <p lang="en">
+          <a href="https://www.themoviedb.org">TMDB</a> · This product uses the TMDB API but is not endorsed or certified by TMDB.
+        </p>
+        <p>
+          <a href="https://www.justwatch.com">{t("providers")}</a>
+        </p>
+      </section>
     </div>
   );
 }

@@ -72,9 +72,6 @@ export async function WhereToWatch({
             })}
           </p>
         ) : null}
-        <p>
-          {t("attribution")} {t("freshness")}
-        </p>
       </div>
     </section>
   );

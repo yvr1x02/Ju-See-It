@@ -35,7 +35,6 @@ test.describe("stats", () => {
     const platforms = page.getByRole("region", { name: "La tua watchlist per piattaforma" });
     await expect(platforms.getByRole("listitem")).toHaveCount(2);
     await expect(platforms.getByRole("listitem").first()).toContainText("Disney Plus");
-    await expect(platforms).toContainText("Dati sulle piattaforme forniti da JustWatch");
 
     // The page with the numbers passes axe too, on a phone and wide (the accessibility suite sees it without login).
     for (const width of [390, 1280]) {
