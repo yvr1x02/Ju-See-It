@@ -2,6 +2,7 @@ import "server-only";
 import { genderOf, type Gender } from "@/lib/filmography";
 import { tmdbLanguage, type Locale } from "@/lib/locales";
 import { certificationFor, releasesFor, trailerFor, type Release, type Trailer } from "@/lib/movie-facts";
+import { sagaInOrder } from "@/lib/saga";
 import type { RawCountryProviders } from "@/lib/watch-providers";
 import { cacheFor, tmdbClient, TmdbNotFoundError, unwrap } from "./client";
 import { compact, toMovieSummary, type MovieSummary } from "./types";
@@ -118,4 +119,18 @@ export async function getSubscriptionProviders(id: number, region: string): Prom
       ? [{ id: provider.provider_id, name: provider.provider_name, logoPath: provider.logo_path ?? null }]
       : [],
   );
+}
+
+export type Saga = { id: number; name: string; parts: MovieSummary[] };
+
+/** The films of a saga (a TMDB "collection"), in release order. Shared cache, 7 days (ADR-0003). */
+export async function getSaga(id: number, locale: Locale): Promise<Saga> {
+  const data = unwrap(
+    await tmdbClient(cacheFor.sevenDays).GET("/3/collection/{collection_id}", {
+      params: { path: { collection_id: id }, query: { language: tmdbLanguage[locale] } },
+    }),
+    "la saga",
+  );
+  const parts = compact((data.parts ?? []).map((part) => toMovieSummary(part)));
+  return { id, name: data.name ?? "", parts: sagaInOrder(parts) };
 }

@@ -58,6 +58,7 @@ const daysFromNow = (days) => new Date(Date.now() + days * 24 * 60 * 60 * 1000).
 const movies = {
   101: {
     id: 101,
+    collection: 901,
     title: { "it-IT": "La stella del mattino", "en-US": "The Morning Star" },
     original_title: "La stella del mattino",
     overview: { "it-IT": "Una cartografa rientra a Trieste dopo vent'anni.", "en-US": "A mapmaker returns to Trieste after twenty years." },
@@ -102,6 +103,7 @@ const movies = {
   },
   103: {
     id: 103,
+    collection: 901,
     title: { "it-IT": "Notte d'ottobre", "en-US": "October Night" },
     original_title: "October Night",
     overview: { "en-US": "A night train, a missing letter." },
@@ -161,6 +163,11 @@ const popularity = { 101: 80, 102: 5, 103: 60, 104: 30, 105: 20 };
 
 // Keywords: "psychological thriller" makes Notte d'ottobre psychological (search, Stasera); the rest is noise
 // that the app must drop.
+// One saga ("collection" in TMDB), with two of the films above.
+const collections = {
+  901: { name: { "it-IT": "La saga della notte", "en-US": "The Night Saga" }, parts: [101, 103] },
+};
+
 const keywords = {
   101: [
     { id: 818, name: "based on novel or book" },
@@ -463,7 +470,7 @@ function route(url) {
           ...((params.get("append_to_response") ?? "").split(",").includes("credits") ? { credits: movieCredits(movie) } : {}),
           vote_count: movie.vote_count,
           genres: movie.genres.map((genreId) => ({ id: genreId, name: (genreNames[language] ?? genreNames["en-US"])[genreId - 1] })),
-          belongs_to_collection: null,
+          belongs_to_collection: movie.collection ? { id: movie.collection, name: collections[movie.collection].name[language] ?? collections[movie.collection].name["en-US"] } : null,
         };
       case "/credits":
         return { id, ...movieCredits(movie) };
@@ -486,6 +493,14 @@ function route(url) {
       default:
         return null;
     }
+  }
+
+  match = path.match(/^\/3\/collection\/(\d+)$/);
+  if (match) {
+    const collection = collections[match[1]];
+    if (!collection) return null;
+    // TMDB's order is not always the release order: the newer film comes first here on purpose.
+    return { id: Number(match[1]), name: collection.name[language] ?? collection.name["en-US"], parts: collection.parts.map((id) => movieSummary(movies[id], language)) };
   }
 
   match = path.match(/^\/3\/person\/(\d+)(\/movie_credits)?$/);

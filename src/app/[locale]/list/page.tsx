@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { ListRemoveButton } from "@/components/list-remove-button";
+import { EmptyState } from "@/components/empty-state";
 import { ListStatus } from "@/components/list-status";
 import { ListTabs } from "@/components/list-tabs";
 import { MovieCard, MovieGrid } from "@/components/movie-card";
@@ -223,12 +224,11 @@ async function RatingFilter({ query, href }: { query: ListQuery; href: (next: Pa
 async function EmptyList({ tab, filtered }: { tab: ListTab; filtered: boolean }) {
   const t = await getTranslations("List");
   return (
-    <div className="flex flex-col gap-2 rounded-card border border-border bg-surface p-5">
-      <p>{filtered ? t("emptyBucket") : t(`empty.${tab}`)}</p>
-      <p className="text-ink-muted">
-        <Link href="/search">{t("goSearch")}</Link>
-      </p>
-    </div>
+    <EmptyState title={filtered ? t("emptyBucket") : t(`empty.${tab}`)}>
+      <Link href="/search" className="btn btn-primary">
+        {t("goSearch")}
+      </Link>
+    </EmptyState>
   );
 }
 

@@ -19,10 +19,13 @@ import { getAccountStates } from "@/lib/tmdb/account";
 import { MovieActions } from "@/components/movie-actions";
 import { MovieUserLists } from "@/components/user-list-controls";
 import { TmdbNotFoundError } from "@/lib/tmdb/client";
-import { getMovie, tmdbWatchPage, type MovieDetails } from "@/lib/tmdb/movie";
+import { getMovie, getSaga, tmdbWatchPage, type MovieDetails, type Saga } from "@/lib/tmdb/movie";
 import { tmdbImage } from "@/lib/tmdb/images";
 import { getCountries } from "@/lib/tmdb/providers";
 import { groupProviders } from "@/lib/watch-providers";
+
+/** How many films of a saga are checked for "seen": one request each (ADR-0003). */
+const sagaSeenLimit = 12;
 
 function movieId(raw: string): number {
   const id = Number(raw);
@@ -57,10 +60,27 @@ export default async function MoviePage({ params }: PageProps<"/[locale]/movie/[
     return <TmdbProblem error={error} />;
   }
   const session = await getSession();
-  const [countries, states] = await Promise.all([
+  const [countries, states, saga] = await Promise.all([
     getCountries(locale).catch(() => []),
     session ? getAccountStates(session, movie.id).catch(() => null) : null,
+    // A saga with only this film tells nothing: it is shown from two films up.
+    movie.collection
+      ? getSaga(movie.collection.id, locale)
+          .then((found): Saga | null => (found.parts.length > 1 ? found : null))
+          .catch(() => null)
+      : null,
   ]);
+  // Which films of the saga the user has seen (voted): one request each, for the user only, never cached.
+  const sagaSeen = new Set<number>();
+  if (session && saga) {
+    const others = saga.parts.filter((part) => part.id !== movie.id).slice(0, sagaSeenLimit);
+    const seen = await Promise.all(others.map((part) => getAccountStates(session, part.id).catch(() => null)));
+    others.forEach((part, index) => {
+      if (seen[index]?.rating != null) sagaSeen.add(part.id);
+    });
+    if (states?.rating != null) sagaSeen.add(movie.id);
+  }
+  const sagaPosition = saga ? saga.parts.findIndex((part) => part.id === movie.id) + 1 : 0;
   const login = `/api/auth/login?${new URLSearchParams({ locale, next: `/${locale}/movie/${movie.id}` })}`;
   const countryName = countries.find((country) => country.code === region)?.name ?? region;
 
@@ -133,6 +153,13 @@ export default async function MoviePage({ params }: PageProps<"/[locale]/movie/[
                   .map((provider) => provider.name)
                   .join(", "),
               })}
+            </a>
+          ) : null}
+          {saga ? (
+            // The saga said up top, linked to its films further down.
+            <a href="#saga-title" className="self-start text-small font-semibold text-ink">
+              {t("collection", { name: saga.name })}
+              {sagaPosition ? <span className="font-normal text-ink-muted"> · {t("sagaChapter", { position: sagaPosition, total: saga.parts.length })}</span> : null}
             </a>
           ) : null}
           {movie.directors.length ? (
@@ -250,8 +277,24 @@ export default async function MoviePage({ params }: PageProps<"/[locale]/movie/[
         </section>
       ) : null}
 
-      {movie.collection ? (
-        <p className="text-ink-muted">{t("collection", { name: movie.collection.name })}</p>
+      {saga ? (
+        <section aria-labelledby="saga-title" className="flex scroll-mt-20 flex-col gap-4">
+          <div className="flex flex-col gap-1">
+            <h2 id="saga-title" className="font-display text-h2 font-semibold">
+              {t("sagaTitle")}
+            </h2>
+            <p className="text-ink-muted">{saga.name}</p>
+          </div>
+          <MovieRow label={saga.name}>
+            {saga.parts.map((part) => (
+              <MovieCard
+                key={part.id}
+                movie={part}
+                note={part.id === movie.id ? t("sagaThis") : sagaSeen.has(part.id) ? `✓ ${t("sagaSeen")}` : undefined}
+              />
+            ))}
+          </MovieRow>
+        </section>
       ) : null}
 
 
