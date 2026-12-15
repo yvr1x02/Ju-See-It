@@ -19,6 +19,8 @@ import { getSession } from "@/lib/session-server";
 import { getAccountStates } from "@/lib/tmdb/account";
 import { MovieActions } from "@/components/movie-actions";
 import { MovieUserLists } from "@/components/user-list-controls";
+import { MovieSharedLists } from "@/components/shared-list-controls";
+import { isDatabaseConfigured } from "@/lib/db/client";
 import { TmdbNotFoundError } from "@/lib/tmdb/client";
 import { getMovie, getSaga, tmdbWatchPage, type MovieDetails, type Saga } from "@/lib/tmdb/movie";
 import { tmdbImage } from "@/lib/tmdb/images";
@@ -201,10 +203,11 @@ export default async function MoviePage({ params }: PageProps<"/[locale]/movie/[
               }
             />
           ) : null}
-          {/* Da vedere, Preferito, the vote and the user's lists: one group of controls with one look. */}
+          {/* Da vedere, Preferito, the vote, the user's lists and the shared ones: one group of controls with one look. */}
           <div className="flex flex-col gap-2">
             <MovieActions movieId={movie.id} title={movie.title} initial={states} loggedIn={session !== null} loginHref={login} />
             {session ? <MovieUserLists movieId={movie.id} /> : null}
+            {session && isDatabaseConfigured() ? <MovieSharedLists movieId={movie.id} /> : null}
           </div>
           {movie.releases.length ? (
             // Facts, not controls: plain lines with a calendar mark, so they don't look like buttons.

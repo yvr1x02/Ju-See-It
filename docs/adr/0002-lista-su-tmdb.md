@@ -1,6 +1,6 @@
 # ADR-0002 — La lista vive sull'account TMDB
 
-**Stato:** accettato
+**Stato:** accettato; per le sole liste condivise vale [ADR-0005](0005-liste-condivise.md)
 **Data:** 2026-12-11
 
 ## Contesto
