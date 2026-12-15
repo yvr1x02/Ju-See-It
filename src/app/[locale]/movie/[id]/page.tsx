@@ -122,9 +122,11 @@ export default async function MoviePage({ params }: PageProps<"/[locale]/movie/[
           <div className="absolute inset-0 bg-gradient-to-b from-bg/10 via-bg/45 to-bg" />
         </div>
       ) : null}
-      {/* On the phone the poster stays small beside the title; actions and dates use the full width below. */}
-      <div className={`grid grid-cols-[6.5rem_minmax(0,1fr)] gap-x-4 gap-y-5 sm:grid-cols-[12rem_minmax(0,1fr)] sm:gap-x-8 md:grid-cols-[15rem_minmax(0,1fr)] ${backdrop ? "pt-36 sm:pt-56" : ""}`}>
-        <div className="md:row-span-2">
+      {/* On the phone only the title and the short facts sit beside the small poster; the tagline, where it streams,
+          when it ends, the director and the saga take the full width below, then the actions. From sm up they all
+          stay in the column beside the poster. */}
+      <div className={`grid grid-cols-[6.5rem_minmax(0,1fr)] gap-x-4 gap-y-4 sm:grid-rows-[auto_1fr_auto] md:grid-rows-[auto_auto_1fr] sm:grid-cols-[12rem_minmax(0,1fr)] sm:gap-x-8 md:grid-cols-[15rem_minmax(0,1fr)] ${backdrop ? "pt-28 sm:pt-56" : ""}`}>
+        <div className="sm:row-span-2 md:row-span-3">
           {viewerImages.length ? (
             <ImageViewer images={viewerImages} label={t("imagesOf", { title: movie.title })}>
               <Poster path={movie.posterPath} size="w500" alt={t("posterOf", { title: movie.title })} priority className="shadow-[0_12px_32px_rgb(0_0_0/0.6)]" />
@@ -133,33 +135,34 @@ export default async function MoviePage({ params }: PageProps<"/[locale]/movie/[
             <Poster path={movie.posterPath} size="w500" alt={t("posterOf", { title: movie.title })} priority className="shadow-[0_12px_32px_rgb(0_0_0/0.6)]" />
           )}
         </div>
-        <div className="flex min-w-0 flex-col gap-3 sm:gap-4">
-          <div className="flex flex-col gap-2">
-            <h1 className="font-display text-[clamp(1.75rem,7vw,var(--text-h1))] leading-tight font-bold">{movie.title}</h1>
-            {movie.originalTitle && movie.originalTitle !== movie.title ? (
-              <p className="text-ink-muted">{t("originalTitle", { title: movie.originalTitle })}</p>
+        {/* Beside the poster on the phone, its foot level with the poster's: title over facts, as on a film card. */}
+        <div className="flex min-w-0 flex-col gap-2 self-end sm:self-start">
+          <h1 className="font-display text-[clamp(1.5rem,6.5vw,var(--text-h1))] leading-tight font-bold">{movie.title}</h1>
+          {movie.originalTitle && movie.originalTitle !== movie.title ? (
+            <p className="text-small text-ink-muted sm:text-body">{t("originalTitle", { title: movie.originalTitle })}</p>
+          ) : null}
+          {/* The vote first, where the eye lands after the title, so it never ends alone on a line of its own;
+              then the facts, breaking between them, not inside a short one ("1 h" and "58 min" apart). */}
+          <p className="text-small text-ink-muted sm:text-body">
+            {movie.voteCount > 0 ? (
+              <>
+                <span className="font-semibold whitespace-nowrap text-amber">
+                  ★ {t("rating", { value: movie.voteAverage })}
+                </span>
+                <span className="sr-only"> {t("votes", { count: movie.voteCount })}</span>
+                {facts.length ? " · " : null}
+              </>
             ) : null}
-            {movie.tagline ? <p className="font-display text-xl italic text-ink-muted">{movie.tagline}</p> : null}
-          </div>
-          {/* The line breaks between facts, not inside a short one ("1 h" and "58 min" apart). */}
-          <p className="text-ink-muted">
             {facts.map((fact, index) => (
               <span key={index}>
                 {index > 0 ? " · " : ""}
                 <span className={fact.short ? "whitespace-nowrap" : undefined}>{fact.text}</span>
               </span>
             ))}
-            {movie.voteCount > 0 ? (
-              <>
-                {" · "}
-                <span className="font-semibold whitespace-nowrap text-amber">
-                  ★ {t("rating", { value: movie.voteAverage })}
-                </span>
-                <span className="sr-only"> {t("votes", { count: movie.voteCount })}</span>
-              </>
-            ) : null}
           </p>
-          {movie.runtime ? <EndsAt runtime={movie.runtime} /> : null}
+        </div>
+        <div className="col-span-2 flex min-w-0 flex-col gap-3 sm:col-span-1 sm:col-start-2 sm:gap-4">
+          {movie.tagline ? <p className="font-display text-lg italic text-ink-muted sm:text-xl">{movie.tagline}</p> : null}
           {groups.length ? (
             // The page's key fact, without scrolling: where it streams, linked to the full list below.
             <a href="#where-title" className="self-start font-semibold text-pistachio">
@@ -172,23 +175,29 @@ export default async function MoviePage({ params }: PageProps<"/[locale]/movie/[
               })}
             </a>
           ) : null}
-          {saga ? (
-            // The saga said up top, linked to its films further down.
-            <a href="#saga-title" className="self-start text-small font-semibold text-ink">
-              {t("collection", { name: saga.name })}
-              {sagaPosition ? <span className="font-normal text-ink-muted"> · {t("sagaChapter", { position: sagaPosition, total: saga.parts.length })}</span> : null}
-            </a>
-          ) : null}
-          {movie.directors.length ? (
-            <p>
-              {t("directedBy")}{" "}
-              {movie.directors.map((director, index) => (
-                <span key={director.id}>
-                  {index > 0 ? ", " : ""}
-                  <Link href={`/person/${director.id}`}>{director.name}</Link>
-                </span>
-              ))}
-            </p>
+          {/* When it ends if started now, who made it and where it belongs: small lines, one each. */}
+          {movie.runtime || movie.directors.length || saga ? (
+            <div className="flex flex-col gap-1.5 text-small">
+              {movie.runtime ? <EndsAt runtime={movie.runtime} /> : null}
+              {movie.directors.length ? (
+                <p>
+                  {t("directedBy")}{" "}
+                  {movie.directors.map((director, index) => (
+                    <span key={director.id}>
+                      {index > 0 ? ", " : ""}
+                      <Link href={`/person/${director.id}`}>{director.name}</Link>
+                    </span>
+                  ))}
+                </p>
+              ) : null}
+              {saga ? (
+                // The saga said up top, linked to its films further down.
+                <a href="#saga-title" className="self-start font-semibold text-ink">
+                  {t("collection", { name: saga.name })}
+                  {sagaPosition ? <span className="font-normal text-ink-muted"> · {t("sagaChapter", { position: sagaPosition, total: saga.parts.length })}</span> : null}
+                </a>
+              ) : null}
+            </div>
           ) : null}
         </div>
         <div className="col-span-2 flex min-w-0 flex-col gap-6 md:col-span-1 md:col-start-2">
