@@ -22,6 +22,8 @@ const pages = [
   "/pl/releases",
   "/pl/stats",
   "/pl/tonight",
+  "/it/swipe",
+  "/pl/swipe",
 ];
 const widths = [1280, 390, 320];
 

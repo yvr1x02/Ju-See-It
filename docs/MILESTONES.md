@@ -126,3 +126,7 @@ Esito del 2026-12-14:
 
 - Serie TV.
 - Wrapped annuale.
+
+Fatto dopo la v1:
+
+- 2026-12-15, **Scopri** (SPEC, sezione 11): una card alla volta con il trailer nella card, a destra in Da vedere, a sinistra si salta. Voce "Scopri" nell'header da schermi larghi e pulsante nella Home (la barra in basso resta con 5 voci).

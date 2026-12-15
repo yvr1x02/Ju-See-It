@@ -15,7 +15,8 @@
     "navReleases": "Releases",
     "loading": "Loading…",
     "backToTop": "Back to top",
-    "navStats": "Stats"
+    "navStats": "Stats",
+    "navSwipe": "Discover"
   },
   "Home": {
     "greeting": {
@@ -38,7 +39,8 @@
     "newOnStreaming": "New on streaming in {country}",
     "noneNewOnStreaming": "Nothing new on streaming right now.",
     "inCinemasSince": "In cinemas since {date}",
-    "releasesCta": "Release calendar"
+    "releasesCta": "Release calendar",
+    "swipeCta": "Discover a film"
   },
   "NotFound": {
     "title": "Page not found",
@@ -397,5 +399,35 @@
     "errorAction": "The change didn't go through. Try again.",
     "listLabel": "List {name}",
     "noListsYet": "You have no lists of your own yet: <link>create one in Your lists</link>."
+  },
+  "Swipe": {
+    "title": "Discover",
+    "intro": "One film at a time, with its trailer and where to watch it. Swipe right to add it to your films to watch, left to skip it.",
+    "loading": "Getting the picks ready…",
+    "deckLabel": "Picks, one film at a time",
+    "position": "{current} of {total}",
+    "watchlist": "To watch",
+    "skip": "Skip",
+    "undo": "Undo the last choice",
+    "adding": "Adding {title} to your films to watch…",
+    "added": "{title} is in your films to watch.",
+    "skipped": "Skipped: {title}.",
+    "undoneAdd": "{title} is no longer in your films to watch.",
+    "undoneSkip": "Back: {title}.",
+    "errorAdd": "Couldn't add {title}: try again.",
+    "errorLogin": "Your TMDB sign-in has expired: sign in again.",
+    "errorRateLimit": "TMDB is asking to slow down: try again shortly.",
+    "loginToSave": "<link>Sign in with TMDB</link> to save films to watch.",
+    "loginNotice": "<link>Sign in with TMDB</link> to save films to watch and get picks based on your films.",
+    "keyboardHint": "With the keyboard: left arrow to skip, right arrow for To watch.",
+    "noTrailer": "No trailer for this film.",
+    "platforms": "On subscription in Italy",
+    "noPlatforms": "Not on subscription in Italy.",
+    "doneTitle": "You've seen all the picks",
+    "doneBody": "I'll get more ready, from new films and from ones like yours.",
+    "noneTitle": "No picks",
+    "noneBody": "TMDB has no films to suggest right now.",
+    "more": "More picks",
+    "restart": "Start again"
   }
 }

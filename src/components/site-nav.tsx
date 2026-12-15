@@ -5,10 +5,10 @@ import { useLinkStatus } from "next/link";
 import { Link, usePathname } from "@/i18n/navigation";
 
 type Item = {
-  href: "/" | "/search" | "/tonight" | "/releases" | "/list" | "/stats" | "/settings";
-  label: "navHome" | "navSearch" | "navTonight" | "navReleases" | "list" | "navStats" | "settings";
+  href: "/" | "/search" | "/tonight" | "/swipe" | "/releases" | "/list" | "/stats" | "/settings";
+  label: "navHome" | "navSearch" | "navTonight" | "navSwipe" | "navReleases" | "list" | "navStats" | "settings";
   icon: React.ReactNode;
-  /** Five fit the phone's bar: the others are reached from the Home (Uscite) and La mia lista (Statistiche). */
+  /** Five fit the phone's bar: the others are reached from the Home (Scopri, Uscite) and La mia lista (Statistiche). */
   phone: boolean;
 };
 
@@ -28,6 +28,17 @@ const items: Item[] = [
     ),
   },
   { href: "/tonight", label: "navTonight", phone: true, icon: <path {...stroke} d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" /> },
+  {
+    href: "/swipe",
+    label: "navSwipe",
+    phone: false,
+    icon: (
+      <>
+        <rect {...stroke} x="7" y="4" width="11" height="16" rx="2" transform="rotate(8 12 12)" />
+        <path {...stroke} d="M5 7.5l-1 9" />
+      </>
+    ),
+  },
   {
     href: "/releases",
     label: "navReleases",

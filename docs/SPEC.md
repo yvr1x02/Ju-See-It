@@ -152,6 +152,14 @@ Calcolate dalla lista dei Visti.
 
 - Proposta il 2026-12-12 e fatta in M4: film legati dalla stessa premessa, dalle parole chiave di TMDB. Tolta il 2026-12-13 su richiesta dell'utente: sui dati veri i legami non tornavano.
 
+### 11. Scopri (`/[lang]/swipe`) — richiesta del 2026-12-15
+
+- Un film alla volta, in una card: immagine, **trailer che si guarda nella card** (lo stesso lettore della scheda, che si carica da youtube-nocookie.com solo al tocco e prende il posto dell'immagine), titolo, anno, durata, voto, generi, piattaforme in abbonamento in Italia (le tue in pistacchio) e l'inizio della trama.
+- Scorri a destra: il film va in **Da vedere** su TMDB (ADR-0002); a sinistra: lo salti. Gli stessi due gesti come pulsanti sotto la card e con le frecce della tastiera; "Annulla" riporta l'ultima card (e toglie il film da Da vedere, se ce l'aveva messo).
+- Da dove arrivano i film: con il login, i consigli di TMDB per gli ultimi 3 film messi in Da vedere e gli ultimi 2 votati almeno 7, senza i film già in Da vedere o votati (le prime 2 pagine di ognuna); poi, per tutti, i nuovi in streaming in Italia e quelli di tendenza. Le fonti si alternano, un film per volta.
+- Giri da 12 card (fino a 5 giri, "Altre proposte"): ogni card costa 3 o 4 richieste, le stesse della scheda del film e nella stessa cache condivisa (ADR-0003). Le card saltate non vengono ricordate: niente memoria nel browser (CLAUDE.md), quindi un film saltato può tornare un altro giorno.
+- Senza login si sfoglia lo stesso; "Da vedere" chiede di accedere.
+
 ## Fuori dalla v1
 
 - Serie TV

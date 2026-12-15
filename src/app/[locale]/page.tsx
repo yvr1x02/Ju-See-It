@@ -63,6 +63,13 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
             </svg>
             {t("tonightCta")}
           </Link>
+          <Link href="/swipe" className="btn btn-accent">
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round">
+              <rect x="7" y="4" width="11" height="16" rx="2" transform="rotate(8 12 12)" />
+              <path d="M5 7.5l-1 9" strokeLinecap="round" />
+            </svg>
+            {t("swipeCta")}
+          </Link>
           <Link href="/releases" className="btn btn-outline">
             <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
               <rect x="3.5" y="5" width="17" height="15.5" rx="2" />

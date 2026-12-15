@@ -15,7 +15,8 @@
     "navReleases": "Uscite",
     "loading": "Caricamento…",
     "backToTop": "Torna su",
-    "navStats": "Statistiche"
+    "navStats": "Statistiche",
+    "navSwipe": "Scopri"
   },
   "Home": {
     "greeting": {
@@ -38,7 +39,8 @@
     "newOnStreaming": "Nuovi in streaming in {country}",
     "noneNewOnStreaming": "Nessuna novità in streaming in questo momento.",
     "inCinemasSince": "Al cinema dal {date}",
-    "releasesCta": "Calendario delle uscite"
+    "releasesCta": "Calendario delle uscite",
+    "swipeCta": "Scopri un film"
   },
   "NotFound": {
     "title": "Pagina non trovata",
@@ -397,5 +399,35 @@
     "errorAction": "La modifica non è riuscita. Riprova.",
     "listLabel": "Lista {name}",
     "noListsYet": "Non hai ancora liste tue: <link>creane una in Le tue liste</link>."
+  },
+  "Swipe": {
+    "title": "Scopri",
+    "intro": "Un film alla volta, con il trailer e dove vederlo. Scorri a destra per metterlo in Da vedere, a sinistra per saltarlo.",
+    "loading": "Preparo le proposte…",
+    "deckLabel": "Proposte, un film alla volta",
+    "position": "{current} di {total}",
+    "watchlist": "Da vedere",
+    "skip": "Salta",
+    "undo": "Annulla l'ultima scelta",
+    "adding": "Aggiungo {title} a Da vedere…",
+    "added": "{title} è in Da vedere.",
+    "skipped": "Saltato: {title}.",
+    "undoneAdd": "{title} non è più in Da vedere.",
+    "undoneSkip": "Di nuovo: {title}.",
+    "errorAdd": "Non sono riuscito ad aggiungere {title}: riprova.",
+    "errorLogin": "La sessione di TMDB è scaduta: accedi di nuovo.",
+    "errorRateLimit": "TMDB chiede di rallentare: riprova tra poco.",
+    "loginToSave": "<link>Accedi con TMDB</link> per mettere i film in Da vedere.",
+    "loginNotice": "<link>Accedi con TMDB</link> per salvare i film in Da vedere e avere proposte dai tuoi film.",
+    "keyboardHint": "Con la tastiera: freccia a sinistra per saltare, a destra per Da vedere.",
+    "noTrailer": "Nessun trailer per questo film.",
+    "platforms": "In abbonamento in Italia",
+    "noPlatforms": "Non è in abbonamento in Italia.",
+    "doneTitle": "Hai visto tutte le proposte",
+    "doneBody": "Ne preparo altre, dai film nuovi e da quelli simili ai tuoi.",
+    "noneTitle": "Nessuna proposta",
+    "noneBody": "TMDB non ha film da proporre in questo momento.",
+    "more": "Altre proposte",
+    "restart": "Ricomincia"
   }
 }

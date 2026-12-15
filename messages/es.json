@@ -15,7 +15,8 @@
     "navReleases": "Estrenos",
     "loading": "Cargando…",
     "backToTop": "Volver arriba",
-    "navStats": "Estadísticas"
+    "navStats": "Estadísticas",
+    "navSwipe": "Descubre"
   },
   "Home": {
     "greeting": {
@@ -38,7 +39,8 @@
     "newOnStreaming": "Novedades en streaming en {country}",
     "noneNewOnStreaming": "Ahora mismo no hay novedades en streaming.",
     "inCinemasSince": "En cines desde el {date}",
-    "releasesCta": "Calendario de estrenos"
+    "releasesCta": "Calendario de estrenos",
+    "swipeCta": "Descubre una película"
   },
   "NotFound": {
     "title": "Página no encontrada",
@@ -397,5 +399,35 @@
     "errorAction": "El cambio no se ha guardado. Inténtalo de nuevo.",
     "listLabel": "Lista {name}",
     "noListsYet": "Aún no tienes listas propias: <link>crea una en Tus listas</link>."
+  },
+  "Swipe": {
+    "title": "Descubre",
+    "intro": "Una película a la vez, con su tráiler y dónde verla. Desliza a la derecha para añadirla a Por ver, a la izquierda para saltarla.",
+    "loading": "Preparando las propuestas…",
+    "deckLabel": "Propuestas, una película a la vez",
+    "position": "{current} de {total}",
+    "watchlist": "Por ver",
+    "skip": "Saltar",
+    "undo": "Deshacer la última elección",
+    "adding": "Añadiendo {title} a Por ver…",
+    "added": "{title} está en Por ver.",
+    "skipped": "Saltada: {title}.",
+    "undoneAdd": "{title} ya no está en Por ver.",
+    "undoneSkip": "Otra vez: {title}.",
+    "errorAdd": "No se pudo añadir {title}: inténtalo de nuevo.",
+    "errorLogin": "La sesión de TMDB ha caducado: vuelve a iniciar sesión.",
+    "errorRateLimit": "TMDB pide ir más despacio: inténtalo dentro de poco.",
+    "loginToSave": "<link>Inicia sesión con TMDB</link> para añadir películas a Por ver.",
+    "loginNotice": "<link>Inicia sesión con TMDB</link> para guardar películas en Por ver y recibir propuestas basadas en tus películas.",
+    "keyboardHint": "Con el teclado: flecha izquierda para saltar, derecha para Por ver.",
+    "noTrailer": "Esta película no tiene tráiler.",
+    "platforms": "Con suscripción en Italia",
+    "noPlatforms": "No está con suscripción en Italia.",
+    "doneTitle": "Has visto todas las propuestas",
+    "doneBody": "Prepararé más, de películas nuevas y de otras parecidas a las tuyas.",
+    "noneTitle": "Ninguna propuesta",
+    "noneBody": "TMDB no tiene películas que proponer ahora mismo.",
+    "more": "Más propuestas",
+    "restart": "Empezar de nuevo"
   }
 }

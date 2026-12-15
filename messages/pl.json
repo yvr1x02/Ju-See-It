@@ -15,7 +15,8 @@
     "navReleases": "Premiery",
     "loading": "Ładowanie…",
     "backToTop": "Do góry",
-    "navStats": "Statystyki"
+    "navStats": "Statystyki",
+    "navSwipe": "Odkrywaj"
   },
   "Home": {
     "greeting": {
@@ -38,7 +39,8 @@
     "newOnStreaming": "Nowości w streamingu ({country})",
     "noneNewOnStreaming": "Na razie brak nowości w streamingu.",
     "inCinemasSince": "W kinach od {date}",
-    "releasesCta": "Kalendarz premier"
+    "releasesCta": "Kalendarz premier",
+    "swipeCta": "Odkryj film"
   },
   "NotFound": {
     "title": "Nie znaleziono strony",
@@ -397,5 +399,35 @@
     "errorAction": "Zmiana się nie udała. Spróbuj ponownie.",
     "listLabel": "Lista {name}",
     "noListsYet": "Nie masz jeszcze własnych list: <link>utwórz ją w Twoich listach</link>."
+  },
+  "Swipe": {
+    "title": "Odkrywaj",
+    "intro": "Jeden film naraz, ze zwiastunem i informacją, gdzie go obejrzeć. Przesuń w prawo, aby dodać do listy Do obejrzenia, w lewo, aby pominąć.",
+    "loading": "Przygotowuję propozycje…",
+    "deckLabel": "Propozycje, jeden film naraz",
+    "position": "{current} z {total}",
+    "watchlist": "Do obejrzenia",
+    "skip": "Pomiń",
+    "undo": "Cofnij ostatni wybór",
+    "adding": "Dodaję {title} do listy Do obejrzenia…",
+    "added": "{title} jest na liście Do obejrzenia.",
+    "skipped": "Pominięto: {title}.",
+    "undoneAdd": "{title} nie jest już na liście Do obejrzenia.",
+    "undoneSkip": "Wraca: {title}.",
+    "errorAdd": "Nie udało się dodać {title}: spróbuj ponownie.",
+    "errorLogin": "Sesja TMDB wygasła: zaloguj się ponownie.",
+    "errorRateLimit": "TMDB prosi o zwolnienie: spróbuj za chwilę.",
+    "loginToSave": "<link>Zaloguj się przez TMDB</link>, aby dodawać filmy do listy Do obejrzenia.",
+    "loginNotice": "<link>Zaloguj się przez TMDB</link>, aby zapisywać filmy na liście Do obejrzenia i dostawać propozycje na podstawie swoich filmów.",
+    "keyboardHint": "Z klawiatury: strzałka w lewo, aby pominąć, w prawo, aby dodać do Do obejrzenia.",
+    "noTrailer": "Ten film nie ma zwiastuna.",
+    "platforms": "W abonamencie we Włoszech",
+    "noPlatforms": "Nie jest dostępny w abonamencie we Włoszech.",
+    "doneTitle": "Wszystkie propozycje obejrzane",
+    "doneBody": "Przygotuję kolejne, z nowych filmów i podobnych do twoich.",
+    "noneTitle": "Brak propozycji",
+    "noneBody": "TMDB nie ma teraz filmów do zaproponowania.",
+    "more": "Więcej propozycji",
+    "restart": "Zacznij od nowa"
   }
 }

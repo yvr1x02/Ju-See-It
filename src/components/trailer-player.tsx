@@ -6,9 +6,24 @@ import type { Trailer } from "@/lib/movie-facts";
 
 // The trailer plays here, in the page (also in the app installed on the phone, which a YouTube link would leave).
 // The player loads only on tap, from youtube-nocookie.com: before that nothing goes to YouTube.
-export function TrailerPlayer({ trailer, title, otherLanguage }: { trailer: Trailer; title: string; otherLanguage: string | null }) {
+// `onOpenChange` lets a card (Scopri) put the player where its picture was.
+export function TrailerPlayer({
+  trailer,
+  title,
+  otherLanguage,
+  onOpenChange,
+}: {
+  trailer: Trailer;
+  title: string;
+  otherLanguage: string | null;
+  onOpenChange?: (open: boolean) => void;
+}) {
   const t = useTranslations("Movie");
-  const [open, setOpen] = useState(false);
+  const [open, setOpenState] = useState(false);
+  const setOpen = (next: boolean) => {
+    setOpenState(next);
+    onOpenChange?.(next);
+  };
   const opener = useRef<HTMLButtonElement>(null);
   const closer = useRef<HTMLButtonElement>(null);
 
