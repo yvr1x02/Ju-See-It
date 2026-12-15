@@ -140,8 +140,9 @@ Esito del 2026-12-15:
 
 Esito del 2026-12-15:
 
-- Righe **Scade dalla piattaforma** ("Su Disney Plus fino al 20 dic", o "a breve" senza data) e **Nuovo sulle tue piattaforme** ("Su Netflix dal 12 dic") dopo il film in evidenza, con login e piattaforme scelte. Watchlist (prima pagina) e liste condivise, al massimo 30 film, una richiesta per film al giorno.
+- Film che **scadono** ("Scade il 20 dic", o "a breve" senza data) e **nuovi** ("Nuovo dal 12 dic") sulle tue piattaforme dopo il film in evidenza, con login e piattaforme scelte. Watchlist (prima pagina) e liste condivise, al massimo 30 film, una richiesta per film al giorno.
 - Test: logica in `src/lib/platform-dates.test.ts`; end-to-end sul finto Streaming Availability, con axe a 390, 1280 e 320 px in italiano e polacco.
+- **Home riorganizzata** (richiesta del 2026-12-15: "molte cose tutte simili"): da otto sezioni a quattro. Le tre righe personali diventano un elenco compatto **Sulle tue piattaforme** (locandina piccola, etichetta "Scade il…" o "Nuovo dal…", piattaforma); Al cinema, Di tendenza e Nuovi in streaming diventano le schede di **Da scoprire** (`home-tabs.tsx`, tab WAI-ARIA con le frecce). Su telefono la pagina passa da circa 3.400 a 1.750 px.
 - **Aperto (utente):** creare la chiave gratuita e metterla su Vercel come `STREAMING_AVAILABILITY_API_KEY`. Senza, le righe non compaiono.
 
 ## Dopo la v1

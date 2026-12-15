@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { filmsToCheck, leavingSoon, newOnMyPlatforms, platformOfService, type StreamingOption } from "./platform-dates";
+import { filmsToCheck, leavingSoon, myPlatformsDigest, newOnMyPlatforms, platformOfService, type StreamingOption } from "./platform-dates";
 
 const now = new Date("2026-12-15T10:00:00Z");
 const seconds = (iso: string) => Date.parse(iso) / 1000;
@@ -101,5 +101,26 @@ describe("newOnMyPlatforms", () => {
 describe("filmsToCheck", () => {
   it("puts the watchlist first, without repeats, up to the limit", () => {
     expect(filmsToCheck([1, 2], [2, 3, 4], 3)).toEqual([1, 2, 3]);
+  });
+});
+
+describe("myPlatformsDigest", () => {
+  it("puts leaving first, then new, then available, each film once", () => {
+    const film = (id: number) => ({ id });
+    const items = myPlatformsDigest(
+      [{ movie: film(1), platform: netflix, until: null }],
+      [{ movie: film(2), platform: disney, since: now }, { movie: film(1), platform: disney, since: now }],
+      [{ movie: film(3), platform: netflix }, { movie: film(2), platform: disney }],
+    );
+    expect(items.map((item) => [item.kind, item.movie.id])).toEqual([
+      ["leaving", 1],
+      ["new", 2],
+      ["available", 3],
+    ]);
+  });
+
+  it("stops at the limit", () => {
+    const available = [1, 2, 3].map((id) => ({ movie: { id }, platform: netflix }));
+    expect(myPlatformsDigest([], [], available, 2)).toHaveLength(2);
   });
 });

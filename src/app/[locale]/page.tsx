@@ -4,19 +4,16 @@ import { getFormatter, getTranslations, setRequestLocale } from "next-intl/serve
 import { Greeting } from "@/components/greeting";
 import { MovieCard } from "@/components/movie-card";
 import { MovieRow } from "@/components/movie-row";
-import { PlatformDates } from "@/components/platform-dates";
+import { HomeTabs } from "@/components/home-tabs";
+import { MyPlatforms } from "@/components/my-platforms";
 import { TmdbProblem } from "@/components/tmdb-problem";
 import { Link } from "@/i18n/navigation";
-import { watchlistOnMyPlatforms } from "@/lib/home";
 import type { Locale } from "@/lib/locales";
 import { getPreferences } from "@/lib/preferences-server";
 import { getSession } from "@/lib/session-server";
-import { isStreamingAvailabilityConfigured } from "@/lib/streaming-availability-endpoints";
-import { getListPage } from "@/lib/tmdb/account";
 import { getNewOnStreaming, getNowPlaying, getTrending, type CinemaMovie, type FeaturedMovie } from "@/lib/tmdb/discovery";
 import { getMovieGenres } from "@/lib/tmdb/genres";
 import { tmdbImage } from "@/lib/tmdb/images";
-import { getSubscriptionProviders } from "@/lib/tmdb/movie";
 import { getCountries } from "@/lib/tmdb/providers";
 import type { MovieSummary } from "@/lib/tmdb/types";
 
@@ -29,9 +26,6 @@ const settle = <T,>(promise: Promise<T>): Promise<Settled<T>> =>
     (value) => ({ ok: true as const, value }),
     (error: unknown) => ({ ok: false as const, error }),
   );
-
-/** How many watchlist films are checked against the platforms: one request each (ADR-0003). */
-const watchlistCheckLimit = 20;
 
 export default async function HomePage({ params }: PageProps<"/[locale]">) {
   const { locale: rawLocale } = await params;
@@ -78,18 +72,36 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
 
       {featured ? <Featured movie={featured} /> : null}
 
-      {/* Leaving and new on the user's platforms (ADR-0006): streamed in, so they never hold the Home back. */}
-      {session && platforms.length && isStreamingAvailabilityConfigured() ? (
+      {/* What the user's lists have on their platforms, leaving or new first (ADR-0006): streamed in, so it
+          never holds the Home back. */}
+      {session && platforms.length ? (
         <Suspense fallback={null}>
-          <PlatformDates session={session} locale={locale} region={region} platforms={platforms} />
+          <MyPlatforms session={session} locale={locale} region={region} platforms={platforms} />
         </Suspense>
       ) : null}
 
-      {session && platforms.length ? <WatchlistOnPlatforms locale={locale} region={region} platforms={platforms} /> : null}
-
-      <Row id="now-playing" title={t("nowPlaying", { country })} result={nowPlaying.ok ? { ok: true, value: nowPlaying.value.movies } : nowPlaying} empty={t("noneNowPlaying")} />
-      <Row id="trending" title={t("trending")} result={trending} empty={t("noneTrending")} />
-      <Row id="new-on-streaming" title={t("newOnStreaming", { country })} result={streaming} empty={t("noneNewOnStreaming")} />
+      {/* Cinema, trending and streaming looked alike as three rows: one section, one tab each. */}
+      <section aria-labelledby="discover-title" className="flex flex-col gap-4">
+        <h2 id="discover-title" className="font-display text-h2 font-semibold">
+          {t("discoverTitle")}
+        </h2>
+        <HomeTabs
+          label={t("discoverTitle")}
+          tabs={[
+            {
+              id: "now-playing",
+              title: t("tabCinema"),
+              panel: <RowPanel label={t("nowPlaying", { country })} result={nowPlaying.ok ? { ok: true, value: nowPlaying.value.movies } : nowPlaying} empty={t("noneNowPlaying")} />,
+            },
+            { id: "trending", title: t("tabTrending"), panel: <RowPanel label={t("trending")} result={trending} empty={t("noneTrending")} /> },
+            {
+              id: "new-on-streaming",
+              title: t("tabStreaming"),
+              panel: <RowPanel label={t("newOnStreaming", { country })} result={streaming} empty={t("noneNewOnStreaming")} />,
+            },
+          ]}
+        />
+      </section>
 
       <section aria-labelledby="genres-title" className="flex flex-col gap-4">
         <h2 id="genres-title" className="font-display text-h2 font-semibold">
@@ -144,60 +156,19 @@ async function Featured({ movie }: { movie: FeaturedMovie }) {
   );
 }
 
-async function Row({ id, title, result, empty }: { id: string; title: string; result: Settled<(MovieSummary | CinemaMovie)[]>; empty: string }) {
+/** One tab of "Da scoprire": the row of films, or why there is none. */
+async function RowPanel({ label, result, empty }: { label: string; result: Settled<(MovieSummary | CinemaMovie)[]>; empty: string }) {
   const t = await getTranslations("Home");
   const format = await getFormatter();
   // Dates without a time: shown as the calendar day TMDB gives, whatever the time zone.
   const day = (date: string) => format.dateTime(new Date(`${date}T00:00:00Z`), { day: "numeric", month: "short", timeZone: "UTC" });
+  if (!result.ok) return <TmdbProblem error={result.error} />;
+  if (!result.value.length) return <p className="text-ink-muted">{empty}</p>;
   return (
-    <section aria-labelledby={`${id}-title`} className="flex flex-col gap-4">
-      <h2 id={`${id}-title`} className="font-display text-h2 font-semibold">
-        {title}
-      </h2>
-      {!result.ok ? (
-        <TmdbProblem error={result.error} />
-      ) : result.value.length ? (
-        <MovieRow label={title}>
-          {result.value.slice(0, 20).map((movie) => (
-            <MovieCard key={movie.id} movie={movie} note={"inCinemasSince" in movie ? t("inCinemasSince", { date: day(movie.inCinemasSince) }) : undefined} />
-          ))}
-        </MovieRow>
-      ) : (
-        <p className="text-ink-muted">{empty}</p>
-      )}
-    </section>
-  );
-}
-
-async function WatchlistOnPlatforms({ locale, region, platforms }: { locale: Locale; region: string; platforms: number[] }) {
-  const t = await getTranslations("Home");
-  const session = await getSession();
-  if (!session) return null;
-  let matches: ReturnType<typeof watchlistOnMyPlatforms<MovieSummary, Awaited<ReturnType<typeof getSubscriptionProviders>>[number]>>;
-  try {
-    const watchlist = (await getListPage(session, "watchlist", locale, 1)).movies.slice(0, watchlistCheckLimit);
-    const providers = await Promise.all(watchlist.map((movie) => getSubscriptionProviders(movie.id, region).catch(() => [])));
-    matches = watchlistOnMyPlatforms(watchlist, providers, platforms);
-  } catch {
-    // The rest of the Home doesn't depend on the list: this row just stays out.
-    return null;
-  }
-  return (
-    <section aria-labelledby="watchlist-title" className="flex flex-col gap-4">
-      <h2 id="watchlist-title" className="font-display text-h2 font-semibold">
-        {t("watchlistOnPlatforms")}
-      </h2>
-      {matches.length ? (
-        <MovieRow label={t("watchlistOnPlatforms")}>
-          {matches.map(({ movie, platform }) => (
-            <MovieCard key={movie.id} movie={movie} note={t("onPlatform", { platform: platform.name })} />
-          ))}
-        </MovieRow>
-      ) : (
-        <p className="text-ink-muted">
-          {t("watchlistNoneOnPlatforms")} <Link href="/list">{t("openList")}</Link>
-        </p>
-      )}
-    </section>
+    <MovieRow label={label}>
+      {result.value.slice(0, 20).map((movie) => (
+        <MovieCard key={movie.id} movie={movie} note={"inCinemasSince" in movie ? t("inCinemasSince", { date: day(movie.inCinemasSince) }) : undefined} />
+      ))}
+    </MovieRow>
   );
 }

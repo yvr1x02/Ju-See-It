@@ -30,7 +30,6 @@
     "noneTrending": "Nessun film di tendenza in questo momento.",
     "featured": "In evidenza al cinema",
     "featuredCta": "Scopri il film",
-    "watchlistOnPlatforms": "Dalla tua watchlist, ora sulle tue piattaforme",
     "onPlatform": "Su {platform}",
     "watchlistNoneOnPlatforms": "Per ora nessun film della tua watchlist è sulle tue piattaforme.",
     "openList": "Apri la tua lista",
@@ -39,11 +38,14 @@
     "noneNewOnStreaming": "Nessuna novità in streaming in questo momento.",
     "inCinemasSince": "Al cinema dal {date}",
     "releasesCta": "Calendario delle uscite",
-    "leavingTitle": "Scade dalla piattaforma",
-    "leavingOn": "Su {platform} fino al {date}",
-    "leavingSoon": "Lascia {platform} a breve",
-    "arrivedTitle": "Nuovo sulle tue piattaforme",
-    "arrivedOn": "Su {platform} dal {date}"
+    "leavingOn": "Scade il {date}",
+    "leavingSoon": "Scade a breve",
+    "arrivedOn": "Nuovo dal {date}",
+    "myPlatformsTitle": "Sulle tue piattaforme",
+    "discoverTitle": "Da scoprire",
+    "tabCinema": "Al cinema",
+    "tabTrending": "Di tendenza",
+    "tabStreaming": "Nuovi in streaming"
   },
   "NotFound": {
     "title": "Pagina non trovata",

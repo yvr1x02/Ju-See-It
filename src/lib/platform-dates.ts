@@ -112,3 +112,31 @@ function startOfDay(date: Date): number {
 export function filmsToCheck(watchlist: number[], shared: number[], limit: number): number[] {
   return [...new Set([...watchlist, ...shared])].slice(0, limit);
 }
+
+export type PlatformNews<M> =
+  | { kind: "leaving"; movie: M; platform: Platform; date: Date | null }
+  | { kind: "new"; movie: M; platform: Platform; date: Date }
+  | { kind: "available"; movie: M; platform: Platform };
+
+/**
+ * "Sulle tue piattaforme" in the Home: one list instead of three rows. What leaves first, then what just
+ * arrived, then the rest of the list that is on the user's platforms; each film once, in its most urgent role.
+ */
+export function myPlatformsDigest<M extends { id: number }>(
+  leaving: Leaving<M>[],
+  arrived: Arrived<M>[],
+  available: { movie: M; platform: Platform }[],
+  limit = 8,
+): PlatformNews<M>[] {
+  const seen = new Set<number>();
+  const items: PlatformNews<M>[] = [];
+  const add = (item: PlatformNews<M>) => {
+    if (seen.has(item.movie.id)) return;
+    seen.add(item.movie.id);
+    items.push(item);
+  };
+  leaving.forEach(({ movie, platform, until }) => add({ kind: "leaving", movie, platform, date: until }));
+  arrived.forEach(({ movie, platform, since }) => add({ kind: "new", movie, platform, date: since }));
+  available.forEach(({ movie, platform }) => add({ kind: "available", movie, platform }));
+  return items.slice(0, limit);
+}
