@@ -52,6 +52,10 @@ test.describe("home", () => {
     await expect(items.nth(1).getByRole("link", { name: /Il giardino di sale/ })).toBeVisible();
     await expect(items.nth(1).getByText(/^Nuovo dal \d+ \w+$/)).toBeVisible();
     await expect(items.nth(1).getByText("Su Netflix")).toBeVisible();
+    // The news come first: the user's own films are after them (2026-12-15).
+    const news = await page.getByRole("heading", { name: "Nuovi in streaming in Italia" }).boundingBox();
+    const mine = await page.getByRole("heading", { name: "Sulle tue piattaforme" }).boundingBox();
+    expect(mine!.y).toBeGreaterThan(news!.y);
 
     // The section passes axe, in Italian and in Polish, on the phone and on the desktop (MILESTONES).
     for (const [path, width] of [["/it", 390], ["/pl", 1280], ["/pl", 320]] as const) {

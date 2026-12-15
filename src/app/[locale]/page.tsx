@@ -70,16 +70,8 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
         </div>
       </section>
 
-      {/* What the user's lists have on their platforms, leaving or new first (ADR-0006): streamed in, so it
-          never holds the Home back. */}
-      {session && platforms.length ? (
-        <Suspense fallback={null}>
-          <MyPlatforms session={session} locale={locale} region={region} platforms={platforms} />
-        </Suspense>
-      ) : null}
-
       {/* Each section has its own shape, so they don't all look like the same row of posters (2026-12-15):
-          the cinema with wide images, the trending films as a ranking, the new on streaming as posters. */}
+          the cinema with the film in the spotlight and posters, the trending films as a ranking, the new on streaming as posters. */}
       <section aria-labelledby="now-playing-title" className="flex flex-col gap-4">
         <h2 id="now-playing-title" className="font-display text-h2 font-semibold">
           {t("nowPlaying", { country })}
@@ -126,6 +118,14 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
         )}
       </section>
 
+      {/* What the user's lists have on their platforms, leaving or new first (ADR-0006), after the news: the
+          user opens the Home for what's new (2026-12-15). Streamed in, so it never holds the Home back. */}
+      {session && platforms.length ? (
+        <Suspense fallback={null}>
+          <MyPlatforms session={session} locale={locale} region={region} platforms={platforms} />
+        </Suspense>
+      ) : null}
+
       <section aria-labelledby="genres-title" className="flex flex-col gap-4">
         <h2 id="genres-title" className="font-display text-h2 font-semibold">
           {t("genresTitle")}
@@ -161,25 +161,31 @@ async function Featured({ movie }: { movie: FeaturedMovie & CinemaMovie }) {
       ) : (
         <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-br from-plum via-crimson to-rust opacity-60" />
       )}
-      <div className="flex flex-col gap-3 bg-gradient-to-t from-bg via-bg/85 to-transparent p-6 pt-24 sm:p-10 sm:pt-32">
-        <p className="text-small font-semibold text-ink-muted">{t("featured")}</p>
-        <h3 id="featured-title" className="font-display text-h2 font-bold">
-          {movie.title}
-        </h3>
-        {movie.overview ? <p className="line-clamp-3 max-w-2xl text-ink">{movie.overview}</p> : null}
-        <Link
-          href={`/movie/${movie.id}`}
-          aria-label={`${t("featuredCta")}: ${movie.title}`}
-          className="btn btn-outline self-start bg-bg/40 backdrop-blur-sm"
-        >
-          {t("featuredCta")}
-        </Link>
+      {/* The poster beside the title: the wide image alone doesn't say which film it is (2026-12-15). */}
+      <div className="flex items-end gap-4 bg-gradient-to-t from-bg via-bg/85 to-transparent p-6 pt-24 sm:gap-6 sm:p-10 sm:pt-32">
+        <span className="w-24 shrink-0 shadow-lg shadow-black/40 sm:w-40">
+          <Poster path={movie.posterPath} size="w342" alt="" priority />
+        </span>
+        <div className="flex min-w-0 flex-col gap-3">
+          <p className="text-small font-semibold text-ink-muted">{t("featured")}</p>
+          <h3 id="featured-title" className="font-display text-h2 font-bold">
+            {movie.title}
+          </h3>
+          {movie.overview ? <p className="line-clamp-3 max-w-2xl text-ink">{movie.overview}</p> : null}
+          <Link
+            href={`/movie/${movie.id}`}
+            aria-label={`${t("featuredCta")}: ${movie.title}`}
+            className="btn btn-outline self-start bg-bg/40 backdrop-blur-sm"
+          >
+            {t("featuredCta")}
+          </Link>
+        </div>
       </div>
     </section>
   );
 }
 
-/** The other films in cinemas: wide cards with the film's image, as the spotlight above them. */
+/** The other films in cinemas: posters with the title, as a backdrop alone doesn't say which film it is. */
 async function CinemaRow({ movies, label }: { movies: CinemaMovie[]; label: string }) {
   if (!movies.length) return null;
   const t = await getTranslations("Home");
@@ -187,25 +193,11 @@ async function CinemaRow({ movies, label }: { movies: CinemaMovie[]; label: stri
   // Dates without a time: shown as the calendar day TMDB gives, whatever the time zone.
   const day = (date: string) => format.dateTime(new Date(`${date}T00:00:00Z`), { day: "numeric", month: "short", timeZone: "UTC" });
   return (
-    <ul
-      aria-label={label}
-      className="-mx-5 flex snap-x scroll-px-5 gap-4 overflow-x-auto px-5 pb-3 sm:-mx-8 sm:scroll-px-8 sm:px-8 [&>li]:w-64 [&>li]:shrink-0 [&>li]:snap-start sm:[&>li]:w-80"
-    >
-      {movies.slice(0, 20).map((movie) => {
-        const image = tmdbImage(movie.backdropPath, "w780");
-        return (
-          <li key={movie.id}>
-            <Link href={`/movie/${movie.id}`} className="group flex flex-col gap-2 rounded-xl text-ink no-underline">
-              <span className="relative block aspect-video overflow-hidden rounded-xl bg-gradient-to-br from-plum via-crimson to-rust">
-                {image ? <FadeImage src={image} alt="" fill unoptimized sizes="20rem" className="object-cover transition-transform group-hover:scale-105 motion-reduce:transition-none" /> : null}
-              </span>
-              <span className="font-semibold leading-snug group-hover:underline">{movie.title}</span>
-              <span className="text-small font-semibold text-pistachio">{t("inCinemasSince", { date: day(movie.inCinemasSince) })}</span>
-            </Link>
-          </li>
-        );
-      })}
-    </ul>
+    <MovieRow label={label}>
+      {movies.slice(0, 20).map((movie) => (
+        <MovieCard key={movie.id} movie={movie} note={t("inCinemasSince", { date: day(movie.inCinemasSince) })} />
+      ))}
+    </MovieRow>
   );
 }
 
