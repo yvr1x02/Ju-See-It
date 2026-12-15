@@ -158,7 +158,7 @@ Calcolate dalla lista dei Visti.
 - Scorri a destra: il film va in **Da vedere** su TMDB (ADR-0002); a sinistra: lo salti. Gli stessi due gesti come pulsanti sotto la card e con le frecce della tastiera; "Annulla" riporta l'ultima card (e toglie il film da Da vedere, se ce l'aveva messo).
 - Da dove arrivano i film: con il login, i consigli di TMDB per gli ultimi 3 film messi in Da vedere e gli ultimi 2 votati almeno 7, senza i film già in Da vedere o votati (le prime 2 pagine di ognuna); poi, per tutti, i nuovi in streaming in Italia e quelli di tendenza. Le fonti si alternano, un film per volta.
 - Giri da 12 card (fino a 5 giri, "Altre proposte"): ogni card costa 3 o 4 richieste, le stesse della scheda del film e nella stessa cache condivisa (ADR-0003). Le card saltate non vengono ricordate: niente memoria nel browser (CLAUDE.md), quindi un film saltato può tornare un altro giorno.
-- Su telefono la card sta nello schermo con i pulsanti, senza scorrere (richiesta del 2026-12-15): titolo e dati sopra l'immagine, il numero della card nell'angolo, la trama in due righe.
+- Su telefono la card sta nello schermo con i pulsanti, senza scorrere (richiesta del 2026-12-15): titolo e dati sopra l'immagine, il numero della card nell'angolo, la trama in due righe. Mentre trascini la card la pagina resta ferma (la card non lascia scorrere la pagina).
 - Senza login si sfoglia lo stesso; "Da vedere" chiede di accedere (su telefono l'avviso in alto è nascosto per lasciare posto alla card).
 
 ## Fuori dalla v1

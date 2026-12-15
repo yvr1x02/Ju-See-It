@@ -131,8 +131,9 @@ export function SwipeDeck({ cards, mine, loggedIn, loginHref, nextHref }: Props)
       .catch((error: unknown) => say(errorText(error, last.card.title), true));
   }
 
-  // Dragging: only sideways moves count (up and down still scroll the page), and never from a control
-  // or from the trailer, which keeps its own gestures.
+  // Dragging: only sideways moves count, and never from a control or from the trailer, which keeps its own
+  // gestures. The card takes every touch (touch-action: none), so the page doesn't move up and down under
+  // the finger while swiping; it fits the phone's screen, and the page still scrolls from outside it.
   function onPointerDown(event: React.PointerEvent) {
     if (event.button !== 0 || leaving || (event.target as Element).closest("a, button, iframe, select")) return;
     drag.current = { x: event.clientX, y: event.clientY, pointer: event.pointerId, horizontal: false };
@@ -222,7 +223,7 @@ export function SwipeDeck({ cards, mine, loggedIn, loginHref, nextHref }: Props)
             opacity: leaving ? 0 : 1,
             transition: dragging ? "none" : `transform ${leaveMs}ms ease-out, opacity ${leaveMs}ms ease-out`,
           }}
-          className="relative flex touch-pan-y flex-col gap-2.5 overflow-hidden rounded-card border border-border bg-surface p-2.5 shadow-xl shadow-black/40 select-none sm:gap-3 sm:p-4"
+          className="relative flex touch-none flex-col gap-2.5 overflow-hidden rounded-card border border-border bg-surface p-2.5 shadow-xl shadow-black/40 select-none sm:gap-3 sm:p-4"
         >
           <SwipeCardBody card={card} mine={mine} />
           <p className="absolute top-4 right-4 rounded-full bg-bg/80 px-2.5 py-0.5 text-small font-semibold text-ink sm:top-6 sm:right-6">
