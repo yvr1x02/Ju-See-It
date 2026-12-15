@@ -125,7 +125,9 @@ export default async function MoviePage({ params }: PageProps<"/[locale]/movie/[
           when it ends, the director and the saga take the full width below, then the actions. From sm up they all
           stay in the column beside the poster. */}
       <div className={`grid grid-cols-[6.5rem_minmax(0,1fr)] gap-x-4 gap-y-4 sm:grid-rows-[auto_1fr_auto] md:grid-rows-[auto_auto_1fr] sm:grid-cols-[12rem_minmax(0,1fr)] sm:gap-x-8 md:grid-cols-[15rem_minmax(0,1fr)] ${backdrop ? "pt-28 sm:pt-56" : ""}`}>
-        <div className="sm:row-span-2 md:row-span-3">
+        {/* On the phone the poster sits at the foot of its row, level with the text beside it: a long title
+            grows upward over the still, never below the poster. */}
+        <div className="self-end sm:row-span-2 sm:self-start md:row-span-3">
           {viewerImages.length ? (
             <ImageViewer images={viewerImages} label={t("imagesOf", { title: movie.title })}>
               <Poster path={movie.posterPath} size="w500" alt={t("posterOf", { title: movie.title })} priority className="shadow-[0_12px_32px_rgb(0_0_0/0.6)]" />
@@ -134,9 +136,9 @@ export default async function MoviePage({ params }: PageProps<"/[locale]/movie/[
             <Poster path={movie.posterPath} size="w500" alt={t("posterOf", { title: movie.title })} priority className="shadow-[0_12px_32px_rgb(0_0_0/0.6)]" />
           )}
         </div>
-        {/* Beside the poster on the phone, its foot level with the poster's: only the title, as on a film card. */}
+        {/* Beside the poster on the phone, its foot level with the poster's: title and original title, as on a film card. */}
         <div className="flex min-w-0 flex-col gap-2 self-end sm:self-start">
-          <h1 className="font-display text-[clamp(1.5rem,6.5vw,var(--text-h1))] leading-tight font-bold">{movie.title}</h1>
+          <h1 className="font-display text-[clamp(1.375rem,6vw,var(--text-h1))] leading-tight font-bold">{movie.title}</h1>
           {movie.originalTitle && movie.originalTitle !== movie.title ? (
             <p className="text-small text-ink-muted sm:text-body">{t("originalTitle", { title: movie.originalTitle })}</p>
           ) : null}
