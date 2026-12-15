@@ -38,7 +38,12 @@
     "newOnStreaming": "Nowości w streamingu ({country})",
     "noneNewOnStreaming": "Na razie brak nowości w streamingu.",
     "inCinemasSince": "W kinach od {date}",
-    "releasesCta": "Kalendarz premier"
+    "releasesCta": "Kalendarz premier",
+    "leavingTitle": "Znika z platform",
+    "leavingOn": "Na {platform} do {date}",
+    "leavingSoon": "Wkrótce zniknie z {platform}",
+    "arrivedTitle": "Nowe na twoich platformach",
+    "arrivedOn": "Na {platform} od {date}"
   },
   "NotFound": {
     "title": "Nie znaleziono strony",
@@ -199,7 +204,8 @@
     "tmdbAccount": "Konto TMDB",
     "language": "Język",
     "creditsTitle": "Podziękowania",
-    "providers": "Dane o platformach dostarcza JustWatch."
+    "providers": "Dane o platformach dostarcza JustWatch.",
+    "platformDates": "Daty pojawienia się i zniknięcia z platform dostarcza Streaming Availability."
   },
   "Account": {
     "login": "Zaloguj się przez TMDB",

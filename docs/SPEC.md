@@ -56,6 +56,7 @@ TMDB non ha stati come AniList: la lista si compone di tre elenchi dell'account.
 - **Di tendenza** questa settimana (`/trending/movie/week`).
 - **Nuovi in streaming in Italia** (richiesta del 2026-12-12, sostituisce "In uscita questa settimana"): uscite digitali in Italia (tipo 4) degli ultimi 45 giorni che sono in abbonamento o gratis su una piattaforma italiana. TMDB non sa quando un film entra in un catalogo, quindi la data di uscita digitale è il segnale migliore; se sono meno di 6, si aggiungono i film usciti negli ultimi 4 mesi che sono già su una piattaforma.
 - **Dalla tua watchlist, ora sulle tue piattaforme** (con login e piattaforme scelte): i film in watchlist inclusi nell'abbonamento di una delle tue piattaforme, al massimo 6, con il logo della piattaforma (sostituisce "Continua a guardare").
+- **Scade dalla piattaforma** e **Nuovo sulle tue piattaforme** (richiesta del 2026-12-15, con login e piattaforme scelte, solo quando hanno film): i film della watchlist e delle liste condivise che lasciano una delle tue piattaforme entro 30 giorni ("Su Disney Plus fino al 20 dic") o ci sono arrivati negli ultimi 14 ("Su Netflix dal 12 dic"). Date da Streaming Availability ([ADR-0006](adr/0006-date-piattaforme.md)).
 - **Cosa guardo stasera?** subito sotto l'intestazione.
 - **Sfoglia per genere:** i generi di TMDB, ognuno porta alla Ricerca con quel genere.
 - Le righe sono dell'Italia; la Home si costruisce a ogni visita (saluto, watchlist, piattaforme dell'utente), con le risposte di TMDB dalla cache del server.
@@ -166,7 +167,7 @@ Calcolate dalla lista dei Visti.
 - **Selettore della lingua:** un menu a tendina nell'header (pulsante con la lingua attuale, elenco di link), che si chiude con Esc o uscendo con il focus (decisione del 2026-12-11).
 - Interfaccia in italiano, inglese, polacco e spagnolo, con i testi in file di traduzione per lingua (nessun testo scritto nei componenti); date, orari, numeri e durate formattati con `Intl` nella lingua scelta. Codice, file e identificatori in inglese; documentazione in italiano. Le route restano in inglese sotto il prefisso della lingua (`/it/movie/[id]`), perché sono condivise da quattro lingue (cambia la regola di Anime Tracker).
 - I test e2e e axe girano almeno in italiano e in polacco (le parole più lunghe mettono alla prova il layout a 320px).
-- **Attribuzioni** (dal 2026-12-14, scelta dell'utente): niente footer; l'avviso TMDB e il credito a JustWatch stanno nella sezione "Crediti" delle Preferenze.
+- **Attribuzioni** (dal 2026-12-14, scelta dell'utente): niente footer; l'avviso TMDB, il credito a JustWatch e quello a Streaming Availability (dal 2026-12-15) stanno nella sezione "Crediti" delle Preferenze.
 - Immagini (locandine, foto, loghi) dagli URL di TMDB, mai nel repository.
 - Rispetto dei limiti di TMDB (circa 40 richieste al secondo per IP): cache lato server per i dati uguali per tutti, niente polling, 429 gestiti, ricerca con attesa tra un tasto e l'altro.
 - Accessibilità WCAG 2.2 AA, controlli axe su ogni pagina, come in Anime Tracker.

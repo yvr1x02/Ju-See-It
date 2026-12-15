@@ -1,9 +1,11 @@
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
+import { assertRealStreamingAvailabilityOnVercel } from "./src/lib/streaming-availability-endpoints";
 import { assertRealTmdbOnVercel } from "./src/lib/tmdb/endpoints";
 
-// Read by `next build` and `next start`: on Vercel a fake TMDB address stops both.
+// Read by `next build` and `next start`: on Vercel a fake TMDB or Streaming Availability address stops both.
 assertRealTmdbOnVercel();
+assertRealStreamingAvailabilityOnVercel();
 
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 

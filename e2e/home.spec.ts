@@ -1,3 +1,4 @@
+import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
 // The Home (SPEC, section 1), on the fake TMDB.
@@ -32,6 +33,41 @@ test.describe("home", () => {
     const row = page.getByRole("list", { name: "Dalla tua watchlist, ora sulle tue piattaforme" });
     await expect(row.getByRole("listitem")).toHaveCount(1);
     await expect(row.getByText("Su Disney Plus")).toBeVisible();
+  });
+
+  test("with login and platforms: the films leaving them and the ones just arrived", async ({ page, context, baseURL }) => {
+    await context.addCookies([{ name: "platforms", value: "337,8", url: baseURL! }]);
+    await page.goto("/it/list");
+    await page.getByRole("link", { name: "Accedi con TMDB" }).first().click();
+    await page.getByRole("link", { name: "Approve" }).click();
+    await page.goto("/it");
+    // Dates from the fake Streaming Availability API: Disney+ until five days from now, Netflix since three days ago.
+    const leaving = page.getByRole("list", { name: "Scade dalla piattaforma" });
+    await expect(leaving.getByRole("listitem")).toHaveCount(1);
+    await expect(leaving.getByRole("link", { name: /La stella del mattino/ })).toBeVisible();
+    await expect(leaving.getByText(/^Su Disney Plus fino al \d+ \w+/)).toBeVisible();
+    const arrived = page.getByRole("list", { name: "Nuovo sulle tue piattaforme" });
+    await expect(arrived.getByRole("listitem")).toHaveCount(1);
+    await expect(arrived.getByText(/^Su Netflix dal \d+ \w+/)).toBeVisible();
+
+    // The new rows pass axe, in Italian and in Polish, on the phone and on the desktop (MILESTONES).
+    for (const [path, width] of [["/it", 390], ["/pl", 1280], ["/pl", 320]] as const) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto(path);
+      await expect(page.getByRole("list", { name: path === "/it" ? "Scade dalla piattaforma" : "Znika z platform" })).toBeVisible();
+      const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
+      expect(results.violations).toEqual([]);
+    }
+  });
+
+  test("without platforms, the dates rows stay out", async ({ page }) => {
+    await page.goto("/it/list");
+    await page.getByRole("link", { name: "Accedi con TMDB" }).first().click();
+    await page.getByRole("link", { name: "Approve" }).click();
+    await page.goto("/it");
+    await expect(page.getByRole("heading", { name: "Ora al cinema in Italia" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Scade dalla piattaforma" })).toHaveCount(0);
+    await expect(page.getByRole("heading", { name: "Nuovo sulle tue piattaforme" })).toHaveCount(0);
   });
 });
 

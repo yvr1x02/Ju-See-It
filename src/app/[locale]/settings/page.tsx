@@ -93,7 +93,8 @@ export default async function SettingsPage({ params, searchParams }: PageProps<"
         </div>
       </form>
       {/* TMDB asks for its notice in an "About" or "Credits" section (its FAQ): here, once, instead of a footer
-          on every page (user's choice, 2026-12-14). JustWatch is credited here too, for the platform data. */}
+          on every page (user's choice, 2026-12-14). JustWatch is credited here too, for the platform data,
+          and Streaming Availability for the leaving and arrival dates (ADR-0006). */}
       <section aria-labelledby="credits-title" className="flex flex-col gap-1 text-small text-ink-muted">
         <h2 id="credits-title" className="font-semibold text-ink">
           {t("creditsTitle")}
@@ -103,6 +104,9 @@ export default async function SettingsPage({ params, searchParams }: PageProps<"
         </p>
         <p>
           <a href="https://www.justwatch.com">{t("providers")}</a>
+        </p>
+        <p>
+          <a href="https://www.movieofthenight.com/about/api">{t("platformDates")}</a>
         </p>
       </section>
     </div>

@@ -6,6 +6,9 @@ const baseURL = `http://localhost:${port}`;
 const fakeTmdbPort = 3998;
 // The in-memory Postgres of the shared lists (e2e/fake-db.mjs).
 const fakeDbPort = 3997;
+// The fake Streaming Availability API (e2e/fake-streaming.mjs), with its invented key.
+const fakeStreamingPort = 3996;
+const e2eStreamingKey = "e2e-streaming-key";
 // Invented: the fake TMDB accepts only this token, so the test also proves the app sends it.
 const e2eToken = "e2e-tmdb-token";
 
@@ -28,6 +31,12 @@ export default defineConfig({
       reuseExistingServer: false,
     },
     {
+      command: "node e2e/fake-streaming.mjs",
+      url: `http://localhost:${fakeStreamingPort}`,
+      env: { FAKE_STREAMING_PORT: String(fakeStreamingPort), E2E_STREAMING_KEY: e2eStreamingKey },
+      reuseExistingServer: false,
+    },
+    {
       command: "node e2e/fake-db.mjs",
       port: fakeDbPort,
       env: { FAKE_DB_PORT: String(fakeDbPort) },
@@ -43,6 +52,8 @@ export default defineConfig({
         TMDB_DEMO_LIST_ID: "7001",
         DATABASE_URL: `postgres://postgres:postgres@127.0.0.1:${fakeDbPort}/postgres`,
         DATABASE_POOL_MAX: "1",
+        STREAMING_AVAILABILITY_API_URL: `http://localhost:${fakeStreamingPort}`,
+        STREAMING_AVAILABILITY_API_KEY: e2eStreamingKey,
       },
       reuseExistingServer: false,
       timeout: 180_000,

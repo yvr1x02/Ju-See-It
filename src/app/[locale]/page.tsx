@@ -1,14 +1,17 @@
+import { Suspense } from "react";
 import { FadeImage } from "@/components/fade-image";
 import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
 import { Greeting } from "@/components/greeting";
 import { MovieCard } from "@/components/movie-card";
 import { MovieRow } from "@/components/movie-row";
+import { PlatformDates } from "@/components/platform-dates";
 import { TmdbProblem } from "@/components/tmdb-problem";
 import { Link } from "@/i18n/navigation";
 import { watchlistOnMyPlatforms } from "@/lib/home";
 import type { Locale } from "@/lib/locales";
 import { getPreferences } from "@/lib/preferences-server";
 import { getSession } from "@/lib/session-server";
+import { isStreamingAvailabilityConfigured } from "@/lib/streaming-availability-endpoints";
 import { getListPage } from "@/lib/tmdb/account";
 import { getNewOnStreaming, getNowPlaying, getTrending, type CinemaMovie, type FeaturedMovie } from "@/lib/tmdb/discovery";
 import { getMovieGenres } from "@/lib/tmdb/genres";
@@ -74,6 +77,13 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
       </section>
 
       {featured ? <Featured movie={featured} /> : null}
+
+      {/* Leaving and new on the user's platforms (ADR-0006): streamed in, so they never hold the Home back. */}
+      {session && platforms.length && isStreamingAvailabilityConfigured() ? (
+        <Suspense fallback={null}>
+          <PlatformDates session={session} locale={locale} region={region} platforms={platforms} />
+        </Suspense>
+      ) : null}
 
       {session && platforms.length ? <WatchlistOnPlatforms locale={locale} region={region} platforms={platforms} /> : null}
 
