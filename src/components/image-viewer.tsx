@@ -45,11 +45,12 @@ export function ImageViewer({ images, label, children }: { images: ViewerImage[]
         className="group relative block w-full cursor-zoom-in rounded-xl"
       >
         {children}
+        {/* Only a mark: the whole picture is the button, so it can stay small and out of the way. */}
         <span
           aria-hidden="true"
-          className="absolute right-2 bottom-2 flex size-9 items-center justify-center rounded-full bg-bg/70 text-ink opacity-90 backdrop-blur-sm transition-opacity group-hover:opacity-100"
+          className="absolute right-1.5 bottom-1.5 flex size-6 items-center justify-center rounded-full bg-bg/70 text-ink opacity-90 backdrop-blur-sm transition-opacity group-hover:opacity-100"
         >
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4">
             <path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7" />
           </svg>
         </span>

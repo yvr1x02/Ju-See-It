@@ -141,23 +141,24 @@ export default async function MoviePage({ params }: PageProps<"/[locale]/movie/[
           {movie.originalTitle && movie.originalTitle !== movie.title ? (
             <p className="text-small text-ink-muted sm:text-body">{t("originalTitle", { title: movie.originalTitle })}</p>
           ) : null}
-          {/* The line breaks between facts, not inside a short one ("1 h" and "58 min" apart). */}
+          {/* The vote first, where the eye lands after the title, so it never ends alone on a line of its own;
+              then the facts, breaking between them, not inside a short one ("1 h" and "58 min" apart). */}
           <p className="text-small text-ink-muted sm:text-body">
+            {movie.voteCount > 0 ? (
+              <>
+                <span className="font-semibold whitespace-nowrap text-amber">
+                  ★ {t("rating", { value: movie.voteAverage })}
+                </span>
+                <span className="sr-only"> {t("votes", { count: movie.voteCount })}</span>
+                {facts.length ? " · " : null}
+              </>
+            ) : null}
             {facts.map((fact, index) => (
               <span key={index}>
                 {index > 0 ? " · " : ""}
                 <span className={fact.short ? "whitespace-nowrap" : undefined}>{fact.text}</span>
               </span>
             ))}
-            {movie.voteCount > 0 ? (
-              <>
-                {" · "}
-                <span className="font-semibold whitespace-nowrap text-amber">
-                  ★ {t("rating", { value: movie.voteAverage })}
-                </span>
-                <span className="sr-only"> {t("votes", { count: movie.voteCount })}</span>
-              </>
-            ) : null}
           </p>
         </div>
         <div className="col-span-2 flex min-w-0 flex-col gap-3 sm:col-span-1 sm:col-start-2 sm:gap-4">
