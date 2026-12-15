@@ -41,11 +41,7 @@
     "leavingOn": "Znika {date}",
     "leavingSoon": "Wkrótce zniknie",
     "arrivedOn": "Nowe od {date}",
-    "myPlatformsTitle": "Na twoich platformach",
-    "discoverTitle": "Do odkrycia",
-    "tabCinema": "W kinach",
-    "tabTrending": "Popularne",
-    "tabStreaming": "Nowe w streamingu"
+    "myPlatformsTitle": "Na twoich platformach"
   },
   "NotFound": {
     "title": "Nie znaleziono strony",

@@ -41,11 +41,7 @@
     "leavingOn": "Se va el {date}",
     "leavingSoon": "Se va pronto",
     "arrivedOn": "Nuevo desde el {date}",
-    "myPlatformsTitle": "En tus plataformas",
-    "discoverTitle": "Para descubrir",
-    "tabCinema": "En cines",
-    "tabTrending": "Tendencias",
-    "tabStreaming": "Nuevos en streaming"
+    "myPlatformsTitle": "En tus plataformas"
   },
   "NotFound": {
     "title": "Página no encontrada",

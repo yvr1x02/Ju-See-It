@@ -73,7 +73,7 @@
 /*
  * Controls (DESIGN, "Componenti"): the same buttons and chips on every page.
  * btn-primary: wine, one per screen. btn-accent: rust, the coloured second action. btn-outline: the rest.
- * chip: a choice (filter, tab, option); chosen = plum, as the active navigation, whether by aria-current, a selected tab or a checked input.
+ * chip: a choice (filter, tab, option); chosen = plum, as the active navigation, whether by aria-current or a checked input.
  */
 @utility btn {
   display: inline-flex;
@@ -139,7 +139,7 @@
   &:active {
     background-color: var(--color-raised);
   }
-  &:is([aria-current]:not([aria-current="false"]), [aria-selected="true"], :has(input:checked)) {
+  &:is([aria-current]:not([aria-current="false"]), :has(input:checked)) {
     border-color: var(--color-plum);
     background-color: var(--color-plum);
   }

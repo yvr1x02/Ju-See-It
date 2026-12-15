@@ -4,8 +4,8 @@ import { getFormatter, getTranslations, setRequestLocale } from "next-intl/serve
 import { Greeting } from "@/components/greeting";
 import { MovieCard } from "@/components/movie-card";
 import { MovieRow } from "@/components/movie-row";
-import { HomeTabs } from "@/components/home-tabs";
 import { MyPlatforms } from "@/components/my-platforms";
+import { Poster } from "@/components/poster";
 import { TmdbProblem } from "@/components/tmdb-problem";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/lib/locales";
@@ -70,8 +70,6 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
         </div>
       </section>
 
-      {featured ? <Featured movie={featured} /> : null}
-
       {/* What the user's lists have on their platforms, leaving or new first (ADR-0006): streamed in, so it
           never holds the Home back. */}
       {session && platforms.length ? (
@@ -80,27 +78,52 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
         </Suspense>
       ) : null}
 
-      {/* Cinema, trending and streaming looked alike as three rows: one section, one tab each. */}
-      <section aria-labelledby="discover-title" className="flex flex-col gap-4">
-        <h2 id="discover-title" className="font-display text-h2 font-semibold">
-          {t("discoverTitle")}
+      {/* Each section has its own shape, so they don't all look like the same row of posters (2026-12-15):
+          the cinema with wide images, the trending films as a ranking, the new on streaming as posters. */}
+      <section aria-labelledby="now-playing-title" className="flex flex-col gap-4">
+        <h2 id="now-playing-title" className="font-display text-h2 font-semibold">
+          {t("nowPlaying", { country })}
         </h2>
-        <HomeTabs
-          label={t("discoverTitle")}
-          tabs={[
-            {
-              id: "now-playing",
-              title: t("tabCinema"),
-              panel: <RowPanel label={t("nowPlaying", { country })} result={nowPlaying.ok ? { ok: true, value: nowPlaying.value.movies } : nowPlaying} empty={t("noneNowPlaying")} />,
-            },
-            { id: "trending", title: t("tabTrending"), panel: <RowPanel label={t("trending")} result={trending} empty={t("noneTrending")} /> },
-            {
-              id: "new-on-streaming",
-              title: t("tabStreaming"),
-              panel: <RowPanel label={t("newOnStreaming", { country })} result={streaming} empty={t("noneNewOnStreaming")} />,
-            },
-          ]}
-        />
+        {!nowPlaying.ok ? (
+          <TmdbProblem error={nowPlaying.error} />
+        ) : nowPlaying.value.movies.length ? (
+          <>
+            {featured ? <Featured movie={featured} /> : null}
+            <CinemaRow movies={nowPlaying.value.movies.filter((movie) => movie.id !== featured?.id)} label={t("nowPlaying", { country })} />
+          </>
+        ) : (
+          <p className="text-ink-muted">{t("noneNowPlaying")}</p>
+        )}
+      </section>
+
+      <section aria-labelledby="trending-title" className="flex flex-col gap-4">
+        <h2 id="trending-title" className="font-display text-h2 font-semibold">
+          {t("trending")}
+        </h2>
+        {!trending.ok ? (
+          <TmdbProblem error={trending.error} />
+        ) : trending.value.length ? (
+          <Ranking movies={trending.value.slice(0, 10)} label={t("trending")} />
+        ) : (
+          <p className="text-ink-muted">{t("noneTrending")}</p>
+        )}
+      </section>
+
+      <section aria-labelledby="new-on-streaming-title" className="flex flex-col gap-4">
+        <h2 id="new-on-streaming-title" className="font-display text-h2 font-semibold">
+          {t("newOnStreaming", { country })}
+        </h2>
+        {!streaming.ok ? (
+          <TmdbProblem error={streaming.error} />
+        ) : streaming.value.length ? (
+          <MovieRow label={t("newOnStreaming", { country })}>
+            {streaming.value.slice(0, 20).map((movie) => (
+              <MovieCard key={movie.id} movie={movie} />
+            ))}
+          </MovieRow>
+        ) : (
+          <p className="text-ink-muted">{t("noneNewOnStreaming")}</p>
+        )}
       </section>
 
       <section aria-labelledby="genres-title" className="flex flex-col gap-4">
@@ -128,7 +151,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
   );
 }
 
-async function Featured({ movie }: { movie: FeaturedMovie }) {
+async function Featured({ movie }: { movie: FeaturedMovie & CinemaMovie }) {
   const t = await getTranslations("Home");
   const backdrop = tmdbImage(movie.backdropPath, "w1280");
   return (
@@ -140,9 +163,9 @@ async function Featured({ movie }: { movie: FeaturedMovie }) {
       )}
       <div className="flex flex-col gap-3 bg-gradient-to-t from-bg via-bg/85 to-transparent p-6 pt-24 sm:p-10 sm:pt-32">
         <p className="text-small font-semibold text-ink-muted">{t("featured")}</p>
-        <h2 id="featured-title" className="font-display text-h2 font-bold">
+        <h3 id="featured-title" className="font-display text-h2 font-bold">
           {movie.title}
-        </h2>
+        </h3>
         {movie.overview ? <p className="line-clamp-3 max-w-2xl text-ink">{movie.overview}</p> : null}
         <Link
           href={`/movie/${movie.id}`}
@@ -156,19 +179,60 @@ async function Featured({ movie }: { movie: FeaturedMovie }) {
   );
 }
 
-/** One tab of "Da scoprire": the row of films, or why there is none. */
-async function RowPanel({ label, result, empty }: { label: string; result: Settled<(MovieSummary | CinemaMovie)[]>; empty: string }) {
+/** The other films in cinemas: wide cards with the film's image, as the spotlight above them. */
+async function CinemaRow({ movies, label }: { movies: CinemaMovie[]; label: string }) {
+  if (!movies.length) return null;
   const t = await getTranslations("Home");
   const format = await getFormatter();
   // Dates without a time: shown as the calendar day TMDB gives, whatever the time zone.
   const day = (date: string) => format.dateTime(new Date(`${date}T00:00:00Z`), { day: "numeric", month: "short", timeZone: "UTC" });
-  if (!result.ok) return <TmdbProblem error={result.error} />;
-  if (!result.value.length) return <p className="text-ink-muted">{empty}</p>;
   return (
-    <MovieRow label={label}>
-      {result.value.slice(0, 20).map((movie) => (
-        <MovieCard key={movie.id} movie={movie} note={"inCinemasSince" in movie ? t("inCinemasSince", { date: day(movie.inCinemasSince) }) : undefined} />
+    <ul
+      aria-label={label}
+      className="-mx-5 flex snap-x scroll-px-5 gap-4 overflow-x-auto px-5 pb-3 sm:-mx-8 sm:scroll-px-8 sm:px-8 [&>li]:w-64 [&>li]:shrink-0 [&>li]:snap-start sm:[&>li]:w-80"
+    >
+      {movies.slice(0, 20).map((movie) => {
+        const image = tmdbImage(movie.backdropPath, "w780");
+        return (
+          <li key={movie.id}>
+            <Link href={`/movie/${movie.id}`} className="group flex flex-col gap-2 rounded-xl text-ink no-underline">
+              <span className="relative block aspect-video overflow-hidden rounded-xl bg-gradient-to-br from-plum via-crimson to-rust">
+                {image ? <FadeImage src={image} alt="" fill unoptimized sizes="20rem" className="object-cover transition-transform group-hover:scale-105 motion-reduce:transition-none" /> : null}
+              </span>
+              <span className="font-semibold leading-snug group-hover:underline">{movie.title}</span>
+              <span className="text-small font-semibold text-pistachio">{t("inCinemasSince", { date: day(movie.inCinemasSince) })}</span>
+            </Link>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+/** The trending films as a ranking: a big position number beside each poster. */
+function Ranking({ movies, label }: { movies: MovieSummary[]; label: string }) {
+  return (
+    <ol
+      aria-label={label}
+      className="-mx-5 flex snap-x scroll-px-5 gap-3 overflow-x-auto px-5 pb-3 sm:-mx-8 sm:scroll-px-8 sm:px-8 [&>li]:shrink-0 [&>li]:snap-start"
+    >
+      {movies.map((movie, index) => (
+        <li key={movie.id}>
+          {/* The list itself says the position to screen readers; the big number is only drawn. */}
+          <Link href={`/movie/${movie.id}`} className="group flex items-start gap-1 text-ink no-underline">
+            <span
+              aria-hidden="true"
+              className="font-display text-[4.5rem] font-bold leading-none text-transparent [-webkit-text-stroke:2px_var(--color-fuchsia)] sm:text-[6rem]"
+            >
+              {index + 1}
+            </span>
+            <span className="flex w-28 flex-col gap-2 sm:w-36">
+              <Poster path={movie.posterPath} size="w342" alt="" className="transition-transform group-hover:-translate-y-1 motion-reduce:transition-none motion-reduce:group-hover:translate-y-0" />
+              <span className="line-clamp-2 text-small font-semibold leading-snug group-hover:underline">{movie.title}</span>
+            </span>
+          </Link>
+        </li>
       ))}
-    </MovieRow>
+    </ol>
   );
 }

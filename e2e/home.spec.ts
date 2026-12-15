@@ -3,26 +3,19 @@ import { expect, test } from "@playwright/test";
 
 // The Home (SPEC, section 1), on the fake TMDB.
 test.describe("home", () => {
-  test("shows the film in the spotlight and the films to discover, one tab each", async ({ page }) => {
+  test("shows the cinema with the film in the spotlight, the trending ranking and the new on streaming", async ({ page }) => {
     await page.goto("/it");
-    const featured = page.getByRole("region", { name: "La stella del mattino" });
+    const cinemaSection = page.getByRole("region", { name: "Ora al cinema in Italia" });
+    const featured = cinemaSection.getByRole("region", { name: "La stella del mattino" });
     await expect(featured.getByText("In evidenza al cinema")).toBeVisible();
     await expect(featured.getByRole("link", { name: "Scopri il film: La stella del mattino" })).toHaveAttribute("href", "/it/movie/101");
+    // TMDB's "now playing" says two films; only one has an Italian cinema release of the last weeks, and it is
+    // the one in the spotlight: no other cinema card.
+    await expect(cinemaSection.getByRole("list")).toHaveCount(0);
 
-    const tabs = page.getByRole("tablist", { name: "Da scoprire" });
-    await expect(tabs.getByRole("tab", { name: "Al cinema" })).toHaveAttribute("aria-selected", "true");
-    // TMDB's "now playing" says two films; only one has an Italian cinema release of the last weeks.
-    const cinema = page.getByRole("list", { name: "Ora al cinema in Italia" });
-    await expect(cinema.getByRole("listitem")).toHaveCount(1);
-    await expect(cinema.getByText(/^Al cinema dal \d+ \w+/)).toBeVisible();
-    await expect(page.getByRole("list", { name: "Di tendenza questa settimana" })).toBeHidden();
-
-    await tabs.getByRole("tab", { name: "Di tendenza" }).click();
-    await expect(page.getByRole("list", { name: "Di tendenza questa settimana" }).getByRole("listitem")).toHaveCount(3);
-    await expect(cinema).toBeHidden();
-    // The arrows move between the tabs, as in any tab list.
-    await page.keyboard.press("ArrowRight");
-    await expect(tabs.getByRole("tab", { name: "Nuovi in streaming" })).toBeFocused();
+    const ranking = page.getByRole("list", { name: "Di tendenza questa settimana" });
+    await expect(ranking.getByRole("listitem")).toHaveCount(3);
+    await expect(ranking.getByRole("listitem").first().getByRole("link")).toHaveAccessibleName("Notte d'ottobre");
     await expect(page.getByRole("list", { name: "Nuovi in streaming in Italia" }).getByRole("link", { name: /Tutti a tavola/ })).toBeVisible();
   });
 
@@ -75,7 +68,7 @@ test.describe("home", () => {
     await page.getByRole("link", { name: "Accedi con TMDB" }).first().click();
     await page.getByRole("link", { name: "Approve" }).click();
     await page.goto("/it");
-    await expect(page.getByRole("heading", { name: "Da scoprire" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Di tendenza questa settimana" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Sulle tue piattaforme" })).toHaveCount(0);
   });
 });
