@@ -41,7 +41,8 @@
     "leavingOn": "Scade il {date}",
     "leavingSoon": "Scade a breve",
     "arrivedOn": "Nuovo dal {date}",
-    "myPlatformsTitle": "Sulle tue piattaforme"
+    "myPlatformsTitle": "Sulle tue piattaforme",
+    "platformNewsTitle": "Scadenze e novità"
   },
   "NotFound": {
     "title": "Pagina non trovata",
