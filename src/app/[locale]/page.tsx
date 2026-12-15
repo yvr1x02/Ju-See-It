@@ -70,6 +70,14 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
         </div>
       </section>
 
+      {/* What leaves the user's platforms soon or just arrived (ADR-0006), first, only when there is some
+          (2026-12-15). Streamed in, so it never holds the Home back. */}
+      {session && platforms.length ? (
+        <Suspense fallback={null}>
+          <MyPlatforms session={session} locale={locale} region={region} platforms={platforms} part="news" />
+        </Suspense>
+      ) : null}
+
       {/* Each section has its own shape, so they don't all look like the same row of posters (2026-12-15):
           the cinema with the film in the spotlight and posters, the trending films as a ranking, the new on streaming as posters. */}
       <section aria-labelledby="now-playing-title" className="flex flex-col gap-4">
@@ -118,11 +126,10 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
         )}
       </section>
 
-      {/* What the user's lists have on their platforms, leaving or new first (ADR-0006), after the news: the
-          user opens the Home for what's new (2026-12-15). Streamed in, so it never holds the Home back. */}
+      {/* The rest of what the user's lists have on their platforms, after the news (2026-12-15). */}
       {session && platforms.length ? (
         <Suspense fallback={null}>
-          <MyPlatforms session={session} locale={locale} region={region} platforms={platforms} />
+          <MyPlatforms session={session} locale={locale} region={region} platforms={platforms} part="rest" />
         </Suspense>
       ) : null}
 

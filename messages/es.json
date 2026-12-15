@@ -41,7 +41,8 @@
     "leavingOn": "Se va el {date}",
     "leavingSoon": "Se va pronto",
     "arrivedOn": "Nuevo desde el {date}",
-    "myPlatformsTitle": "En tus plataformas"
+    "myPlatformsTitle": "En tus plataformas",
+    "platformNewsTitle": "Se van y llegan"
   },
   "NotFound": {
     "title": "Página no encontrada",

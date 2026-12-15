@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { database, isDatabaseConfigured } from "@/lib/db/client";
@@ -25,6 +26,9 @@ import { Poster } from "./poster";
 const watchlistCheckLimit = 20;
 /** Films checked against Streaming Availability: one request each a day at most (free plan: 100 a day). */
 const datesCheckLimit = 30;
+/** Films in each of the two sections. */
+const sectionLimit = 8;
+const digestLimit = 2 * sectionLimit;
 
 async function sharedListFilms(session: Session): Promise<number[]> {
   if (!isDatabaseConfigured()) return [];
@@ -40,7 +44,8 @@ async function sharedListFilms(session: Session): Promise<number[]> {
   }
 }
 
-async function loadNews(session: Session, locale: Locale, region: string, platforms: number[]): Promise<PlatformNews<MovieSummary>[]> {
+/** One load per request: the two sections of the Home share it (React's cache, by the same arguments). */
+const loadNews = cache(async (session: Session, locale: Locale, region: string, platforms: number[]): Promise<PlatformNews<MovieSummary>[]> => {
   const [watchlistPage, all] = await Promise.all([getListPage(session, "watchlist", locale, 1), getPlatforms(region, locale)]);
   const watchlist = watchlistPage.movies.slice(0, watchlistCheckLimit);
   const mine: Platform[] = all.filter((platform) => platforms.includes(platform.id));
@@ -48,7 +53,7 @@ async function loadNews(session: Session, locale: Locale, region: string, platfo
   const providers = await Promise.all(watchlist.map((movie) => getSubscriptionProviders(movie.id, region).catch(() => [])));
   const available = watchlistOnMyPlatforms(watchlist, providers, platforms, watchlist.length);
 
-  if (!isStreamingAvailabilityConfigured()) return myPlatformsDigest<MovieSummary>([], [], available);
+  if (!isStreamingAvailabilityConfigured()) return myPlatformsDigest<MovieSummary>([], [], available, digestLimit);
   try {
     const ids = filmsToCheck(
       watchlist.map((movie) => movie.id),
@@ -68,34 +73,55 @@ async function loadNews(session: Session, locale: Locale, region: string, platfo
         const movie = known.get(entry.movie);
         return movie ? [{ ...entry, movie }] : [];
       });
-    return myPlatformsDigest<MovieSummary>(withMovie(leavingIds), withMovie(arrivedIds), available);
+    return myPlatformsDigest<MovieSummary>(withMovie(leavingIds), withMovie(arrivedIds), available, digestLimit);
   } catch {
     // Without the dates, what is on the platforms is still useful.
-    return myPlatformsDigest<MovieSummary>([], [], available);
+    return myPlatformsDigest<MovieSummary>([], [], available, digestLimit);
   }
-}
+});
 
-export async function MyPlatforms({ session, locale, region, platforms }: { session: Session; locale: Locale; region: string; platforms: number[] }) {
+/**
+ * Two sections of the Home from the same films (2026-12-15): "Scadenze e novità" at the top, only when some
+ * film leaves or arrived, and "Sulle tue piattaforme" further down with the others the user can watch.
+ */
+export async function MyPlatforms({
+  session,
+  locale,
+  region,
+  platforms,
+  part,
+}: {
+  session: Session;
+  locale: Locale;
+  region: string;
+  platforms: number[];
+  part: "news" | "rest";
+}) {
   const t = await getTranslations("Home");
   const movieT = await getTranslations("Movie");
   const format = await getFormatter();
-  let items: PlatformNews<MovieSummary>[];
+  let all: PlatformNews<MovieSummary>[];
   try {
-    items = await loadNews(session, locale, region, platforms);
+    all = await loadNews(session, locale, region, platforms);
   } catch {
     // The rest of the Home doesn't depend on the list: this section just stays out.
     return null;
   }
+  const items = all.filter((item) => (part === "news" ? item.kind !== "available" : item.kind === "available")).slice(0, sectionLimit);
+  // The news only when there are some; the rest says so when the user has nothing at all on their platforms.
+  if (!items.length && (part === "news" || all.length)) return null;
+  const id = part === "news" ? "platform-news-title" : "my-platforms-title";
+  const title = part === "news" ? t("platformNewsTitle") : t("myPlatformsTitle");
   // Dates as calendar days: Streaming Availability gives the day at midnight UTC.
   const day = (date: Date) => format.dateTime(date, { day: "numeric", month: "short", timeZone: "UTC" });
 
   return (
-    <section aria-labelledby="my-platforms-title" className="flex flex-col gap-4">
-      <h2 id="my-platforms-title" className="font-display text-h2 font-semibold">
-        {t("myPlatformsTitle")}
+    <section aria-labelledby={id} className="flex flex-col gap-4">
+      <h2 id={id} className="font-display text-h2 font-semibold">
+        {title}
       </h2>
       {items.length ? (
-        <ul aria-label={t("myPlatformsTitle")} className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+        <ul aria-label={title} className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
           {items.map((item) => {
             const year = yearOf(item.movie.releaseDate);
             return (

@@ -41,7 +41,8 @@
     "leavingOn": "Znika {date}",
     "leavingSoon": "Wkrótce zniknie",
     "arrivedOn": "Nowe od {date}",
-    "myPlatformsTitle": "Na twoich platformach"
+    "myPlatformsTitle": "Na twoich platformach",
+    "platformNewsTitle": "Znikają i nowe"
   },
   "NotFound": {
     "title": "Nie znaleziono strony",
