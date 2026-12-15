@@ -136,32 +136,35 @@ export default async function MoviePage({ params }: PageProps<"/[locale]/movie/[
             <Poster path={movie.posterPath} size="w500" alt={t("posterOf", { title: movie.title })} priority className="shadow-[0_12px_32px_rgb(0_0_0/0.6)]" />
           )}
         </div>
-        {/* Beside the poster on the phone, its foot level with the poster's: title and original title, as on a film card. */}
-        <div className="flex min-w-0 flex-col gap-2 self-end sm:self-start">
+        {/* Beside the poster on the phone, its foot level with the poster's: only the title, as on a film card. */}
+        <div className="min-w-0 self-end sm:self-start">
           <h1 className="font-display text-[clamp(1.375rem,6vw,var(--text-h1))] leading-tight font-bold">{movie.title}</h1>
-          {movie.originalTitle && movie.originalTitle !== movie.title ? (
-            <p className="text-small text-ink-muted sm:text-body">{t("originalTitle", { title: movie.originalTitle })}</p>
-          ) : null}
         </div>
         <div className="col-span-2 flex min-w-0 flex-col gap-3 sm:col-span-1 sm:col-start-2 sm:gap-4">
-          {/* Vote, year, length and genres under the poster, at full width: a long list never runs past it. */}
-          <p className="text-small text-ink-muted sm:text-body">
-            {movie.voteCount > 0 ? (
-              <>
-                <span className="font-semibold whitespace-nowrap text-amber">
-                  ★ {t("rating", { value: movie.voteAverage })}
-                </span>
-                <span className="sr-only"> {t("votes", { count: movie.voteCount })}</span>
-                {facts.length ? " · " : null}
-              </>
+          {/* Original title, vote, year, length and genres under the poster, at full width: however long, they
+              never run past its edge. */}
+          <div className="flex flex-col gap-1">
+            {movie.originalTitle && movie.originalTitle !== movie.title ? (
+              <p className="text-small text-ink-muted sm:text-body">{t("originalTitle", { title: movie.originalTitle })}</p>
             ) : null}
-            {facts.map((fact, index) => (
-              <span key={index}>
-                {index > 0 ? " · " : ""}
-                <span className={index < shortFacts.length ? "whitespace-nowrap" : undefined}>{fact}</span>
-              </span>
-            ))}
-          </p>
+            <p className="text-small text-ink-muted sm:text-body">
+              {movie.voteCount > 0 ? (
+                <>
+                  <span className="font-semibold whitespace-nowrap text-amber">
+                    ★ {t("rating", { value: movie.voteAverage })}
+                  </span>
+                  <span className="sr-only"> {t("votes", { count: movie.voteCount })}</span>
+                  {facts.length ? " · " : null}
+                </>
+              ) : null}
+              {facts.map((fact, index) => (
+                <span key={index}>
+                  {index > 0 ? " · " : ""}
+                  <span className={index < shortFacts.length ? "whitespace-nowrap" : undefined}>{fact}</span>
+                </span>
+              ))}
+            </p>
+          </div>
           {movie.tagline ? <p className="font-display text-lg italic text-ink-muted sm:text-xl">{movie.tagline}</p> : null}
           {groups.length ? (
             // The page's key fact, without scrolling: where it streams, linked to the full list below.
