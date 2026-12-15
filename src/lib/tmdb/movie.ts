@@ -1,7 +1,7 @@
 import "server-only";
 import { genderOf, type Gender } from "@/lib/filmography";
 import { tmdbLanguage, type Locale } from "@/lib/locales";
-import { certificationFor, releasesFor, trailerFor, type Release, type Trailer } from "@/lib/movie-facts";
+import { releasesFor, trailerFor, type Release, type Trailer } from "@/lib/movie-facts";
 import { sagaInOrder } from "@/lib/saga";
 import type { RawCountryProviders } from "@/lib/watch-providers";
 import { cacheFor, tmdbClient, TmdbNotFoundError, unwrap } from "./client";
@@ -27,7 +27,6 @@ export type MovieDetails = {
   collection: { id: number; name: string } | null;
   directors: CreditPerson[];
   cast: CreditPerson[];
-  certification: string | null;
   releases: Release[];
   trailer: Trailer | null;
   providers: RawCountryProviders | undefined;
@@ -92,7 +91,6 @@ export async function getMovie(id: number, locale: Locale, region: string): Prom
     })(),
     directors: compact(crew.filter((member) => member.job === "Director").map((member) => person(member))),
     cast: compact((credits.cast ?? []).slice(0, 8).map((member) => person(member, member.character))),
-    certification: certificationFor(releaseDates.results, region),
     releases: releasesFor(releaseDates.results, region),
     trailer: trailerFor(videos.results) ?? trailerFor(englishVideos?.results),
     providers: (providers.results as Record<string, RawCountryProviders> | undefined)?.[region],

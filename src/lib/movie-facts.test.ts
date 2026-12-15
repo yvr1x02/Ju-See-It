@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { certificationFor, inCinemaWindow, releasesFor, showtimeLinks, trailerFor, yearOf } from "./movie-facts";
+import { inCinemaWindow, releasesFor, showtimeLinks, trailerFor, yearOf } from "./movie-facts";
 
 const releaseDates = [
   {
@@ -12,18 +12,6 @@ const releaseDates = [
   },
   { iso_3166_1: "US", release_dates: [{ certification: "R", type: 3, release_date: "2024-11-01T00:00:00.000Z" }] },
 ];
-
-describe("certificationFor", () => {
-  it("prefers the theatrical release of the country", () => {
-    expect(certificationFor(releaseDates, "IT")).toBe("VM14");
-    expect(certificationFor(releaseDates, "US")).toBe("R");
-  });
-
-  it("is null for a country without ratings", () => {
-    expect(certificationFor(releaseDates, "PL")).toBeNull();
-    expect(certificationFor(undefined, "IT")).toBeNull();
-  });
-});
 
 describe("releasesFor", () => {
   it("gives the first cinema and digital dates", () => {

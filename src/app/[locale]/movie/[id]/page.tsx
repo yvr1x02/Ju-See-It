@@ -95,13 +95,12 @@ export default async function MoviePage({ params }: PageProps<"/[locale]/movie/[
   const today = new Date().toISOString().slice(0, 10);
   const nextCinema = movie.releases.find((release) => release.kind === "cinema" && release.date >= today);
 
-  // Short facts never break inside; the genres, which can be long, may.
-  const facts = [
-    { text: year ? String(year) : null, short: true },
-    { text: movie.runtime ? t("runtime", { hours: Math.floor(movie.runtime / 60), minutes: movie.runtime % 60 }) : null, short: true },
-    { text: movie.genres.map((genre) => genre.name).join(", ") || null, short: false },
-    { text: movie.certification, short: true },
-  ].filter((fact) => fact.text);
+  // Year and length never break inside ("1 h" and "58 min" apart); the genres, which can be long, may.
+  const shortFacts = [year ? String(year) : null, movie.runtime ? t("runtime", { hours: Math.floor(movie.runtime / 60), minutes: movie.runtime % 60 }) : null].filter(
+    (fact): fact is string => fact !== null,
+  );
+  const genres = movie.genres.map((genre) => genre.name).join(", ");
+  const facts = genres ? [...shortFacts, genres] : shortFacts;
 
   const backdrop = tmdbImage(movie.backdropPath, "w1280");
   // Tapping the poster opens it full screen, with the film's still beside it.
@@ -126,7 +125,9 @@ export default async function MoviePage({ params }: PageProps<"/[locale]/movie/[
           when it ends, the director and the saga take the full width below, then the actions. From sm up they all
           stay in the column beside the poster. */}
       <div className={`grid grid-cols-[6.5rem_minmax(0,1fr)] gap-x-4 gap-y-4 sm:grid-rows-[auto_1fr_auto] md:grid-rows-[auto_auto_1fr] sm:grid-cols-[12rem_minmax(0,1fr)] sm:gap-x-8 md:grid-cols-[15rem_minmax(0,1fr)] ${backdrop ? "pt-28 sm:pt-56" : ""}`}>
-        <div className="sm:row-span-2 md:row-span-3">
+        {/* On the phone the poster sits at the foot of its row, level with the text beside it: a long title
+            grows upward over the still, never below the poster. */}
+        <div className="self-end sm:row-span-2 sm:self-start md:row-span-3">
           {viewerImages.length ? (
             <ImageViewer images={viewerImages} label={t("imagesOf", { title: movie.title })}>
               <Poster path={movie.posterPath} size="w500" alt={t("posterOf", { title: movie.title })} priority className="shadow-[0_12px_32px_rgb(0_0_0/0.6)]" />
@@ -135,33 +136,35 @@ export default async function MoviePage({ params }: PageProps<"/[locale]/movie/[
             <Poster path={movie.posterPath} size="w500" alt={t("posterOf", { title: movie.title })} priority className="shadow-[0_12px_32px_rgb(0_0_0/0.6)]" />
           )}
         </div>
-        {/* Beside the poster on the phone, its foot level with the poster's: title over facts, as on a film card. */}
-        <div className="flex min-w-0 flex-col gap-2 self-end sm:self-start">
-          <h1 className="font-display text-[clamp(1.5rem,6.5vw,var(--text-h1))] leading-tight font-bold">{movie.title}</h1>
-          {movie.originalTitle && movie.originalTitle !== movie.title ? (
-            <p className="text-small text-ink-muted sm:text-body">{t("originalTitle", { title: movie.originalTitle })}</p>
-          ) : null}
-          {/* The vote first, where the eye lands after the title, so it never ends alone on a line of its own;
-              then the facts, breaking between them, not inside a short one ("1 h" and "58 min" apart). */}
-          <p className="text-small text-ink-muted sm:text-body">
-            {movie.voteCount > 0 ? (
-              <>
-                <span className="font-semibold whitespace-nowrap text-amber">
-                  ★ {t("rating", { value: movie.voteAverage })}
-                </span>
-                <span className="sr-only"> {t("votes", { count: movie.voteCount })}</span>
-                {facts.length ? " · " : null}
-              </>
-            ) : null}
-            {facts.map((fact, index) => (
-              <span key={index}>
-                {index > 0 ? " · " : ""}
-                <span className={fact.short ? "whitespace-nowrap" : undefined}>{fact.text}</span>
-              </span>
-            ))}
-          </p>
+        {/* Beside the poster on the phone, its foot level with the poster's: only the title, as on a film card. */}
+        <div className="min-w-0 self-end sm:self-start">
+          <h1 className="font-display text-[clamp(1.375rem,6vw,var(--text-h1))] leading-tight font-bold">{movie.title}</h1>
         </div>
         <div className="col-span-2 flex min-w-0 flex-col gap-3 sm:col-span-1 sm:col-start-2 sm:gap-4">
+          {/* Original title, vote, year, length and genres under the poster, at full width: however long, they
+              never run past its edge. */}
+          <div className="flex flex-col gap-1">
+            {movie.originalTitle && movie.originalTitle !== movie.title ? (
+              <p className="text-small text-ink-muted sm:text-body">{t("originalTitle", { title: movie.originalTitle })}</p>
+            ) : null}
+            <p className="text-small text-ink-muted sm:text-body">
+              {movie.voteCount > 0 ? (
+                <>
+                  <span className="font-semibold whitespace-nowrap text-amber">
+                    ★ {t("rating", { value: movie.voteAverage })}
+                  </span>
+                  <span className="sr-only"> {t("votes", { count: movie.voteCount })}</span>
+                  {facts.length ? " · " : null}
+                </>
+              ) : null}
+              {facts.map((fact, index) => (
+                <span key={index}>
+                  {index > 0 ? " · " : ""}
+                  <span className={index < shortFacts.length ? "whitespace-nowrap" : undefined}>{fact}</span>
+                </span>
+              ))}
+            </p>
+          </div>
           {movie.tagline ? <p className="font-display text-lg italic text-ink-muted sm:text-xl">{movie.tagline}</p> : null}
           {groups.length ? (
             // The page's key fact, without scrolling: where it streams, linked to the full list below.
