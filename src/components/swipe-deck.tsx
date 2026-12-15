@@ -201,8 +201,7 @@ export function SwipeDeck({ cards, mine, loggedIn, loginHref, nextHref }: Props)
     : `translateX(${dx}px) rotate(${dx / 24}deg)`;
 
   return (
-    <section aria-label={t("deckLabel")} className="mx-auto flex w-full max-w-md flex-col gap-3 lg:max-w-lg">
-      <p className="text-center text-small text-ink-muted">{t("position", { current: index + 1, total: cards.length })}</p>
+    <section aria-label={t("deckLabel")} className="mx-auto flex w-full max-w-md flex-col gap-2.5 sm:gap-3 lg:max-w-lg">
       <div className="relative">
         {/* The next film waits behind, a little smaller: its picture is already loading. */}
         {next ? (
@@ -223,9 +222,12 @@ export function SwipeDeck({ cards, mine, loggedIn, loginHref, nextHref }: Props)
             opacity: leaving ? 0 : 1,
             transition: dragging ? "none" : `transform ${leaveMs}ms ease-out, opacity ${leaveMs}ms ease-out`,
           }}
-          className="relative flex touch-pan-y flex-col gap-3 overflow-hidden rounded-card border border-border bg-surface p-3 shadow-xl shadow-black/40 select-none sm:p-4"
+          className="relative flex touch-pan-y flex-col gap-2.5 overflow-hidden rounded-card border border-border bg-surface p-2.5 shadow-xl shadow-black/40 select-none sm:gap-3 sm:p-4"
         >
           <SwipeCardBody card={card} mine={mine} />
+          <p className="absolute top-4 right-4 rounded-full bg-bg/80 px-2.5 py-0.5 text-small font-semibold text-ink sm:top-6 sm:right-6">
+            {t("position", { current: index + 1, total: cards.length })}
+          </p>
           {/* While dragging, a stamp says what letting go will do. */}
           <span
             aria-hidden="true"
@@ -237,7 +239,7 @@ export function SwipeDeck({ cards, mine, loggedIn, loginHref, nextHref }: Props)
           <span
             aria-hidden="true"
             style={{ opacity: dx < 0 ? strength : 0 }}
-            className="pointer-events-none absolute top-6 right-6 rotate-12 rounded-lg border-2 border-fuchsia bg-bg/80 px-3 py-1 font-display text-lg font-bold text-fuchsia uppercase"
+            className="pointer-events-none absolute top-14 right-6 rotate-12 rounded-lg border-2 border-fuchsia bg-bg/80 px-3 py-1 font-display text-lg font-bold text-fuchsia uppercase"
           >
             {t("skip")}
           </span>
@@ -310,10 +312,36 @@ function SwipeCardBody({ card, mine }: { card: SwipeCard; mine: number[] }) {
   ].filter(Boolean);
   const platforms = platformsFirst(card.platforms, mine);
 
+  const heading = (
+    <div className="flex flex-col gap-0.5">
+      <h2 id={`swipe-title-${card.id}`} className="font-display text-xl leading-tight font-bold sm:text-h2">
+        <Link href={`/movie/${card.id}`} className="text-ink no-underline hover:underline">
+          {card.title}
+        </Link>
+      </h2>
+      <p className="line-clamp-1 text-small text-ink-muted">
+        {facts.join(" · ")}
+        {card.voteAverage > 0 ? (
+          <>
+            {" · "}
+            <span className="text-amber">★ {tm("rating", { value: card.voteAverage })}</span>
+          </>
+        ) : null}
+        {card.genres.length ? ` · ${card.genres.join(", ")}` : null}
+      </p>
+    </div>
+  );
+
   return (
     <>
-      {/* The trailer plays where the picture was, in the card. */}
-      {playing ? null : <CardPicture card={card} />}
+      {/* The title sits on the picture, so the card fits a phone's screen with the buttons below it. The
+          trailer plays where the picture was, and the title moves under it. */}
+      {playing ? null : (
+        <div className="relative">
+          <CardPicture card={card} />
+          <div className="absolute inset-x-0 bottom-0 rounded-b-xl bg-gradient-to-t from-bg via-bg/80 to-transparent px-3 pt-12 pb-2">{heading}</div>
+        </div>
+      )}
       {card.trailer ? (
         <TrailerPlayer
           trailer={card.trailer}
@@ -328,23 +356,7 @@ function SwipeCardBody({ card, mine }: { card: SwipeCard; mine: number[] }) {
       ) : (
         <p className="text-small text-ink-muted">{t("noTrailer")}</p>
       )}
-      <div className="flex flex-col gap-1">
-        <h2 id={`swipe-title-${card.id}`} className="font-display text-h2 leading-tight font-bold">
-          <Link href={`/movie/${card.id}`} className="text-ink no-underline hover:underline">
-            {card.title}
-          </Link>
-        </h2>
-        <p className="text-small text-ink-muted">
-          {facts.join(" · ")}
-          {card.voteAverage > 0 ? (
-            <>
-              {" · "}
-              <span className="text-amber">★ {tm("rating", { value: card.voteAverage })}</span>
-            </>
-          ) : null}
-          {card.genres.length ? ` · ${card.genres.join(", ")}` : null}
-        </p>
-      </div>
+      {playing ? heading : null}
       {platforms.length ? (
         <ul aria-label={t("platforms")} className="flex flex-wrap gap-1.5">
           {platforms.map((platform) => (
@@ -361,7 +373,7 @@ function SwipeCardBody({ card, mine }: { card: SwipeCard; mine: number[] }) {
       ) : (
         <p className="text-small text-ink-muted">{t("noPlatforms")}</p>
       )}
-      {card.overview ? <p className="line-clamp-4 text-small">{card.overview}</p> : null}
+      {card.overview ? <p className="line-clamp-2 text-small sm:line-clamp-4">{card.overview}</p> : null}
     </>
   );
 }

@@ -50,7 +50,10 @@ test.describe("with login", () => {
   test("leaves out Julia's films and adds one to Da vedere by swiping right", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 800 });
     await page.goto("/it/swipe");
-    await page.getByRole("link", { name: "Accedi con TMDB" }).first().click();
+    // On the phone the notice is hidden: "Da vedere" asks to sign in.
+    await expect(page.getByRole("link", { name: "Accedi con TMDB" })).toHaveCount(0);
+    await page.getByRole("button", { name: "Da vedere" }).click();
+    await page.getByRole("status").getByRole("link", { name: "Accedi con TMDB" }).click();
     await page.getByRole("link", { name: "Approve" }).click();
     await expect(page).toHaveURL(/\/it\/swipe$/);
 

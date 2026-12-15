@@ -29,12 +29,12 @@ export default async function SwipePage({ params, searchParams }: PageProps<"/[l
   const t = await getTranslations("Swipe");
 
   return (
-    <div className="flex flex-col gap-4 sm:gap-6">
+    <div className="flex flex-col gap-3 sm:gap-6">
       <div className="flex max-w-3xl flex-col gap-2">
         <h1 className="font-display text-h1 font-bold">{t("title")}</h1>
         <p className="hidden text-ink-muted sm:block">{t("intro")}</p>
         {session ? null : (
-          <p className="rounded-card border border-pistachio bg-surface p-4 text-small">
+          <p className="hidden rounded-card border border-pistachio bg-surface p-4 text-small sm:block">
             {t.rich("loginNotice", { link: (chunks) => <a href={loginHref(locale)}>{chunks}</a> })}
           </p>
         )}
