@@ -4,7 +4,7 @@ Si lavora su **una milestone alla volta**: quella segnata come attiva. Ogni mile
 
 **Regola per ogni milestone:** ogni nuova pagina entra nel controllo di accessibilità (axe, WCAG 2.2 AA) nello stesso commit che la aggiunge, in italiano e in polacco.
 
-**Milestone attiva:** M9 (liste condivise, in revisione nella pull request; v1 con M0–M8 chiusa il 2026-12-14, M0 resta aperta solo per il logo TMDB)
+**Milestone attiva:** M10 (scadenze e novità sulle piattaforme, in revisione nella pull request; M9 liste condivise unita il 2026-12-15; v1 con M0–M8 chiusa il 2026-12-14, M0 resta aperta solo per il logo TMDB)
 
 ## M0 — Fondamenta (lavoro fatto il 2026-12-11; chiusura dopo la pubblicazione su Vercel)
 
@@ -133,6 +133,17 @@ Esito del 2026-12-15:
 - Sulla scheda del film, sotto "Le tue liste", la sezione **Liste condivise** con un pulsante per lista, come le liste TMDB.
 - Test: le query su PGlite (unitari) e, end-to-end, due account (Julia e Marco) che riempiono la stessa lista, il link rinnovato, chi non è nella lista (404), axe a 1280 e 390 px in italiano e polacco.
 - **Aperto (utente):** collegare Neon al progetto Vercel (Storage → Neon), che imposta `DATABASE_URL`. Senza, la sezione non compare.
+
+## M10 — Scade e Nuovo sulle tue piattaforme
+
+- In Home, solo quando ce ne sono, i film delle tue liste che stanno per lasciare una delle tue piattaforme e quelli appena arrivati (richiesta del 2026-12-15). Date da Streaming Availability ([ADR-0006](adr/0006-date-piattaforme.md)).
+
+Esito del 2026-12-15:
+
+- Film che **scadono** ("Scade il 20 dic", o "a breve" senza data) e **nuovi** ("Nuovo dal 12 dic") sulle tue piattaforme dopo il film in evidenza, con login e piattaforme scelte. Watchlist (prima pagina) e liste condivise, al massimo 30 film, una richiesta per film al giorno.
+- Test: logica in `src/lib/platform-dates.test.ts`; end-to-end sul finto Streaming Availability, con axe a 390, 1280 e 320 px in italiano e polacco.
+- **Home riorganizzata** (richiesta del 2026-12-15: "molte cose tutte simili"): da otto sezioni a sei. Le tre righe personali diventano un elenco compatto **Sulle tue piattaforme** (locandina piccola, etichetta "Scade il…" o "Nuovo dal…", piattaforma); le sezioni pubbliche hanno ognuna una forma: **Ora al cinema** con il film in evidenza e gli altri in card larghe, **Di tendenza** come classifica numerata, **Nuovi in streaming** come locandine. Una prima prova con le schede a capsule ("Da scoprire") è stata scartata dall'utente: poco intuitiva.
+- **Aperto (utente):** creare la chiave gratuita e metterla su Vercel come `STREAMING_AVAILABILITY_API_KEY`. Senza, le righe non compaiono.
 
 ## Dopo la v1
 

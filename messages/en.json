@@ -30,7 +30,6 @@
     "noneTrending": "No trending films right now.",
     "featured": "In the spotlight at the cinema",
     "featuredCta": "See the film",
-    "watchlistOnPlatforms": "From your watchlist, now on your platforms",
     "onPlatform": "On {platform}",
     "watchlistNoneOnPlatforms": "None of your watchlist films is on your platforms yet.",
     "openList": "Open your list",
@@ -38,7 +37,11 @@
     "newOnStreaming": "New on streaming in {country}",
     "noneNewOnStreaming": "Nothing new on streaming right now.",
     "inCinemasSince": "In cinemas since {date}",
-    "releasesCta": "Release calendar"
+    "releasesCta": "Release calendar",
+    "leavingOn": "Leaving on {date}",
+    "leavingSoon": "Leaving soon",
+    "arrivedOn": "New since {date}",
+    "myPlatformsTitle": "On your platforms"
   },
   "NotFound": {
     "title": "Page not found",
@@ -199,7 +202,8 @@
     "tmdbAccount": "TMDB account",
     "language": "Language",
     "creditsTitle": "Credits",
-    "providers": "Platform data provided by JustWatch."
+    "providers": "Platform data provided by JustWatch.",
+    "platformDates": "Platform arrival and leaving dates provided by Streaming Availability."
   },
   "Account": {
     "login": "Sign in with TMDB",

@@ -10,7 +10,7 @@ type RawMovie = Parameters<typeof toMovieSummary>[0] & { popularity?: number; ba
 
 export type FeaturedMovie = MovieSummary & { backdropPath: string | null; overview: string };
 
-export type CinemaMovie = MovieSummary & { inCinemasSince: string };
+export type CinemaMovie = MovieSummary & { inCinemasSince: string; backdropPath: string | null };
 
 /** The film's release dates, shared with the movie page's own request (same URL, same cache). */
 export async function releaseDates(id: number) {
@@ -41,14 +41,14 @@ export async function getNowPlaying(
   const since = await Promise.all(raw.map((movie) => releaseDates(movie.id!).then((dates) => cinemaReleaseNow(dates, region, today)).catch(() => null)));
   const confirmed = raw.flatMap((movie, index) => {
     const summary = toMovieSummary(movie);
-    return summary && since[index] ? [{ raw: movie, movie: { ...summary, inCinemasSince: since[index]! } }] : [];
+    return summary && since[index] ? [{ raw: movie, movie: { ...summary, inCinemasSince: since[index]!, backdropPath: movie.backdrop_path ?? null } }] : [];
   });
   const best = pickFeatured(confirmed.map(({ raw: movie }) => movie));
   const featured = confirmed.find(({ raw: movie }) => movie === best);
   return {
     movies: confirmed.map(({ movie }) => movie),
     featured: featured
-      ? { ...featured.movie, backdropPath: featured.raw.backdrop_path ?? null, overview: featured.raw.overview?.trim() ?? "" }
+      ? { ...featured.movie, overview: featured.raw.overview?.trim() ?? "" }
       : null,
   };
 }
