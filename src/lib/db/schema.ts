@@ -1,0 +1,32 @@
+import type postgres from "postgres";
+
+// The tables of the shared lists (ADR-0005). Only ids and the names people show on TMDB: titles, posters
+// and the rest of a film are always read from TMDB.
+const statements = [
+  `create table if not exists shared_lists (
+    id uuid primary key default gen_random_uuid(),
+    name text not null check (char_length(name) between 1 and 60),
+    invite_code text not null unique,
+    created_at timestamptz not null default now()
+  )`,
+  `create table if not exists shared_list_members (
+    list_id uuid not null references shared_lists (id) on delete cascade,
+    account_id bigint not null,
+    display_name text not null,
+    joined_at timestamptz not null default now(),
+    primary key (list_id, account_id)
+  )`,
+  `create index if not exists shared_list_members_account on shared_list_members (account_id)`,
+  `create table if not exists shared_list_movies (
+    list_id uuid not null references shared_lists (id) on delete cascade,
+    movie_id integer not null check (movie_id > 0),
+    added_by bigint,
+    added_at timestamptz not null default now(),
+    primary key (list_id, movie_id)
+  )`,
+];
+
+/** Makes the tables if they are missing: safe to run on every start. */
+export async function ensureSchema(sql: postgres.Sql): Promise<void> {
+  for (const statement of statements) await sql.unsafe(statement);
+}

@@ -4,6 +4,8 @@ import { defineConfig, devices } from "@playwright/test";
 const port = 3100;
 const baseURL = `http://localhost:${port}`;
 const fakeTmdbPort = 3998;
+// The in-memory Postgres of the shared lists (e2e/fake-db.mjs).
+const fakeDbPort = 3997;
 // Invented: the fake TMDB accepts only this token, so the test also proves the app sends it.
 const e2eToken = "e2e-tmdb-token";
 
@@ -26,6 +28,12 @@ export default defineConfig({
       reuseExistingServer: false,
     },
     {
+      command: "node e2e/fake-db.mjs",
+      port: fakeDbPort,
+      env: { FAKE_DB_PORT: String(fakeDbPort) },
+      reuseExistingServer: false,
+    },
+    {
       command: `rm -rf .next/cache/fetch-cache && npm run build && npm run start -- --port ${port}`,
       url: `${baseURL}/it`,
       env: {
@@ -33,6 +41,8 @@ export default defineConfig({
         TMDB_AUTH_URL: `http://localhost:${fakeTmdbPort}/authenticate`,
         TMDB_API_READ_TOKEN: e2eToken,
         TMDB_DEMO_LIST_ID: "7001",
+        DATABASE_URL: `postgres://postgres:postgres@127.0.0.1:${fakeDbPort}/postgres`,
+        DATABASE_POOL_MAX: "1",
       },
       reuseExistingServer: false,
       timeout: 180_000,

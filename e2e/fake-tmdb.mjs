@@ -275,9 +275,13 @@ const demoListId = "7001";
 
 // Each login gets its own copy, so tests that change the account don't disturb each other.
 // "Halloween" is one of Julia's own lists (Liste), with "Notte d'ottobre" in it.
-function newAccountState() {
-  return { watchlist: [102, 101], rated: new Map([[103, 8]]), favorites: [103], lists: new Map([[nextListId++, { name: "Halloween", items: [103] }]]) };
+function newAccountState(account) {
+  return { account, watchlist: [102, 101], rated: new Map([[103, 8]]), favorites: [103], lists: new Map([[nextListId++, { name: "Halloween", items: [103] }]]) };
 }
+// Julia is the usual account; "Log in as Marco" logs in a second person, for the shared lists. Every login
+// gets its own account id, so tests running in parallel don't meet in the same shared lists.
+let nextAccountId = 4242;
+const marcoTokens = new Set();
 let nextListId = 8001;
 
 const randomHex = (length) => Array.from({ length }, () => Math.floor(Math.random() * 16).toString(16)).join("");
@@ -292,15 +296,25 @@ async function readJson(request) {
   }
 }
 
-// TMDB's own approval page, reduced to two links.
+// TMDB's own approval page, reduced to its links.
 function authenticatePage(url, response) {
   const token = decodeURIComponent(url.pathname.split("/").pop() ?? "");
   const back = url.searchParams.get("redirect_to") ?? "";
   const join = back.includes("?") ? "&" : "?";
   const approve = `${back}${join}request_token=${encodeURIComponent(token)}&approved=true`;
   const deny = `${back}${join}request_token=${encodeURIComponent(token)}&denied=true`;
+  const asMarco = `/authenticate-as-marco?${new URLSearchParams({ token, next: approve })}`;
   response.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
-  response.end(`<!doctype html><html lang="en"><title>Fake TMDB</title><main><h1>Fake TMDB</h1><a href="${approve}">Approve</a> <a href="${deny}">Deny</a></main></html>`);
+  response.end(
+    `<!doctype html><html lang="en"><title>Fake TMDB</title><main><h1>Fake TMDB</h1><a href="${approve}">Approve</a> <a href="${asMarco.replaceAll("&", "&amp;")}">Log in as Marco</a> <a href="${deny}">Deny</a></main></html>`,
+  );
+}
+
+// Marks the token as Marco's, then goes on like "Approve".
+function approveAsMarco(url, response) {
+  marcoTokens.add(url.searchParams.get("token") ?? "");
+  response.writeHead(302, { Location: url.searchParams.get("next") ?? "/" });
+  response.end();
 }
 
 const unauthorized = { status: 401, body: { success: false, status_code: 3, status_message: "Authentication failed: You do not have permissions to access the service." } };
@@ -317,7 +331,8 @@ function accountRoute(request, url, body) {
   if (path === "/3/authentication/session/new" && request.method === "POST") {
     if (!requestTokens.delete(body.request_token)) return unauthorized;
     const sessionId = randomHex(40);
-    sessions.set(sessionId, newAccountState());
+    const marco = marcoTokens.delete(body.request_token);
+    sessions.set(sessionId, newAccountState({ id: nextAccountId++, ...(marco ? { name: "Marco", username: "marco" } : { name: "Julia", username: "julia" }) }));
     return { status: 200, body: { success: true, session_id: sessionId } };
   }
   if (path === "/3/authentication/session" && request.method === "DELETE") {
@@ -335,7 +350,7 @@ function accountRoute(request, url, body) {
   if (!state) return unauthorized;
 
   let match = path.match(/^\/3\/account\/\d+$/);
-  if (match) return { status: 200, body: { id: 4242, name: "Julia", username: "julia", iso_639_1: "it", iso_3166_1: "IT" } };
+  if (match) return { status: 200, body: { ...state.account, iso_639_1: "it", iso_3166_1: "IT" } };
 
   if (/^\/3\/account\/\d+\/lists$/.test(path)) {
     return { status: 200, body: page([...state.lists].map(([id, list]) => ({ id, name: list.name, item_count: list.items.length, list_type: "movie", iso_639_1: "it" }))) };
@@ -520,6 +535,7 @@ createServer(async (request, response) => {
   const url = new URL(request.url ?? "/", `http://localhost:${port}`);
   if (url.pathname === "/") return send(response, 200, { ok: true });
   if (url.pathname.startsWith("/authenticate/")) return authenticatePage(url, response);
+  if (url.pathname === "/authenticate-as-marco") return approveAsMarco(url, response);
   if (request.headers.authorization !== `Bearer ${token}`) {
     return send(response, 401, { status_code: 7, status_message: "Invalid API key" });
   }

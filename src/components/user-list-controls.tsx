@@ -17,8 +17,8 @@ function problem(t: Translate, error: unknown) {
   return t("errorAction");
 }
 
-/** A name field and a button, for a new list. */
-function NewListForm({ label, onCreate }: { label: string; onCreate: (name: string) => Promise<void> }) {
+/** A name field and a button, for a new list (also a shared one). */
+export function NewListForm({ label, fieldLabel, onCreate }: { label: string; fieldLabel?: string; onCreate: (name: string) => Promise<void> }) {
   const t = useTranslations("Lists");
   const id = useId();
   const [name, setName] = useState("");
@@ -40,7 +40,7 @@ function NewListForm({ label, onCreate }: { label: string; onCreate: (name: stri
     >
       <div className="flex min-w-0 flex-1 basis-48 flex-col gap-1">
         <label htmlFor={id} className="text-small font-semibold">
-          {t("newLabel")}
+          {fieldLabel ?? t("newLabel")}
         </label>
         <input
           id={id}
