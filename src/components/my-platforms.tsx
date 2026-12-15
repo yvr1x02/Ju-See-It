@@ -74,7 +74,9 @@ const loadNews = cache(async (session: Session, locale: Locale, region: string, 
         return movie ? [{ ...entry, movie }] : [];
       });
     return myPlatformsDigest<MovieSummary>(withMovie(leavingIds), withMovie(arrivedIds), available, digestLimit);
-  } catch {
+  } catch (error) {
+    // In the server's log (Vercel → Logs), so a wrong key or a used-up daily quota can be seen; never the key.
+    console.warn("Streaming Availability non disponibile:", error instanceof Error ? error.message : error);
     // Without the dates, what is on the platforms is still useful.
     return myPlatformsDigest<MovieSummary>([], [], available, digestLimit);
   }
