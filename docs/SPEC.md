@@ -108,6 +108,7 @@ Il cuore del progetto.
 - Ordine: aggiunti di recente, voto, anno, durata.
 - Azioni sulla card: voto, preferito, togli; card che escono dalla lista con focus e annuncio come in Anime Tracker.
 - **Le tue liste** (richiesta del 2026-12-14): liste con un nome scelto dall'utente ("Halloween", "Da vedere con Julia"), salvate come liste v3 sul suo account TMDB, mai copiate qui. `/[lang]/lists` le elenca e ne crea di nuove; `/[lang]/lists/[id]` mostra i film, li toglie ed elimina la lista dopo una conferma nella pagina. Nella pagina del film ogni lista è un tasto premuto se il film c'è; le liste si creano solo da "Le tue liste" (scelta dell'utente, 2026-12-14). Solo film: le serie di una lista fatta su TMDB non compaiono.
+- **Liste condivise** (richiesta del 2026-12-15, M9): una lista "Da vedere" di due o più account TMDB, a cui si entra con un link d'invito. Le liste di TMDB non si possono modificare da un altro account, quindi queste stanno in un database Neon, con solo gli id dei film e degli account ([ADR-0005](adr/0005-liste-condivise.md)). Scheda "Condivise" in La mia lista, pagina della lista con "Aggiunto da", riquadro Invita e "Esci dalla lista"; sulla pagina del film un tasto per lista.
 
 ### 7. Uscite in Italia (`/[lang]/releases`) — fatta in M5
 

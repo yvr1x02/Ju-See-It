@@ -4,7 +4,7 @@ Si lavora su **una milestone alla volta**: quella segnata come attiva. Ogni mile
 
 **Regola per ogni milestone:** ogni nuova pagina entra nel controllo di accessibilità (axe, WCAG 2.2 AA) nello stesso commit che la aggiunge, in italiano e in polacco.
 
-**Milestone attiva:** M8 (in revisione nella pull request; M7 chiusa il 2026-12-13; M0 resta aperta solo per il logo TMDB)
+**Milestone attiva:** M9 (liste condivise, in revisione nella pull request; v1 con M0–M8 chiusa il 2026-12-14, M0 resta aperta solo per il logo TMDB)
 
 ## M0 — Fondamenta (lavoro fatto il 2026-12-11; chiusura dopo la pubblicazione su Vercel)
 
@@ -121,6 +121,18 @@ Esito del 2026-12-14:
 - **Errori e attese:** la pagina d'errore offre "Riprova" e "Torna alla Home"; la pagina non trovata porta alla Ricerca o alla Home; niente `loading.tsx` generale: farebbe partire la pagina prima di sapere se il film esiste, e un film inesistente risponderebbe 200 invece di 404 (le Statistiche hanno la loro attesa); `global-error.tsx` per quando non si carica neanche il layout.
 - **README** con cosa fa l'app e gli screenshot (telefono e desktop, dati dei test) in `docs/screenshots/`.
 - **Aperti:** il logo TMDB nei Crediti, se lo si vuole (serve il file ufficiale da themoviedb.org, non raggiungibile da qui); la prova in produzione con il token vero, sull'anteprima di Vercel.
+
+## M9 — Liste condivise
+
+- Una lista "Da vedere" da riempire in due, ognuno con il suo account TMDB, con un link d'invito (richiesta del 2026-12-15). Database che non va in pausa: Neon, scelto dall'utente ([ADR-0005](adr/0005-liste-condivise.md)).
+
+Esito del 2026-12-15:
+
+- In La mia lista la scheda **Condivise** (`/[lang]/lists/shared`): le liste condivise con quanti film e con chi, e il modulo per crearne una. La pagina della lista mostra i film (20 per pagina) con "Aggiunto da", chi c'è, il riquadro **Invita** (link da copiare o inviare, "Nuovo link" che spegne il vecchio) ed "Esci dalla lista".
+- L'invito (`/[lang]/join/{codice}`) mostra nome e persone della lista, poi "Accedi con TMDB per entrare" o "Entra nella lista"; chi c'è già va dritto alla lista.
+- Sulla scheda del film, sotto "Le tue liste", la sezione **Liste condivise** con un pulsante per lista, come le liste TMDB.
+- Test: le query su PGlite (unitari) e, end-to-end, due account (Julia e Marco) che riempiono la stessa lista, il link rinnovato, chi non è nella lista (404), axe a 1280 e 390 px in italiano e polacco.
+- **Aperto (utente):** collegare Neon al progetto Vercel (Storage → Neon), che imposta `DATABASE_URL`. Senza, la sezione non compare.
 
 ## Dopo la v1
 
