@@ -95,13 +95,11 @@ export default async function MoviePage({ params }: PageProps<"/[locale]/movie/[
   const today = new Date().toISOString().slice(0, 10);
   const nextCinema = movie.releases.find((release) => release.kind === "cinema" && release.date >= today);
 
-  // Short facts never break inside; the genres, which can be long, may.
-  const facts = [
-    { text: year ? String(year) : null, short: true },
-    { text: movie.runtime ? t("runtime", { hours: Math.floor(movie.runtime / 60), minutes: movie.runtime % 60 }) : null, short: true },
-    { text: movie.genres.map((genre) => genre.name).join(", ") || null, short: false },
-    { text: movie.certification, short: true },
-  ].filter((fact) => fact.text);
+  // Beside the poster only short facts, which never break inside; the genres, which can be long, go below.
+  const facts = [year ? String(year) : null, movie.runtime ? t("runtime", { hours: Math.floor(movie.runtime / 60), minutes: movie.runtime % 60 }) : null].filter(
+    (fact): fact is string => fact !== null,
+  );
+  const genres = movie.genres.map((genre) => genre.name).join(", ");
 
   const backdrop = tmdbImage(movie.backdropPath, "w1280");
   // Tapping the poster opens it full screen, with the film's still beside it.
@@ -141,8 +139,7 @@ export default async function MoviePage({ params }: PageProps<"/[locale]/movie/[
           {movie.originalTitle && movie.originalTitle !== movie.title ? (
             <p className="text-small text-ink-muted sm:text-body">{t("originalTitle", { title: movie.originalTitle })}</p>
           ) : null}
-          {/* The vote first, where the eye lands after the title, so it never ends alone on a line of its own;
-              then the facts, breaking between them, not inside a short one ("1 h" and "58 min" apart). */}
+          {/* The vote first, where the eye lands after the title; then year and length, short enough not to break. */}
           <p className="text-small text-ink-muted sm:text-body">
             {movie.voteCount > 0 ? (
               <>
@@ -156,12 +153,14 @@ export default async function MoviePage({ params }: PageProps<"/[locale]/movie/[
             {facts.map((fact, index) => (
               <span key={index}>
                 {index > 0 ? " · " : ""}
-                <span className={fact.short ? "whitespace-nowrap" : undefined}>{fact.text}</span>
+                <span className="whitespace-nowrap">{fact}</span>
               </span>
             ))}
           </p>
         </div>
         <div className="col-span-2 flex min-w-0 flex-col gap-3 sm:col-span-1 sm:col-start-2 sm:gap-4">
+          {/* The genres at full width: a long list doesn't push the facts past the poster. */}
+          {genres ? <p className="text-small text-ink-muted">{genres}</p> : null}
           {movie.tagline ? <p className="font-display text-lg italic text-ink-muted sm:text-xl">{movie.tagline}</p> : null}
           {groups.length ? (
             // The page's key fact, without scrolling: where it streams, linked to the full list below.

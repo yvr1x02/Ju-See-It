@@ -5,14 +5,6 @@ type ReleaseDates = { iso_3166_1?: string; release_dates?: { certification?: str
 /** Release types of TMDB: 1 premiere, 2 limited theatrical, 3 theatrical, 4 digital, 5 physical, 6 TV. */
 export type Release = { kind: "cinema" | "digital"; date: string };
 
-/** The country's age rating (T, VM14, VM18 in Italy), preferring the theatrical release's. */
-export function certificationFor(results: ReleaseDates | undefined, region: string): string | null {
-  const dates = results?.find((entry) => entry.iso_3166_1 === region)?.release_dates ?? [];
-  const rated = dates.filter((date) => date.certification?.trim());
-  const theatrical = rated.find((date) => date.type === 3) ?? rated.find((date) => date.type === 2);
-  return (theatrical ?? rated[0])?.certification?.trim() ?? null;
-}
-
 /** First cinema release (types 2 and 3) and first digital release (type 4) in the country. */
 export function releasesFor(results: ReleaseDates | undefined, region: string): Release[] {
   const dates = results?.find((entry) => entry.iso_3166_1 === region)?.release_dates ?? [];
