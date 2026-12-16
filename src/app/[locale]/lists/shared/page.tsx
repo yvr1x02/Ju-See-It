@@ -55,7 +55,16 @@ export default async function SharedListsPage({ params }: PageProps<"/[locale]/l
                   href={`/lists/shared/${item.id}`}
                   className="flex min-h-16 flex-col justify-center gap-1 rounded-card border border-border bg-surface px-4 py-3 text-ink no-underline transition-colors hover:bg-raised active:bg-raised"
                 >
-                  <span className="font-semibold">{item.name}</span>
+                  <span className="flex items-center gap-2 font-semibold">
+                    {item.name}
+                    {item.news ? (
+                      // What the others added since the last visit (request of 2026-12-16).
+                      <span className="flex items-center gap-1.5 rounded-full bg-fuchsia/15 px-2 text-small font-semibold text-fuchsia">
+                        <span aria-hidden="true" className="size-2 rounded-full bg-fuchsia" />
+                        {t("newCount", { count: item.news })}
+                      </span>
+                    ) : null}
+                  </span>
                   <span className="text-small text-ink-muted">
                     {lists("count", { count: item.count })} · {item.others.length ? t("with", { names: item.others.join(", ") }) : t("alone")}
                   </span>

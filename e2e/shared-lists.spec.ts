@@ -66,10 +66,23 @@ test("two accounts fill the same list, then one leaves", async ({ page, browser 
   await marco.goto("/it/movie/102");
   await marco.getByRole("region", { name: "Liste condivise" }).getByRole("button", { name: "Da vedere insieme" }).click();
   await expect(marco.getByRole("region", { name: "Liste condivise" }).getByRole("status")).toHaveText("Aggiunto a «Da vedere insieme».");
+  // Julia: a dot in the menu and on the list, "Aggiunto di recente" on Marco's film only.
   await page.goto("/it/lists/shared");
+  const nav = page.getByRole("navigation", { name: "Navigazione principale" });
+  await expect(nav.getByRole("link", { name: "La mia lista (un film nuovo nelle liste condivise)" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Condivise (un film nuovo nelle liste condivise)" })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Da vedere insieme/ })).toContainText("1 nuovo");
   await expect(page.getByRole("link", { name: /Da vedere insieme/ })).toContainText("2 film · con Marco");
   await page.getByRole("link", { name: /Da vedere insieme/ }).click();
   await expect(page.getByText("Aggiunto da Marco")).toBeVisible();
+  await expect(page.getByRole("link", { name: /\(Aggiunto di recente\)/ })).toHaveCount(1);
+  await expect(page.getByRole("link", { name: /^Il giardino di sale \(Aggiunto di recente\)/ })).toBeVisible();
+  // Opened: the dot goes away, the tag stays for a few days.
+  await expect(nav.getByRole("link", { name: "La mia lista", exact: true })).toBeVisible();
+  await page.goto("/it/lists/shared");
+  await expect(page.getByRole("link", { name: /Da vedere insieme/ })).not.toContainText("nuovo");
+  await page.getByRole("link", { name: /Da vedere insieme/ }).click();
+  await expect(page.getByRole("link", { name: /\(Aggiunto di recente\)/ })).toHaveCount(1);
 
   // Julia takes Marco's film out.
   const title = await page.getByRole("button", { name: /^Togli dalla lista: / }).first().getAttribute("aria-label");

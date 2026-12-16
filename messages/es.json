@@ -453,7 +453,10 @@
       "login": "Inicia sesión con TMDB para entrar",
       "button": "Entrar en la lista",
       "invalid": "Esta invitación no es válida: quizá el enlace ha cambiado. Pide uno nuevo a quien te lo envió."
-    }
+    },
+    "recent": "Añadida hace poco",
+    "newCount": "{count, plural, one {# nueva} other {# nuevas}}",
+    "newsLabel": "{count, plural, one {una película nueva en tus listas compartidas} other {# películas nuevas en tus listas compartidas}}"
   },
   "Welcome": {
     "title": "gnam gnam",

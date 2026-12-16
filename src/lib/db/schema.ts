@@ -16,6 +16,8 @@ const statements = [
     joined_at timestamptz not null default now(),
     primary key (list_id, account_id)
   )`,
+  // When the person last opened the list: films the others added after it are news (the dot in the menu).
+  `alter table shared_list_members add column if not exists seen_at timestamptz not null default now()`,
   `create index if not exists shared_list_members_account on shared_list_members (account_id)`,
   `create table if not exists shared_list_movies (
     list_id uuid not null references shared_lists (id) on delete cascade,

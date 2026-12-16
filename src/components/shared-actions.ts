@@ -3,6 +3,7 @@
 import type { SharedListsResult, CreateSharedListResult } from "@/app/api/shared/route";
 import type { RenewInviteResult } from "@/app/api/shared/[id]/invite/route";
 import type { JoinSharedListResult } from "@/app/api/shared/join/route";
+import { sharedListNews } from "@/lib/shared-lists";
 
 // The shared lists from the browser, through the app's own Route Handlers (ADR-0005).
 
@@ -49,4 +50,14 @@ export async function renewInvite(listId: string): Promise<string> {
 export async function joinSharedList(code: string): Promise<string> {
   const response = await sharedFetch("/api/shared/join", { method: "POST", body: JSON.stringify({ code }) });
   return ((await response.json()) as JoinSharedListResult).id;
+}
+
+/** The films the others added since each list was last opened, in all the user's lists. */
+export async function fetchSharedNews(): Promise<number> {
+  const response = await sharedFetch("/api/shared", { cache: "no-store" });
+  return sharedListNews(((await response.json()) as SharedListsResult).lists);
+}
+
+export async function markSharedListSeen(listId: string): Promise<void> {
+  await sharedFetch(`/api/shared/${listId}/seen`, { method: "POST" });
 }

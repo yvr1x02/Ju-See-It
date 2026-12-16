@@ -43,3 +43,25 @@ export function sharedListPage(raw: string | string[] | undefined, total: number
   const page = Number.isInteger(value) && value >= 1 ? Math.min(value, pages) : 1;
   return { page, pages };
 }
+
+/** How long a film the others added keeps the "Aggiunto di recente" tag, even after the list was opened. */
+export const recentlyAddedDays = 7;
+
+/**
+ * Whether a film gets the "Aggiunto di recente" tag: someone else added it (or someone who has left), after
+ * the person last opened the list or in the last few days. The films one adds oneself are never news.
+ */
+export function isRecentlyAdded(
+  movie: { addedById: number | null; addedAt: Date },
+  viewer: { accountId: number; seenAt: Date },
+  now: Date = new Date(),
+): boolean {
+  if (movie.addedById === viewer.accountId) return false;
+  const recent = now.getTime() - recentlyAddedDays * 24 * 60 * 60 * 1000;
+  return movie.addedAt.getTime() > Math.min(viewer.seenAt.getTime(), recent);
+}
+
+/** The films the others added in all the lists since the person last opened each one (the dot in the menu). */
+export function sharedListNews(lists: { news: number }[]): number {
+  return lists.reduce((total, list) => total + list.news, 0);
+}

@@ -453,7 +453,10 @@
       "login": "Zaloguj się przez TMDB, aby dołączyć",
       "button": "Dołącz do listy",
       "invalid": "To zaproszenie jest nieważne: może link został zmieniony. Poproś osobę, która go wysłała, o nowy."
-    }
+    },
+    "recent": "Niedawno dodany",
+    "newCount": "{count, plural, one {# nowy} few {# nowe} many {# nowych} other {# nowego}}",
+    "newsLabel": "{count, plural, one {jeden nowy film na wspólnych listach} few {# nowe filmy na wspólnych listach} many {# nowych filmów na wspólnych listach} other {# nowego filmu na wspólnych listach}}"
   },
   "Welcome": {
     "title": "gnam gnam",

@@ -11,14 +11,18 @@ type Query = postgres.Sql | postgres.TransactionSql;
 /** Who is acting: the TMDB account, checked with TMDB by the caller, and the name shown to the others. */
 export type Member = { accountId: number; name: string };
 
-export type SharedListSummary = { id: string; name: string; count: number; others: string[]; hasMovie?: boolean };
-export type SharedListMovie = { movieId: number; addedBy: string | null; addedAt: Date };
+/** `news`: films the others added since the person last opened the list. */
+export type SharedListSummary = { id: string; name: string; count: number; others: string[]; news: number; hasMovie?: boolean };
+/** `addedById` is null when whoever added the film has left the list. */
+export type SharedListMovie = { movieId: number; addedBy: string | null; addedById: number | null; addedAt: Date };
 export type SharedList = {
   id: string;
   name: string;
   inviteCode: string;
   members: { accountId: number; name: string }[];
   movies: SharedListMovie[];
+  /** When the person asking last opened the list (before this time). */
+  seenAt: Date;
 };
 export type SharedListInvite = { id: string; name: string; members: string[] };
 
@@ -49,9 +53,11 @@ export async function isSharedListMember(sql: Query, listId: string, accountId: 
 
 /** The lists the account is in, oldest first; with a film, whether it is in each one. */
 export async function getSharedLists(sql: Sql, accountId: number, movieId?: number): Promise<SharedListSummary[]> {
-  const rows = await sql<{ id: string; name: string; count: number; others: string[]; has_movie: boolean }[]>`
+  const rows = await sql<{ id: string; name: string; count: number; others: string[]; news: number; has_movie: boolean }[]>`
     select l.id, l.name,
       (select count(*)::int from shared_list_movies m where m.list_id = l.id) as count,
+      (select count(*)::int from shared_list_movies m
+        where m.list_id = l.id and m.added_at > me.seen_at and m.added_by is distinct from ${accountId}) as news,
       (select coalesce(array_agg(x.display_name order by x.joined_at), '{}')
         from shared_list_members x where x.list_id = l.id and x.account_id <> ${accountId}) as others,
       exists (select 1 from shared_list_movies m where m.list_id = l.id and m.movie_id = ${movieId ?? 0}) as has_movie
@@ -63,6 +69,7 @@ export async function getSharedLists(sql: Sql, accountId: number, movieId?: numb
     name: row.name,
     count: row.count,
     others: row.others,
+    news: row.news,
     ...(movieId ? { hasMovie: row.has_movie } : {}),
   }));
 }
@@ -78,16 +85,16 @@ export async function createSharedList(sql: Sql, member: Member, name: string): 
 
 /** One list with its people and films (newest first), only for someone in it. */
 export async function getSharedList(sql: Sql, listId: string, accountId: number): Promise<SharedList> {
-  const [list] = await sql<{ id: string; name: string; invite_code: string }[]>`
-    select l.id, l.name, l.invite_code from shared_lists l
+  const [list] = await sql<{ id: string; name: string; invite_code: string; seen_at: Date }[]>`
+    select l.id, l.name, l.invite_code, me.seen_at from shared_lists l
     join shared_list_members me on me.list_id = l.id and me.account_id = ${accountId}
     where l.id = ${listId}`;
   if (!list) throw new SharedListNotFoundError();
   const [members, movies] = await Promise.all([
     sql<{ account_id: string; display_name: string }[]>`
       select account_id, display_name from shared_list_members where list_id = ${listId} order by joined_at, account_id`,
-    sql<{ movie_id: number; added_by: string | null; added_at: Date }[]>`
-      select m.movie_id, x.display_name as added_by, m.added_at from shared_list_movies m
+    sql<{ movie_id: number; added_by: string | null; added_by_id: string | null; added_at: Date }[]>`
+      select m.movie_id, x.display_name as added_by, m.added_by as added_by_id, m.added_at from shared_list_movies m
       left join shared_list_members x on x.list_id = m.list_id and x.account_id = m.added_by
       where m.list_id = ${listId} order by m.added_at desc, m.movie_id desc`,
   ]);
@@ -97,8 +104,20 @@ export async function getSharedList(sql: Sql, listId: string, accountId: number)
     inviteCode: list.invite_code,
     // bigint comes back as a string: account ids fit in a number.
     members: members.map((row) => ({ accountId: Number(row.account_id), name: row.display_name })),
-    movies: movies.map((row) => ({ movieId: row.movie_id, addedBy: row.added_by, addedAt: row.added_at })),
+    movies: movies.map((row) => ({
+      movieId: row.movie_id,
+      addedBy: row.added_by,
+      addedById: row.added_by_id === null ? null : Number(row.added_by_id),
+      addedAt: row.added_at,
+    })),
+    seenAt: list.seen_at,
   };
+}
+
+/** The person opened the list: what the others added so far is no longer news. */
+export async function markSharedListSeen(sql: Sql, listId: string, accountId: number): Promise<void> {
+  const rows = await sql`update shared_list_members set seen_at = now() where list_id = ${listId} and account_id = ${accountId} returning 1`;
+  if (!rows.length) throw new SharedListNotFoundError();
 }
 
 /** Puts a film in the list or takes it out. Doing it twice changes nothing. */
