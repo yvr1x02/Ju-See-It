@@ -78,7 +78,7 @@ test.describe("with login", () => {
     await expect(page.getByRole("button", { name: "Preferito" })).toHaveAttribute("aria-pressed", "true");
     await expect(page.getByText("Aggiunto ai preferiti.")).toBeVisible();
 
-    // One tap on a star marks the film watched with that vote and takes it out of "Da vedere".
+    // One tap on a number marks the film watched with that vote and takes it out of "Da vedere".
     const stars = page.getByRole("group", { name: "Il tuo voto" });
     await expect(page.getByText("Visto? Tocca il tuo voto")).toBeVisible();
     await stars.getByRole("button", { name: "6 su 10" }).click();
@@ -87,7 +87,7 @@ test.describe("with login", () => {
     await expect(page.getByText("Visto · il tuo voto 6")).toBeVisible();
     await expect(watchlist).toHaveAttribute("aria-pressed", "false");
 
-    // From the keyboard the arrows move between the stars without saving; Enter saves.
+    // From the keyboard the arrows move between the numbers without saving; Enter saves.
     await stars.getByRole("button", { name: "6 su 10" }).focus();
     await page.keyboard.press("ArrowRight");
     await expect(stars.getByRole("button", { name: "7 su 10" })).toBeFocused();

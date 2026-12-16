@@ -77,14 +77,14 @@ export function MovieActions({ movieId, title, initial, loggedIn, loginHref }: P
           {t("favorite")}
         </button>
       </div>
-      {/* Seen and vote in one tap (2026-12-16): on TMDB a film is "seen" when it has a vote, so a star
+      {/* Seen and vote in one tap (2026-12-16): on TMDB a film is "seen" when it has a vote, so a number
           marks it seen with that vote, and takes it out of "Da vedere" as before. */}
-      <StarRating
+      <Rating
         rating={states.rating}
         busy={busy}
         label={t("rateLabel")}
         prompt={states.rating !== null ? t("seenWithRating", { value: states.rating }) : t("seenPrompt")}
-        starLabel={(value) => t("star", { value })}
+        voteLabel={(value) => t("star", { value })}
         onRate={(value) =>
           run({ action: "rate", value }, (_, removed) => (removed ? t("ratedAndRemoved", { value }) : t("rated", { value })), {
             ...states,
@@ -110,25 +110,25 @@ export function MovieActions({ movieId, title, initial, loggedIn, loginHref }: P
   );
 }
 
-const stars = Array.from({ length: 10 }, (_, index) => index + 1);
-const starPath = "M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z";
+const votes = Array.from({ length: 10 }, (_, index) => index + 1);
 
-type StarRatingProps = {
+type RatingProps = {
   rating: number | null;
   busy: boolean;
   label: string;
   prompt: string;
-  starLabel: (value: number) => string;
+  voteLabel: (value: number) => string;
   onRate: (value: number) => void;
 };
 
-// Ten stars, one per point of TMDB's vote. Tab enters the group once, the arrows move between stars
-// and Enter or a tap saves: moving does not send anything to TMDB.
-function StarRating({ rating, busy, label, prompt, starLabel, onRate }: StarRatingProps) {
-  const [hover, setHover] = useState<number | null>(null);
+// The numbers from 1 to 10 as pills like the other controls, two rows of five (the user preferred
+// them to stars, 2026-12-16). Tab enters the group once, the arrows move between numbers and Enter
+// or a tap saves: moving does not send anything to TMDB.
+function Rating({ rating, busy, label, prompt, voteLabel, onRate }: RatingProps) {
   const [focus, setFocus] = useState(() => Math.max(1, Math.round(rating ?? 7)));
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
-  const shown = hover ?? rating ?? 0;
+  // A vote saved on TMDB with a half point (7.5) lights the number above it; the line above says 7.5.
+  const current = rating === null ? null : Math.ceil(rating);
 
   function move(to: number) {
     const next = Math.min(10, Math.max(1, to));
@@ -137,67 +137,43 @@ function StarRating({ rating, busy, label, prompt, starLabel, onRate }: StarRati
   }
 
   return (
-    <div className="flex flex-col gap-1">
+    <div className="flex flex-col gap-2">
       <p className="text-small font-semibold text-ink-muted" aria-hidden="true">
         {prompt}
       </p>
       <div
         role="group"
         aria-label={label}
-        className="flex w-full max-w-md"
-        onPointerLeave={() => setHover(null)}
+        className="grid grid-cols-5 gap-2"
         onKeyDown={(event) => {
-          if (event.key === "ArrowRight" || event.key === "ArrowUp") move(focus + 1);
-          else if (event.key === "ArrowLeft" || event.key === "ArrowDown") move(focus - 1);
+          if (event.key === "ArrowRight") move(focus + 1);
+          else if (event.key === "ArrowLeft") move(focus - 1);
+          else if (event.key === "ArrowDown") move(focus + 5);
+          else if (event.key === "ArrowUp") move(focus - 5);
           else if (event.key === "Home") move(1);
           else if (event.key === "End") move(10);
           else return;
           event.preventDefault();
         }}
       >
-        {stars.map((value) => {
-          // A vote saved on TMDB with a half point (7.5) shows its last star half full.
-          const fill = shown >= value ? 1 : shown >= value - 0.5 ? 0.5 : 0;
-          return (
-            <button
-              key={value}
-              ref={(element) => {
-                refs.current[value - 1] = element;
-              }}
-              type="button"
-              tabIndex={value === focus ? 0 : -1}
-              aria-label={starLabel(value)}
-              aria-pressed={rating !== null && Math.ceil(rating) === value}
-              disabled={busy}
-              onPointerEnter={(event) => {
-                if (event.pointerType === "mouse") setHover(value);
-              }}
-              onFocus={() => setFocus(value)}
-              onClick={() => {
-                setHover(null);
-                onRate(value);
-              }}
-              className="relative flex min-h-11 min-w-6 flex-1 items-center justify-center rounded-full text-border-strong transition-transform disabled:opacity-60 motion-safe:active:scale-90"
-            >
-              <svg aria-hidden="true" viewBox="0 0 24 24" className="size-7 max-w-full">
-                <defs>
-                  <clipPath id={`star-half-${value}`}>
-                    <rect x="0" y="0" width={24 * fill} height="24" />
-                  </clipPath>
-                </defs>
-                <path d={starPath} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
-                {fill > 0 ? (
-                  <path
-                    d={starPath}
-                    clipPath={`url(#star-half-${value})`}
-                    className={hover !== null ? "fill-pistachio/60" : "fill-pistachio"}
-                    stroke="none"
-                  />
-                ) : null}
-              </svg>
-            </button>
-          );
-        })}
+        {votes.map((value) => (
+          <button
+            key={value}
+            ref={(element) => {
+              refs.current[value - 1] = element;
+            }}
+            type="button"
+            tabIndex={value === focus ? 0 : -1}
+            aria-label={voteLabel(value)}
+            aria-pressed={current === value}
+            disabled={busy}
+            onFocus={() => setFocus(value)}
+            onClick={() => onRate(value)}
+            className={`${movieControl} px-0 tabular-nums ${current === value ? movieControlOn : ""}`}
+          >
+            {value}
+          </button>
+        ))}
       </div>
     </div>
   );
