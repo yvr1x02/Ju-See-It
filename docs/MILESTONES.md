@@ -151,6 +151,13 @@ Esito del 2026-12-15:
 - **Splash:** il logo su fondo scuro per circa un secondo solo all'avvio dell'app; non torna cambiando pagina, ricaricando o aprendo un'altra scheda (cookie di sessione `splashed`, che dura finché il browser o l'app restano aperti).
 - **Giglio:** dopo la splash, alla prima apertura su un dispositivo, un giglio stargazer fatto in codice con three.js (nessun file di modelli o immagini: venature, macchie e rilievo disegnati in una texture, luce d'ambiente morbida e ombre, per non sembrare di plastica) che sboccia e ruota piano, con la sola scritta "gnam gnam" (scelta dell'utente). Si chiude con la X, con Esc o toccando lo schermo. Il cookie `welcomed` evita che torni. Con il movimento ridotto è fermo e già aperto; senza WebGL resta la scritta.
 
+## Novità nelle liste condivise
+
+- Richiesta del 2026-12-16: sapere quando l'altra persona aggiunge un film alla lista condivisa.
+- **Pallino** sull'icona di La mia lista (barra in basso e intestazione), sulla scheda Condivise e, con "2 nuovi", sulla lista: i film che gli altri hanno aggiunto dopo l'ultima volta che l'hai aperta (colonna `seen_at` di `shared_list_members`). Chiesto all'apertura dell'app e, al massimo ogni 5 minuti, quando torna in primo piano: niente polling. Aprire la lista lo spegne (`POST /api/shared/{id}/seen` dalla pagina, così un prefetch non conta come visita).
+- **Targhetta "Aggiunto di recente"** sulla locandina dei film aggiunti dagli altri dopo la visita precedente o negli ultimi 7 giorni (`isRecentlyAdded` in `src/lib/shared-lists.ts`): ricaricando la pagina resta. I film che aggiungi tu non la hanno mai.
+- Test: le query su PGlite, la regola dei 7 giorni, e end-to-end Julia che vede il pallino dopo i film di Marco e lo perde aprendo la lista.
+
 ## Dopo la v1
 
 - Serie TV.

@@ -5,15 +5,27 @@ import type { MovieSummary } from "@/lib/tmdb/types";
 import { Poster } from "./poster";
 
 // The whole card is one link, named by the title; the poster is decoration next to it.
-// `children` go below the link, for actions on the card (La mia lista).
-export function MovieCard({ movie, note, children }: { movie: MovieSummary; note?: React.ReactNode; children?: React.ReactNode }) {
+// `children` go below the link, for actions on the card (La mia lista); `badge` sits on the poster's corner
+// and is read after the title.
+export function MovieCard({ movie, note, badge, children }: { movie: MovieSummary; note?: React.ReactNode; badge?: string; children?: React.ReactNode }) {
   const t = useTranslations("Movie");
   const year = yearOf(movie.releaseDate);
   return (
     <li className="relative flex flex-col gap-2">
       <Link href={`/movie/${movie.id}`} className="group flex h-full flex-col gap-2 rounded-xl text-ink no-underline transition-opacity active:opacity-70">
-        <Poster path={movie.posterPath} size="w342" alt="" className="transition-transform group-hover:-translate-y-1 motion-reduce:transition-none motion-reduce:group-hover:translate-y-0" />
-        <span className="font-semibold leading-snug group-hover:underline">{movie.title}</span>
+        <span className="relative block transition-transform group-hover:-translate-y-1 motion-reduce:transition-none motion-reduce:group-hover:translate-y-0">
+          <Poster path={movie.posterPath} size="w342" alt="" />
+          {badge ? (
+            <span aria-hidden="true" className="absolute top-2 left-2 rounded-full bg-fuchsia px-2.5 py-0.5 text-[0.75rem] leading-5 font-semibold text-on-accent shadow-md">
+              {badge}
+            </span>
+          ) : null}
+        </span>
+        <span className="font-semibold leading-snug group-hover:underline">
+          {movie.title}
+          {/* The badge, read after the title. */}
+          {badge ? <span className="sr-only"> ({badge})</span> : null}
+        </span>
         <span className="text-small text-ink-muted">
           {year ?? t("noYear")}
           {movie.voteAverage > 0 ? (

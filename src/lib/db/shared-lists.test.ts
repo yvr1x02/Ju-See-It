@@ -11,6 +11,7 @@ import {
   getSharedLists,
   joinSharedList,
   leaveSharedList,
+  markSharedListSeen,
   renewSharedListInvite,
   setInSharedList,
   SharedListLimitError,
@@ -54,7 +55,7 @@ async function inviteCode(listId: string, accountId = julia.accountId) {
 describe("shared lists", () => {
   it("creates a list with its maker in it", async () => {
     const id = await createSharedList(sql, julia, "Da vedere insieme");
-    expect(await getSharedLists(sql, julia.accountId)).toEqual([{ id, name: "Da vedere insieme", count: 0, others: [] }]);
+    expect(await getSharedLists(sql, julia.accountId)).toEqual([{ id, name: "Da vedere insieme", count: 0, others: [], news: 0 }]);
     const list = await getSharedList(sql, id, julia.accountId);
     expect(list.members).toEqual([julia]);
     expect(list.inviteCode).toMatch(/^[A-Za-z0-9_-]{22}$/);
@@ -75,10 +76,34 @@ describe("shared lists", () => {
       { movieId: 102, addedBy: "Marco" },
       { movieId: 101, addedBy: "Julia" },
     ]);
-    expect(await getSharedLists(sql, julia.accountId, 102)).toEqual([{ id, name: "Da vedere insieme", count: 2, others: ["Marco"], hasMovie: true }]);
+    expect(await getSharedLists(sql, julia.accountId, 102)).toEqual([{ id, name: "Da vedere insieme", count: 2, others: ["Marco"], news: 1, hasMovie: true }]);
 
     await setInSharedList(sql, id, julia.accountId, 102, false);
     expect((await getSharedList(sql, id, marco.accountId)).movies.map((movie) => movie.movieId)).toEqual([101]);
+  });
+
+  it("counts as news only what the others added since the list was last opened", async () => {
+    const id = await createSharedList(sql, marco, "Da vedere insieme");
+    await setInSharedList(sql, id, marco.accountId, 100, true); // before Julia joins: not news for her
+    await joinSharedList(sql, await inviteCode(id, marco.accountId), julia);
+    const news = async (accountId: number) => (await getSharedLists(sql, accountId))[0].news;
+    expect(await news(julia.accountId)).toBe(0);
+
+    await setInSharedList(sql, id, julia.accountId, 101, true);
+    await setInSharedList(sql, id, julia.accountId, 102, true);
+    await setInSharedList(sql, id, marco.accountId, 103, true);
+    expect(await news(marco.accountId)).toBe(2);
+    expect(await news(julia.accountId)).toBe(1); // her own films are not news
+
+    const before = (await getSharedList(sql, id, marco.accountId)).seenAt;
+    await markSharedListSeen(sql, id, marco.accountId);
+    expect(await news(marco.accountId)).toBe(0);
+    expect((await getSharedList(sql, id, marco.accountId)).seenAt.getTime()).toBeGreaterThanOrEqual(before.getTime());
+    expect(await news(julia.accountId)).toBe(1);
+    const movies = (await getSharedList(sql, id, marco.accountId)).movies;
+    expect(movies.find((movie) => movie.movieId === 101)?.addedById).toBe(julia.accountId);
+
+    await expect(markSharedListSeen(sql, otherId, marco.accountId)).rejects.toBeInstanceOf(SharedListNotFoundError);
   });
 
   it("joining twice keeps one membership and updates the name", async () => {
