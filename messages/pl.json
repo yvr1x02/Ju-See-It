@@ -147,7 +147,8 @@
     "movieYear": "Film, {year}",
     "movie": "Film",
     "person": "Osoba",
-    "allResults": "Wszystkie wyniki dla „{query}”"
+    "allResults": "Wszystkie wyniki dla „{query}”",
+    "recent": "Ostatnio otwierane"
   },
   "WhereToWatch": {
     "title": "Gdzie obejrzeć ({country})",
@@ -275,8 +276,9 @@
     "removedFavorite": "Usunięto z ulubionych.",
     "rateLabel": "Twoja ocena",
     "yourRating": "Twoja ocena: {value, number}",
-    "saveRating": "Oznacz jako obejrzany",
-    "changeRating": "Zmień ocenę",
+    "seenPrompt": "Obejrzany? Dotknij swojej oceny",
+    "seenWithRating": "Obejrzany · twoja ocena {value, number}",
+    "star": "{value, number} na 10",
     "removeRating": "Usuń ocenę",
     "rated": "Obejrzany, ocena {value, number}.",
     "ratedAndRemoved": "Obejrzany, ocena {value, number}. Usunięto z listy do obejrzenia.",

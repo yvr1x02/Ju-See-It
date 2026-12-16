@@ -47,8 +47,8 @@ test.describe("loading bar", () => {
     await page.goBack();
     await expect(page).toHaveURL(/\/it\/releases$/);
     await expect(bar).toHaveCount(0);
-    await page.locator("nav.bottom-nav").getByRole("link", { name: "Cerca" }).click();
-    await expect(page).toHaveURL(/\/it\/search$/);
+    await page.locator("nav.bottom-nav").getByRole("link", { name: "Stasera" }).click();
+    await expect(page).toHaveURL(/\/it\/tonight$/);
     await expect(bar).toHaveCount(0);
   });
 
