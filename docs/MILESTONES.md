@@ -165,6 +165,13 @@ Esito del 2026-12-15:
 - Solo al tocco: con il mouse il tasto destro resta quello del browser (apri in una nuova scheda); da tastiera tutte le azioni sono nella scheda del film. Su Android il riquadro prende il posto del menu del collegamento; su iPhone quello dell'anteprima.
 - Test: `e2e/quick-actions.spec.ts` (tocco prolungato vero con gli eventi touch di Chromium, axe sul riquadro aperto).
 
+## Riprendi da dove eri
+
+- Richiesta del 2026-12-16: riaprendo l'app tornare alla pagina e al punto della lista dove si era.
+- La pagina aperta (indirizzo con lingua, pagina e filtri) e quanto è scorsa stanno nel cookie `resume` (30 giorni), scritto dal browser a ogni cambio pagina, quando lo scorrimento si ferma e quando l'app va in secondo piano (`resume-position.tsx`). Solo indirizzo e posizione, nessun dato dei film (ADR-0002).
+- All'avvio (nessun cookie di sessione `splashed`, come la splash) il proxy porta l'indirizzo iniziale ("/" o "/it") alla pagina salvata; poi la pagina torna al punto, appena è abbastanza lunga (al massimo 5 secondi; un tocco o la rotella hanno la precedenza). Un link a un film apre quel film; durante la sessione Home resta Home. Il cookie si accetta solo se è una pagina dell'app (`src/lib/resume.ts`): mai un altro sito.
+- Test: `src/lib/resume.test.ts` e `e2e/resume.spec.ts`.
+
 ## Dopo la v1
 
 - Serie TV.
