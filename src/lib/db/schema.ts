@@ -1,7 +1,7 @@
 import type postgres from "postgres";
 
-// The tables of the shared lists (ADR-0005). Only ids and the names people show on TMDB: titles, posters
-// and the rest of a film are always read from TMDB.
+// The tables of the shared lists (ADR-0005) and of the watch dates (ADR-0007). Only ids, dates and the names
+// people show on TMDB: titles, posters and the rest of a film are always read from TMDB.
 const statements = [
   `create table if not exists shared_lists (
     id uuid primary key default gen_random_uuid(),
@@ -25,6 +25,13 @@ const statements = [
     added_by bigint,
     added_at timestamptz not null default now(),
     primary key (list_id, movie_id)
+  )`,
+  // The day a film was marked seen (ADR-0007): TMDB keeps the vote but not when it was given. For the Wrapped.
+  `create table if not exists watched_movies (
+    account_id bigint not null,
+    movie_id integer not null check (movie_id > 0),
+    watched_at timestamptz not null default now(),
+    primary key (account_id, movie_id)
   )`,
 ];
 

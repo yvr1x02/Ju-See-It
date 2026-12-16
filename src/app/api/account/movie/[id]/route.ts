@@ -1,6 +1,9 @@
-import { NextResponse, type NextRequest } from "next/server";
+import { after, NextResponse, type NextRequest } from "next/server";
+import { database, isDatabaseConfigured } from "@/lib/db/client";
+import { verifiedMember } from "@/lib/db/member";
+import { forgetWatchDate, recordWatchDate } from "@/lib/db/watch-dates";
 import { isRating } from "@/lib/list";
-import { isSameOrigin } from "@/lib/session";
+import { isSameOrigin, type Session } from "@/lib/session";
 import { getSession } from "@/lib/session-server";
 import {
   deleteRating,
@@ -11,6 +14,7 @@ import {
   type AccountStates,
 } from "@/lib/tmdb/account";
 import { TmdbRateLimitError, TmdbUnauthorizedError } from "@/lib/tmdb/client";
+import { watchDateChange, type WatchDateChange } from "@/lib/watch-dates";
 
 export type MovieAction =
   | { action: "watchlist"; value: boolean }
@@ -27,6 +31,25 @@ function parseAction(body: unknown): MovieAction | null {
   if (action === "rate" && typeof value === "number" && isRating(value)) return { action, value };
   if (action === "unrate") return { action };
   return null;
+}
+
+/**
+ * Saves or forgets the day the film was seen (ADR-0007), after the answer: the vote is already on TMDB, so a
+ * sleeping or missing database never slows it down or makes it fail. The account is checked with TMDB.
+ */
+function updateWatchDate(session: Session, movieId: number, change: WatchDateChange) {
+  if (!change || !isDatabaseConfigured()) return;
+  const at = new Date();
+  after(async () => {
+    try {
+      const { accountId } = await verifiedMember(session);
+      const sql = await database();
+      if (change === "record") await recordWatchDate(sql, accountId, movieId, at);
+      else await forgetWatchDate(sql, accountId, movieId);
+    } catch (error) {
+      console.error("Watch date:", error instanceof Error ? error.message : error);
+    }
+  });
 }
 
 const privateHeaders = { "Cache-Control": "private, no-store" };
@@ -60,6 +83,7 @@ export async function POST(request: NextRequest, { params }: RouteContext<"/api/
   try {
     // The new states are worked out here rather than read again: TMDB may take a moment to show a change.
     const states = await getAccountStates(session, id);
+    const dateChange = watchDateChange(states.rating, action);
     let removedFromWatchlist = false;
     if (action.action === "watchlist") {
       await setWatchlist(session, id, action.value);
@@ -80,6 +104,7 @@ export async function POST(request: NextRequest, { params }: RouteContext<"/api/
         removedFromWatchlist = true;
       }
     }
+    updateWatchDate(session, id, dateChange);
     return NextResponse.json<MovieActionResult>({ states, removedFromWatchlist });
   } catch (error) {
     if (error instanceof TmdbUnauthorizedError) return NextResponse.json({ error: "login" }, { status: 401 });

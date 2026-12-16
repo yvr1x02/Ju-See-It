@@ -162,7 +162,7 @@ Calcolate dalla lista dei Visti.
 - Note e date di visione (TMDB non le conserva)
 - Notifiche ("è arrivato su Netflix")
 - Funzioni social
-- Wrapped annuale
+- Wrapped annuale (dal 2026-12-16 l'app salva il giorno del primo voto di ogni film, [ADR-0007](adr/0007-date-dei-visti.md))
 
 ## Requisiti trasversali
 
