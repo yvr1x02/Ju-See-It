@@ -16,7 +16,7 @@ Client non ufficiale e complementare di [TMDB](https://www.themoviedb.org) per s
 
 - **Dove vederlo in Italia:** in ogni scheda le piattaforme in abbonamento, gratis, a noleggio e in acquisto, con le tue in evidenza; link agli orari dei cinema quando il film è in sala.
 - **La mia lista** sull'account TMDB: da vedere, visti con il voto, preferiti. La lista resta su TMDB.
-- **Liste condivise:** una lista da riempire in due, ognuno con il suo account TMDB, con un link d'invito. Sta in un database (Neon), solo con gli id dei film ([ADR-0005](docs/adr/0005-liste-condivise.md)), insieme al giorno in cui ogni film è stato votato, per il Wrapped ([ADR-0007](docs/adr/0007-date-dei-visti.md)).
+- **Liste condivise:** una lista da riempire in due, ognuno con il suo account TMDB, con un link d'invito. Sta in un database (Neon), solo con gli id dei film ([ADR-0005](docs/adr/0005-liste-condivise.md)), insieme al giorno in cui ogni film è stato votato, per il Wrapped ([ADR-0007](docs/adr/0007-date-dei-visti.md)), e alle piattaforme di ognuno per "Stasera insieme" ([ADR-0008](docs/adr/0008-piattaforme-in-comune.md)).
 - **Ricerca** mentre scrivi, per titolo, regista o attore, con i filtri (genere, decennio, voto, piattaforme) in un pannello che si apre.
 - **Cosa guardo stasera?** Tre proposte dalla watchlist per il tempo che hai, e un film a caso con gli stessi filtri.
 - **Uscite in Italia:** al cinema e in digitale, tutta la settimana, fino a 12 settimane avanti.

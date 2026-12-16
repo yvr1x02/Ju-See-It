@@ -300,7 +300,8 @@
     "reason": {
       "mine": "W ramach {platform}, {duration}{time, select, long {} 90 {: mieści się w półtorej godziny} 120 {: mieści się w 2 godzinach} other {: mieści się w 2,5 godziny}}",
       "cheap": "{kind, select, free {Za darmo} other {Do wypożyczenia}} na {platform}, {duration}",
-      "oldest": "Jeden z pierwszych na Twojej liście, {duration}"
+      "oldest": "Jeden z pierwszych na Twojej liście, {duration}",
+      "oldestShared": "Jeden z pierwszych dodanych do wspólnej listy, {duration}"
     },
     "unknownRuntime": "długość nieznana",
     "more": "Więcej propozycji",
@@ -319,11 +320,19 @@
     "sourceLegend": "Losowy film z",
     "source": {
       "all": "Wszystkie filmy",
-      "list": "Tylko moja lista"
+      "list": "Tylko moja lista",
+      "together": "Dziś wieczorem razem"
     },
     "randomFromAll": "{count, plural, one {Jedyny pasujący film.} few {Wylosowany spośród # pasujących filmów, z Twojej listy i TMDB.} many {Wylosowany spośród # pasujących filmów, z Twojej listy i TMDB.} other {Wylosowany spośród # pasującego filmu, z Twojej listy i TMDB.}}",
     "inList": "Jest na Twojej liście do obejrzenia.",
-    "psychological": "Psychologiczny"
+    "psychological": "Psychologiczny",
+    "sharedListLabel": "Wspólna lista",
+    "mineTogetherLabel": "Tylko na wspólnych platformach: {platforms}",
+    "othersWithoutPlatforms": "{count, plural, one {{names} nie wybrał(a) jeszcze platform w Preferencjach.} other {{names} nie wybrali jeszcze platform w Preferencjach.}}",
+    "noCommonPlatforms": "Nie macie wspólnych platform.",
+    "randomFromShared": "{count, plural, one {Jedyny pasujący film z listy „{list}”.} few {Wylosowany spośród # pasujących filmów z listy „{list}”.} many {Wylosowany spośród # pasujących filmów z listy „{list}”.} other {Wylosowany spośród # pasującego filmu z listy „{list}”.}}",
+    "randomNoneShared": "Brak pasujących filmów na wspólnej liście. Spróbuj z mniejszą liczbą filtrów.",
+    "noneShared": "Nic ze wspólnej listy nie mieści się w {time, select, long {całym wieczorze} 90 {półtorej godziny} 120 {2 godzinach} other {2,5 godziny}} z tymi filtrami."
   },
   "Releases": {
     "title": "Premiery we Włoszech",

@@ -300,7 +300,8 @@
     "reason": {
       "mine": "Incluida en {platform}, {duration}{time, select, long {} 90 {: cabe en tu hora y media} 120 {: cabe en tus 2 horas} other {: cabe en tus 2 horas y media}}",
       "cheap": "{kind, select, free {Gratis} other {En alquiler}} en {platform}, {duration}",
-      "oldest": "De las primeras que pusiste en tu lista, {duration}"
+      "oldest": "De las primeras que pusiste en tu lista, {duration}",
+      "oldestShared": "De las primeras añadidas a la lista compartida, {duration}"
     },
     "unknownRuntime": "duración desconocida",
     "more": "Más propuestas",
@@ -319,11 +320,19 @@
     "sourceLegend": "Película al azar de",
     "source": {
       "all": "Todas las películas",
-      "list": "Solo mi lista"
+      "list": "Solo mi lista",
+      "together": "Esta noche juntos"
     },
     "randomFromAll": "{count, plural, one {La única película adecuada.} other {Elegida entre # películas adecuadas, de tu lista y de TMDB.}}",
     "inList": "Está en tu lista de pendientes.",
-    "psychological": "Psicológico"
+    "psychological": "Psicológico",
+    "sharedListLabel": "Lista compartida",
+    "mineTogetherLabel": "Solo en las plataformas en común: {platforms}",
+    "othersWithoutPlatforms": "{count, plural, one {{names} aún no ha elegido plataformas en Preferencias.} other {{names} aún no han elegido plataformas en Preferencias.}}",
+    "noCommonPlatforms": "No tenéis plataformas en común.",
+    "randomFromShared": "{count, plural, one {La única película adecuada de «{list}».} other {Elegida entre # películas adecuadas de «{list}».}}",
+    "randomNoneShared": "Ninguna película adecuada en la lista compartida. Prueba con menos filtros.",
+    "noneShared": "Nada de la lista compartida cabe en {time, select, long {toda la noche} 90 {hora y media} 120 {2 horas} other {2 horas y media}} con estos filtros."
   },
   "Releases": {
     "title": "Estrenos en Italia",
