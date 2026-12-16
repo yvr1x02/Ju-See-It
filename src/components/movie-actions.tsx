@@ -1,7 +1,8 @@
 "use client";
 
-import { useTranslations } from "next-intl";
-import { useRef, useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
+import { isRating, ratingValues } from "@/lib/list";
+import { useId, useState } from "react";
 import type { MovieAction } from "@/app/api/account/movie/[id]/route";
 import type { AccountStates } from "@/lib/tmdb/account";
 import { AccountActionError, sendMovieAction } from "./account-actions";
@@ -13,6 +14,8 @@ type Props = { movieId: number; title: string; initial: AccountStates | null; lo
 // login, one line that explains why and leads to the login.
 export function MovieActions({ movieId, title, initial, loggedIn, loginHref }: Props) {
   const t = useTranslations("MovieActions");
+  const locale = useLocale();
+  const ratingId = useId();
   const [states, setStates] = useState(initial);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
@@ -52,6 +55,7 @@ export function MovieActions({ movieId, title, initial, loggedIn, loginHref }: P
   const toggle = movieControl;
   const on = movieControlOn;
   const off = "";
+  const numberFormat = new Intl.NumberFormat(locale);
 
   return (
     <section aria-label={t("label", { title })} className="flex flex-col gap-3">
@@ -77,21 +81,46 @@ export function MovieActions({ movieId, title, initial, loggedIn, loginHref }: P
           {t("favorite")}
         </button>
       </div>
-      {/* Seen and vote in one tap (2026-12-16): on TMDB a film is "seen" when it has a vote, so a number
-          marks it seen with that vote, and takes it out of "Da vedere" as before. */}
-      <Rating
-        rating={states.rating}
-        busy={busy}
-        label={t("rateLabel")}
-        prompt={states.rating !== null ? t("seenWithRating", { value: states.rating }) : t("seenPrompt")}
-        voteLabel={(value) => t("star", { value })}
-        onRate={(value) =>
-          run({ action: "rate", value }, (_, removed) => (removed ? t("ratedAndRemoved", { value }) : t("rated", { value })), {
-            ...states,
-            rating: value,
-          })
-        }
-      />
+      {/* Seen and vote in one step (2026-12-16): on TMDB a film is "seen" when it has a vote, so choosing
+          the vote in the menu saves it at once, marks the film seen and takes it out of "Da vedere". */}
+      <div className="grid grid-cols-2 gap-2">
+        <label htmlFor={ratingId} className="sr-only">
+          {t("rateLabel")}
+        </label>
+        {/* A pill like the buttons; the native list opens on tap. */}
+        <div className={`${movieControl} relative col-span-2 sm:col-span-1 ${states.rating !== null ? movieControlOn : ""}`}>
+          <span aria-hidden="true">★</span>
+          <span aria-hidden="true">{states.rating !== null ? numberFormat.format(states.rating) : t("saveRating")}</span>
+          <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className="opacity-70">
+            <path d="M6 9l6 6 6-6" />
+          </svg>
+          <select
+            id={ratingId}
+            value={states.rating !== null ? String(states.rating) : ""}
+            disabled={busy}
+            onChange={(event) => {
+              const value = Number(event.target.value);
+              if (!isRating(value)) return;
+              run({ action: "rate", value }, (_, removed) => (removed ? t("ratedAndRemoved", { value }) : t("rated", { value })), {
+                ...states,
+                rating: value,
+              });
+            }}
+            className="absolute inset-0 cursor-pointer opacity-0"
+          >
+            {states.rating === null ? (
+              <option value="" disabled>
+                {t("saveRating")}
+              </option>
+            ) : null}
+            {ratingValues.map((value) => (
+              <option key={value} value={value}>
+                {numberFormat.format(value)}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
       {states.rating !== null ? (
         <button
           type="button"
@@ -107,74 +136,5 @@ export function MovieActions({ movieId, title, initial, loggedIn, loginHref }: P
         {message}
       </p>
     </section>
-  );
-}
-
-const votes = Array.from({ length: 10 }, (_, index) => index + 1);
-
-type RatingProps = {
-  rating: number | null;
-  busy: boolean;
-  label: string;
-  prompt: string;
-  voteLabel: (value: number) => string;
-  onRate: (value: number) => void;
-};
-
-// The numbers from 1 to 10 as pills like the other controls, two rows of five (the user preferred
-// them to stars, 2026-12-16). Tab enters the group once, the arrows move between numbers and Enter
-// or a tap saves: moving does not send anything to TMDB.
-function Rating({ rating, busy, label, prompt, voteLabel, onRate }: RatingProps) {
-  const [focus, setFocus] = useState(() => Math.max(1, Math.round(rating ?? 7)));
-  const refs = useRef<(HTMLButtonElement | null)[]>([]);
-  // A vote saved on TMDB with a half point (7.5) lights the number above it; the line above says 7.5.
-  const current = rating === null ? null : Math.ceil(rating);
-
-  function move(to: number) {
-    const next = Math.min(10, Math.max(1, to));
-    setFocus(next);
-    refs.current[next - 1]?.focus();
-  }
-
-  return (
-    <div className="flex flex-col gap-2">
-      <p className="text-small font-semibold text-ink-muted" aria-hidden="true">
-        {prompt}
-      </p>
-      <div
-        role="group"
-        aria-label={label}
-        className="grid grid-cols-5 gap-2"
-        onKeyDown={(event) => {
-          if (event.key === "ArrowRight") move(focus + 1);
-          else if (event.key === "ArrowLeft") move(focus - 1);
-          else if (event.key === "ArrowDown") move(focus + 5);
-          else if (event.key === "ArrowUp") move(focus - 5);
-          else if (event.key === "Home") move(1);
-          else if (event.key === "End") move(10);
-          else return;
-          event.preventDefault();
-        }}
-      >
-        {votes.map((value) => (
-          <button
-            key={value}
-            ref={(element) => {
-              refs.current[value - 1] = element;
-            }}
-            type="button"
-            tabIndex={value === focus ? 0 : -1}
-            aria-label={voteLabel(value)}
-            aria-pressed={current === value}
-            disabled={busy}
-            onFocus={() => setFocus(value)}
-            onClick={() => onRate(value)}
-            className={`${movieControl} px-0 tabular-nums ${current === value ? movieControlOn : ""}`}
-          >
-            {value}
-          </button>
-        ))}
-      </div>
-    </div>
   );
 }
