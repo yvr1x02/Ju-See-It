@@ -285,6 +285,11 @@
     "errorRateLimit": "TMDB sta ricevendo troppe richieste: riprova tra poco.",
     "errorAction": "La modifica non è riuscita. Riprova."
   },
+  "QuickActions": {
+    "close": "Chiudi",
+    "loading": "Un attimo…",
+    "openPage": "Apri la scheda del film"
+  },
   "Tonight": {
     "title": "Cosa guardo stasera?",
     "intro": "Dimmi quanto tempo hai: ti propongo dei film dalla tua watchlist, ognuno con il motivo. Oppure estrai un film a caso tra i generi che scegli.",

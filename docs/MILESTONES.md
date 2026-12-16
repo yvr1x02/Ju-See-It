@@ -158,6 +158,13 @@ Esito del 2026-12-15:
 - **Targhetta "Aggiunto di recente"** sulla locandina dei film aggiunti dagli altri dopo la visita precedente o negli ultimi 7 giorni (`isRecentlyAdded` in `src/lib/shared-lists.ts`): ricaricando la pagina resta. I film che aggiungi tu non la hanno mai.
 - Test: le query su PGlite, la regola dei 7 giorni, e end-to-end Julia che vede il pallino dopo i film di Marco e lo perde aprendo la lista.
 
+## Tieni premuto per aggiungere
+
+- Richiesta del 2026-12-16: dalle locandine segnare un film visto (con il voto) o da vedere senza aprirne la pagina.
+- **Tocco prolungato** (circa mezzo secondo) su una locandina o una riga di film, ovunque nell'app: si apre dal basso un riquadro con locandina, titolo e anno, gli stessi controlli della scheda del film ("Da vedere", "Preferito", il menu ★ che salva subito il voto) e "Apri la scheda del film". Senza login, l'invito ad accedere. Chiudendo, la pagina dietro si aggiorna se qualcosa è cambiato (in La mia lista il film votato sparisce da Da vedere).
+- Solo al tocco: con il mouse il tasto destro resta quello del browser (apri in una nuova scheda); da tastiera tutte le azioni sono nella scheda del film. Su Android il riquadro prende il posto del menu del collegamento; su iPhone quello dell'anteprima.
+- Test: `e2e/quick-actions.spec.ts` (tocco prolungato vero con gli eventi touch di Chromium, axe sul riquadro aperto).
+
 ## Dopo la v1
 
 - Serie TV.

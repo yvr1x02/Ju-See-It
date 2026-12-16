@@ -1,10 +1,11 @@
 import { useTranslations } from "next-intl";
-import { Link } from "@/i18n/navigation";
 import { yearOf } from "@/lib/movie-facts";
 import type { MovieSummary } from "@/lib/tmdb/types";
+import { MovieLink } from "./movie-link";
 import { Poster } from "./poster";
 
-// The whole card is one link, named by the title; the poster is decoration next to it.
+// The whole card is one link, named by the title; the poster is decoration next to it. Held down, the
+// link opens the film's quick actions (MovieLink).
 // `children` go below the link, for actions on the card (La mia lista); `badge` sits on the poster's corner
 // and is read after the title.
 export function MovieCard({ movie, note, badge, children }: { movie: MovieSummary; note?: React.ReactNode; badge?: string; children?: React.ReactNode }) {
@@ -12,7 +13,7 @@ export function MovieCard({ movie, note, badge, children }: { movie: MovieSummar
   const year = yearOf(movie.releaseDate);
   return (
     <li className="relative flex flex-col gap-2">
-      <Link href={`/movie/${movie.id}`} className="group flex h-full flex-col gap-2 rounded-xl text-ink no-underline transition-opacity active:opacity-70">
+      <MovieLink movie={{ id: movie.id, title: movie.title, posterPath: movie.posterPath, releaseDate: movie.releaseDate }} className="group flex h-full flex-col gap-2 rounded-xl text-ink no-underline transition-opacity active:opacity-70">
         <span className="relative block transition-transform group-hover:-translate-y-1 motion-reduce:transition-none motion-reduce:group-hover:translate-y-0">
           <Poster path={movie.posterPath} size="w342" alt="" />
           {badge ? (
@@ -36,7 +37,7 @@ export function MovieCard({ movie, note, badge, children }: { movie: MovieSummar
           ) : null}
         </span>
         {note ? <span className="text-small font-semibold text-pistachio">{note}</span> : null}
-      </Link>
+      </MovieLink>
       {children}
     </li>
   );
@@ -60,8 +61,8 @@ export function MovieListItem({ movie, platforms, mine }: { movie: MovieSummary;
   const sorted = platforms ? [...platforms].sort((a, b) => Number(mine?.includes(b.id)) - Number(mine?.includes(a.id))) : [];
   return (
     <li>
-      <Link
-        href={`/movie/${movie.id}`}
+      <MovieLink
+        movie={{ id: movie.id, title: movie.title, posterPath: movie.posterPath, releaseDate: movie.releaseDate }}
         className="group flex items-center gap-4 rounded-card border border-border bg-surface/60 p-2.5 pr-4 text-ink no-underline transition-colors hover:bg-raised active:bg-raised"
       >
         <div className="w-16 shrink-0">
@@ -87,7 +88,7 @@ export function MovieListItem({ movie, platforms, mine }: { movie: MovieSummary;
         <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="ml-auto shrink-0 text-ink-muted">
           <path d="M9 6l6 6-6 6" />
         </svg>
-      </Link>
+      </MovieLink>
     </li>
   );
 }

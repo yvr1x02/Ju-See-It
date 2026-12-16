@@ -16,6 +16,7 @@ import { getSubscriptionProviders } from "@/lib/tmdb/movie";
 import { getPlatforms } from "@/lib/tmdb/providers";
 import { getMovieSummaries } from "@/lib/tmdb/summaries";
 import type { MovieSummary } from "@/lib/tmdb/types";
+import { MovieLink } from "./movie-link";
 import { Poster } from "./poster";
 
 // "Sulle tue piattaforme" (SPEC, section 1): one compact list for what the user's lists have on their
@@ -128,8 +129,8 @@ export async function MyPlatforms({
             const year = yearOf(item.movie.releaseDate);
             return (
               <li key={item.movie.id}>
-                <Link
-                  href={`/movie/${item.movie.id}`}
+                <MovieLink
+                  movie={{ id: item.movie.id, title: item.movie.title, posterPath: item.movie.posterPath, releaseDate: item.movie.releaseDate }}
                   className="flex items-center gap-3 rounded-card border border-border bg-surface p-2 pr-3 text-ink no-underline transition-colors hover:bg-raised"
                 >
                   <span className="w-14 shrink-0">
@@ -149,7 +150,7 @@ export async function MyPlatforms({
                       <span className="font-semibold text-pistachio">{t("onPlatform", { platform: item.platform.name })}</span>
                     </span>
                   </span>
-                </Link>
+                </MovieLink>
               </li>
             );
           })}

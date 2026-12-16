@@ -285,6 +285,11 @@
     "errorRateLimit": "TMDB is receiving too many requests: try again shortly.",
     "errorAction": "The change didn't go through. Try again."
   },
+  "QuickActions": {
+    "close": "Close",
+    "loading": "Just a moment…",
+    "openPage": "Open the film's page"
+  },
   "Tonight": {
     "title": "What shall I watch tonight?",
     "intro": "Tell me how much time you have: I'll suggest films from your watchlist, each with a reason. Or draw a random film from the genres you choose.",
