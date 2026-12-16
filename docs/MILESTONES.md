@@ -165,6 +165,12 @@ Esito del 2026-12-15:
 - Solo al tocco: con il mouse il tasto destro resta quello del browser (apri in una nuova scheda); da tastiera tutte le azioni sono nella scheda del film. Su Android il riquadro prende il posto del menu del collegamento; su iPhone quello dell'anteprima.
 - Test: `e2e/quick-actions.spec.ts` (tocco prolungato vero con gli eventi touch di Chromium, axe sul riquadro aperto).
 
+## Data del visto
+
+- Richiesta del 2026-12-16: preparare il Wrapped del 2027, che ha bisogno di sapere quando è stato visto ogni film (TMDB tiene il voto, non il giorno).
+- Al primo voto di un film l'app salva in Neon l'account, il film e il momento ([ADR-0007](adr/0007-date-dei-visti.md)); cambiare il voto non sposta la data, toglierlo la cancella. Nessun cambiamento visibile: il voto funziona come prima anche senza database.
+- Test: la regola in `src/lib/watch-dates.test.ts`, le query su PGlite in `src/lib/db/watch-dates.test.ts`.
+
 ## Dopo la v1
 
 - Serie TV.
