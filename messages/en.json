@@ -300,7 +300,8 @@
     "reason": {
       "mine": "Included in {platform}, {duration}{time, select, long {} 90 {: fits your hour and a half} 120 {: fits your 2 hours} other {: fits your 2 hours and a half}}",
       "cheap": "{kind, select, free {Free} other {To rent}} on {platform}, {duration}",
-      "oldest": "Among the first you put in your watchlist, {duration}"
+      "oldest": "Among the first you put in your watchlist, {duration}",
+      "oldestShared": "Among the first added to the shared list, {duration}"
     },
     "unknownRuntime": "unknown length",
     "more": "More suggestions",
@@ -319,11 +320,19 @@
     "sourceLegend": "Random film from",
     "source": {
       "all": "All films",
-      "list": "Only my list"
+      "list": "Only my list",
+      "together": "Tonight together"
     },
     "randomFromAll": "{count, plural, one {The only suitable film.} other {Drawn from # suitable films, from your list and TMDB.}}",
     "inList": "It's on your watchlist.",
-    "psychological": "Psychological"
+    "psychological": "Psychological",
+    "sharedListLabel": "Shared list",
+    "mineTogetherLabel": "Only on the platforms you share: {platforms}",
+    "othersWithoutPlatforms": "{count, plural, one {{names} hasn't chosen platforms in Preferences yet.} other {{names} haven't chosen platforms in Preferences yet.}}",
+    "noCommonPlatforms": "You have no platforms in common.",
+    "randomFromShared": "{count, plural, one {The only suitable film in “{list}”.} other {Drawn from # suitable films in “{list}”.}}",
+    "randomNoneShared": "No suitable film in the shared list. Try fewer filters.",
+    "noneShared": "Nothing in the shared list fits {time, select, long {a whole evening} 90 {1 hour and a half} 120 {2 hours} other {2 hours and a half}} with these filters."
   },
   "Releases": {
     "title": "Releases in Italy",

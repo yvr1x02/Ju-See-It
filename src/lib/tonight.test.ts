@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addSeen, drawPool, eligible, fitsTime, hasMainGenre, parseTonightQuery, pickRandom, randomPage, randomPages, suggest, seenLimit, type Candidate } from "./tonight";
+import { addSeen, commonPlatforms, drawPool, eligible, fitsTime, hasMainGenre, parseTonightQuery, pickRandom, randomPage, randomPages, suggest, seenLimit, type Candidate } from "./tonight";
 
 const netflix = { id: 8, name: "Netflix" };
 const disney = { id: 337, name: "Disney Plus" };
@@ -12,7 +12,7 @@ function film(id: number, runtime: number | null, extra: Partial<Candidate> = {}
 
 describe("parseTonightQuery", () => {
   it("defaults to 2 hours, all genres, and the user's platforms when there are some", () => {
-    expect(parseTonightQuery({}, true)).toEqual({ time: "120", genres: [], theme: null, mine: true, round: 0, seed: null, source: "all", seen: [] });
+    expect(parseTonightQuery({}, true)).toEqual({ time: "120", genres: [], theme: null, mine: true, round: 0, seed: null, source: "all", seen: [], shared: null });
     expect(parseTonightQuery({}, false).mine).toBe(false);
   });
 
@@ -26,6 +26,7 @@ describe("parseTonightQuery", () => {
       seed: 42,
       source: "list",
       seen: [7, 9],
+      shared: null,
     });
     expect(parseTonightQuery({ time: "45", round: "-1", seed: "0" }, false)).toEqual({
       time: "120",
@@ -36,7 +37,27 @@ describe("parseTonightQuery", () => {
       seed: null,
       source: "all",
       seen: [],
+      shared: null,
     });
+  });
+
+  it("reads Stasera insieme and the shared list, only with a list id", () => {
+    const id = "0b5f8c1e-1d2a-4c3b-9e4f-5a6b7c8d9e0f";
+    expect(parseTonightQuery({ source: "together", shared: id }, true)).toMatchObject({ source: "together", shared: id });
+    expect(parseTonightQuery({ source: "together", shared: "../x" }, true).shared).toBeNull();
+  });
+});
+
+describe("commonPlatforms", () => {
+  it("keeps the platforms everyone has", () => {
+    expect(commonPlatforms([8, 337, 119], [[337, 8], [8, 2]])).toEqual([8]);
+    expect(commonPlatforms([8, 337], [[119]])).toEqual([]);
+  });
+
+  it("leaves out whoever hasn't chosen platforms yet", () => {
+    expect(commonPlatforms([8, 337], [undefined, []])).toEqual([8, 337]);
+    expect(commonPlatforms([], [[337, 8]])).toEqual([337, 8]);
+    expect(commonPlatforms([], [undefined])).toEqual([]);
   });
 });
 

@@ -1,6 +1,6 @@
 import type postgres from "postgres";
 
-// The tables of the shared lists (ADR-0005) and of the watch dates (ADR-0007). Only ids, dates and the names
+// The tables of the shared lists (ADR-0005), of the watch dates (ADR-0007) and of the platforms (ADR-0008). Only ids, dates and the names
 // people show on TMDB: titles, posters and the rest of a film are always read from TMDB.
 const statements = [
   `create table if not exists shared_lists (
@@ -32,6 +32,12 @@ const statements = [
     movie_id integer not null check (movie_id > 0),
     watched_at timestamptz not null default now(),
     primary key (account_id, movie_id)
+  )`,
+  // The platforms each person chose in Preferenze (ADR-0008): "Stasera insieme" needs the others' too.
+  `create table if not exists account_platforms (
+    account_id bigint primary key,
+    platforms integer[] not null,
+    updated_at timestamptz not null default now()
   )`,
 ];
 

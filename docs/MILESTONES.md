@@ -179,6 +179,13 @@ Esito del 2026-12-15:
 - Al primo voto di un film l'app salva in Neon l'account, il film e il momento ([ADR-0007](adr/0007-date-dei-visti.md)); cambiare il voto non sposta la data, toglierlo la cancella. Nessun cambiamento visibile: il voto funziona come prima anche senza database.
 - Test: la regola in `src/lib/watch-dates.test.ts`, le query su PGlite in `src/lib/db/watch-dates.test.ts`.
 
+## Stasera insieme
+
+- Richiesta del 2026-12-16: un "Cosa guardo stasera?" per la serata in due.
+- **"Stasera insieme"** tra le scelte di Stasera, solo per chi è in una lista condivisa: le proposte e "Un film a caso" pescano solo dalla lista condivisa (con più liste, un menu sceglie quale), mai da TMDB. Tempo massimo e generi valgono come sempre.
+- **Piattaforme in comune:** "Solo sulle piattaforme in comune: Disney Plus" tiene quelle che hanno tutti. Per saperlo, le piattaforme di ognuno (solo gli id) stanno anche nel database ([ADR-0008](adr/0008-piattaforme-in-comune.md)), copiate dal cookie quando si salvano le Preferenze o si apre Stasera. Chi non ne ha ancora scelte non conta e la pagina lo dice; se non ce ne sono in comune, lo dice e il filtro sparisce.
+- Test: `commonPlatforms` in `src/lib/tonight.test.ts`, le query su PGlite in `src/lib/db/platforms.test.ts`, e end-to-end Julia e Marco in `e2e/tonight-together.spec.ts`.
+
 ## Dopo la v1
 
 - Serie TV.

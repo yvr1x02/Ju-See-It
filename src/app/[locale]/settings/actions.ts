@@ -3,7 +3,9 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { isLocale } from "@/lib/locales";
-import { platformsCookie, preferenceMaxAge, serializePlatforms } from "@/lib/preferences";
+import { shareMyPlatforms } from "@/lib/db/together";
+import { parsePlatforms, platformsCookie, preferenceMaxAge, serializePlatforms } from "@/lib/preferences";
+import { getSession } from "@/lib/session-server";
 
 async function setCookie(name: string, value: string) {
   (await cookies()).set(name, value, {
@@ -23,6 +25,10 @@ function back(formData: FormData, saved: "platforms"): never {
 // Server Actions check the Origin themselves (Next.js), and the form works without JavaScript.
 export async function savePlatforms(formData: FormData) {
   const ids = formData.getAll("platform").map(Number);
-  await setCookie(platformsCookie, serializePlatforms(ids));
+  const value = serializePlatforms(ids);
+  await setCookie(platformsCookie, value);
+  // "Stasera insieme" needs everyone's platforms (ADR-0008): a copy in the database, by TMDB account.
+  const session = await getSession();
+  if (session) await shareMyPlatforms(session, parsePlatforms(value));
   back(formData, "platforms");
 }

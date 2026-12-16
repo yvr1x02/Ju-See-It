@@ -1,11 +1,15 @@
 // "Cosa guardo stasera?" and "A caso" (SPEC, section 9). Pure and tested: the page fetches, these decide.
 import { themeKeywords, themes, type Theme } from "./search-filters";
+import { isSharedListId } from "./shared-lists";
 
 export const timeChoices = ["90", "120", "150", "long"] as const;
 export type TimeChoice = (typeof timeChoices)[number];
 
-/** Where "Un film a caso" draws from: all well-known films (with the list's) or only the list. */
-export const drawSources = ["all", "list"] as const;
+/**
+ * Where the films come from: all well-known films (with the list's), only the list, or "Stasera insieme":
+ * only a shared list, on the platforms everyone in it has (suggestions too).
+ */
+export const drawSources = ["all", "list", "together"] as const;
 export type DrawSource = (typeof drawSources)[number];
 
 export type TonightQuery = {
@@ -19,6 +23,8 @@ export type TonightQuery = {
   source: DrawSource;
   /** The films drawn so far, oldest first: a new draw leaves them out while it has anything else. */
   seen: number[];
+  /** With "Stasera insieme", the shared list chosen (the first one when null). */
+  shared: string | null;
 };
 
 type Params = Record<string, string | string[] | undefined>;
@@ -46,6 +52,7 @@ export function parseTonightQuery(params: Params, hasPlatforms: boolean): Tonigh
     seed: Number.isInteger(seed) && seed > 0 && seed < 2 ** 31 ? seed : null,
     source: drawSources.find((source) => source === first(params.source)) ?? "all",
     seen,
+    shared: isSharedListId(first(params.shared)) ? first(params.shared)! : null,
   };
 }
 
@@ -60,6 +67,17 @@ export function addSeen(seen: number[], id: number): number[] {
 /** A new draw for "Un film a caso" and "Un altro". */
 export function newSeed(): number {
   return 1 + Math.floor(Math.random() * (2 ** 31 - 2));
+}
+
+/**
+ * The platforms for "Stasera insieme": the ones everyone has. Whoever hasn't chosen any yet (or isn't known)
+ * doesn't count, so one person's platforms still work until the other saves theirs.
+ */
+export function commonPlatforms(mine: number[], others: (number[] | undefined)[]): number[] {
+  const known = [mine, ...others].filter((platforms): platforms is number[] => Boolean(platforms?.length));
+  if (!known.length) return [];
+  const [base, ...rest] = known;
+  return [...new Set(base)].filter((id) => rest.every((platforms) => platforms.includes(id)));
 }
 
 export function maxMinutes(time: TimeChoice): number | null {
