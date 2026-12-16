@@ -147,7 +147,8 @@
     "movieYear": "Film, {year}",
     "movie": "Film",
     "person": "Person",
-    "allResults": "All results for “{query}”"
+    "allResults": "All results for “{query}”",
+    "recent": "Recently opened"
   },
   "WhereToWatch": {
     "title": "Where to watch in {country}",
@@ -276,7 +277,6 @@
     "rateLabel": "Your rating",
     "yourRating": "Your rating: {value, number}",
     "saveRating": "Mark as watched",
-    "changeRating": "Change rating",
     "removeRating": "Remove rating",
     "rated": "Watched, rated {value, number}.",
     "ratedAndRemoved": "Watched, rated {value, number}. Removed from your films to watch.",

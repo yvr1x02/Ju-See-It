@@ -78,10 +78,11 @@ test.describe("with login", () => {
     await expect(page.getByRole("button", { name: "Preferito" })).toHaveAttribute("aria-pressed", "true");
     await expect(page.getByText("Aggiunto ai preferiti.")).toBeVisible();
 
-    // Voting a film in the watchlist marks it watched and takes it out of "Da vedere".
-    await page.getByLabel("Il tuo voto").selectOption("7.5");
-    await page.getByRole("button", { name: "Segna come visto" }).click();
+    // Choosing the vote saves it at once: the film is watched and leaves "Da vedere".
+    const vote = page.getByLabel("Il tuo voto");
+    await vote.selectOption("7.5");
     await expect(page.getByText("Visto, con voto 7,5. Tolto dai film da vedere.")).toBeVisible();
+    await expect(vote).toHaveValue("7.5");
     await expect(watchlist).toHaveAttribute("aria-pressed", "false");
 
     await page.goto("/it/list?tab=rated");

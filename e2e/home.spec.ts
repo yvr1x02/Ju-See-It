@@ -95,8 +95,9 @@ test.describe("on the phone", () => {
     await expect(nav.getByRole("link", { name: "La mia lista" })).toHaveAttribute("aria-current", "page");
     const box = await nav.boundingBox();
     expect(box!.y + box!.height).toBeGreaterThan(800);
-    await nav.getByRole("link", { name: "Cerca" }).click();
-    await expect(page).toHaveURL(/\/it\/search$/);
+    await expect(nav.getByRole("link", { name: "Cerca" })).toHaveCount(0);
+    await nav.getByRole("link", { name: "Uscite" }).click();
+    await expect(page).toHaveURL(/\/it\/releases$/);
   });
 
   test("the header keeps only the name and the search; login and language are in Preferences", async ({ page }) => {
@@ -106,6 +107,16 @@ test.describe("on the phone", () => {
     expect(header!.height).toBeLessThan(80);
     await expect(banner.getByRole("button", { name: "Cerca" })).toBeVisible();
     await expect(banner.getByRole("link", { name: /Accedi/ })).toBeHidden();
+    // Scrolled down, the same button floats in the top corner.
+    await page.evaluate(() => window.scrollTo(0, 1500));
+    const floating = page.getByRole("button", { name: "Cerca" });
+    await expect(floating).toHaveAttribute("data-floating", "true");
+    await expect(floating).toBeInViewport();
+    await floating.click();
+    await expect(page.getByRole("dialog", { name: "Ricerca rapida" })).toBeVisible();
+    await page.keyboard.press("Escape");
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await expect(floating).not.toHaveAttribute("data-floating", "true");
     await page.goto("/it/settings");
     const account = page.getByRole("region", { name: "Account e lingua" });
     await expect(account.getByRole("link", { name: "Accedi" })).toBeVisible();

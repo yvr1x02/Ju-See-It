@@ -147,7 +147,8 @@
     "movieYear": "Film, {year}",
     "movie": "Film",
     "person": "Persona",
-    "allResults": "Tutti i risultati per «{query}»"
+    "allResults": "Tutti i risultati per «{query}»",
+    "recent": "Aperti di recente"
   },
   "WhereToWatch": {
     "title": "Dove vederlo in {country}",
@@ -276,7 +277,6 @@
     "rateLabel": "Il tuo voto",
     "yourRating": "Il tuo voto: {value, number}",
     "saveRating": "Segna come visto",
-    "changeRating": "Cambia voto",
     "removeRating": "Togli il voto",
     "rated": "Visto, con voto {value, number}.",
     "ratedAndRemoved": "Visto, con voto {value, number}. Tolto dai film da vedere.",

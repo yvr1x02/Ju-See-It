@@ -46,6 +46,12 @@ export function QuickSearch() {
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
   const listId = useId();
+  const anchorRef = useRef<HTMLSpanElement>(null);
+  // Once the header has scrolled away, the button stays in the top corner (2026-12-16): the search
+  // is always one tap away, without a second button.
+  const [floating, setFloating] = useState(false);
+  // The films and people opened from here, only while the app is open: nothing is saved (ADR-0002).
+  const [recent, setRecent] = useState<QuickSearchItem[]>([]);
   const debounced = useDebounced(query.trim());
   const enabled = debounced.length >= minLength;
 
@@ -56,7 +62,9 @@ export function QuickSearch() {
   });
   const items = enabled ? (data ?? []) : [];
   // The last option opens the full results page.
+  const typing = query.trim().length > 0;
   const options = [
+    ...(typing ? [] : recent).map((item) => ({ key: `recent-${item.type}-${item.id}`, href: `/${item.type}/${item.id}`, item })),
     ...items.map((item) => ({ key: `${item.type}-${item.id}`, href: `/${item.type}/${item.id}`, item })),
     ...(query.trim().length >= minLength
       ? [{ key: "all", href: `/search?${new URLSearchParams({ q: query.trim() })}`, item: null }]
@@ -72,8 +80,9 @@ export function QuickSearch() {
     dialogRef.current?.close();
   }
 
-  function go(href: string) {
+  function go(href: string, item: QuickSearchItem | null) {
     close();
+    if (item) setRecent((before) => [item, ...before.filter((other) => other.type !== item.type || other.id !== item.id)].slice(0, 5));
     setQuery("");
     router.push(href);
   }
@@ -88,6 +97,14 @@ export function QuickSearch() {
     }
     document.addEventListener("keydown", onKeyDown);
     return () => document.removeEventListener("keydown", onKeyDown);
+  }, []);
+
+  useEffect(() => {
+    const anchor = anchorRef.current;
+    if (!anchor) return;
+    const observer = new IntersectionObserver(([entry]) => setFloating(!entry.isIntersecting));
+    observer.observe(anchor);
+    return () => observer.disconnect();
   }, []);
 
   let status = "";
@@ -108,22 +125,26 @@ export function QuickSearch() {
 
   return (
     <>
+      {/* The anchor keeps the button's place in the header while it floats. */}
+      <span ref={anchorRef} className="flex min-h-11 min-w-11">
       <button
         type="button"
         onClick={open}
         aria-haspopup="dialog"
         aria-keyshortcuts="Meta+K Control+K"
-        className="flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full border border-border-strong bg-surface px-3 text-small text-ink-muted hover:bg-raised sm:px-4"
+        data-floating={floating || undefined}
+        className="quick-search-button flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full border border-border-strong bg-surface px-3 text-small text-ink-muted hover:bg-raised data-floating:fixed data-floating:top-[max(0.75rem,env(safe-area-inset-top))] data-floating:right-[max(1rem,env(safe-area-inset-right))] data-floating:z-30 data-floating:size-12 data-floating:bg-raised data-floating:px-0 data-floating:text-ink data-floating:shadow-lg motion-safe:data-floating:animate-[nav-appear_180ms_ease-out] sm:px-4"
       >
         <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
           <circle cx="11" cy="11" r="7" />
           <path d="M20 20l-3.5-3.5" />
         </svg>
-        <span className="sr-only text-ink sm:not-sr-only">{t("button")}</span>
-        <kbd aria-hidden="true" className="hidden rounded border border-border px-1.5 text-xs sm:inline">
+        <span className={floating ? "sr-only" : "sr-only text-ink sm:not-sr-only"}>{t("button")}</span>
+        <kbd aria-hidden="true" className={floating ? "hidden" : "hidden rounded border border-border px-1.5 text-xs sm:inline"}>
           ⌘K
         </kbd>
       </button>
+      </span>
 
       <dialog
         ref={dialogRef}
@@ -162,13 +183,13 @@ export function QuickSearch() {
                 setActive((activeIndex - 1 + options.length) % options.length);
               } else if (event.key === "Enter" && options.length) {
                 event.preventDefault();
-                go(options[activeIndex].href);
+                go(options[activeIndex].href, options[activeIndex].item);
               }
             }}
             className="min-h-12 w-full rounded-control border border-border-strong bg-bg px-4 text-ink placeholder:text-ink-muted"
           />
           <p role="status" className="min-h-5 text-small text-ink-muted">
-            {status}
+            {status || (!typing && recent.length ? t("recent") : "")}
           </p>
           <ul id={listId} role="listbox" aria-label={t("results")} className="flex max-h-[60vh] flex-col gap-1 overflow-y-auto">
             {options.map((option, index) => (
@@ -177,7 +198,7 @@ export function QuickSearch() {
                 id={`${listId}-${option.key}`}
                 role="option"
                 aria-selected={index === activeIndex}
-                onClick={() => go(option.href)}
+                onClick={() => go(option.href, option.item)}
                 onMouseMove={() => setActive(index)}
                 className={`flex min-h-12 cursor-pointer items-center gap-3 rounded-lg px-3 py-2 ${index === activeIndex ? "bg-raised outline-2 outline-pistachio" : ""}`}
               >

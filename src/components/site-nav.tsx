@@ -8,7 +8,7 @@ type Item = {
   href: "/" | "/search" | "/tonight" | "/releases" | "/list" | "/stats" | "/settings";
   label: "navHome" | "navSearch" | "navTonight" | "navReleases" | "list" | "navStats" | "settings";
   icon: React.ReactNode;
-  /** Five fit the phone's bar: the others are reached from the Home (Uscite) and La mia lista (Statistiche). */
+  /** Five fit the phone's bar: the search is in the header, Statistiche is reached from La mia lista. */
   phone: boolean;
 };
 
@@ -19,7 +19,8 @@ const items: Item[] = [
   {
     href: "/search",
     label: "navSearch",
-    phone: true,
+    // The search is the button in the header, which stays at hand while scrolling (2026-12-16).
+    phone: false,
     icon: (
       <>
         <circle {...stroke} cx="11" cy="11" r="7" />
@@ -31,7 +32,7 @@ const items: Item[] = [
   {
     href: "/releases",
     label: "navReleases",
-    phone: false,
+    phone: true,
     icon: (
       <>
         <rect {...stroke} x="4" y="5" width="16" height="15" rx="2" />

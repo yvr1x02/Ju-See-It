@@ -1,9 +1,9 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
+import { isRating, ratingValues } from "@/lib/list";
 import { useId, useState } from "react";
 import type { MovieAction } from "@/app/api/account/movie/[id]/route";
-import { ratingValues } from "@/lib/list";
 import type { AccountStates } from "@/lib/tmdb/account";
 import { AccountActionError, sendMovieAction } from "./account-actions";
 import { movieControl, movieControlOn } from "./movie-control";
@@ -17,7 +17,6 @@ export function MovieActions({ movieId, title, initial, loggedIn, loginHref }: P
   const locale = useLocale();
   const ratingId = useId();
   const [states, setStates] = useState(initial);
-  const [vote, setVote] = useState(String(initial?.rating ?? 7));
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [failed, setFailed] = useState(false);
@@ -82,32 +81,38 @@ export function MovieActions({ movieId, title, initial, loggedIn, loginHref }: P
           {t("favorite")}
         </button>
       </div>
-      <form
-        className="grid grid-cols-2 gap-2"
-        onSubmit={(event) => {
-          event.preventDefault();
-          const value = Number(vote);
-          run({ action: "rate", value }, (_, removed) =>
-            removed ? t("ratedAndRemoved", { value }) : t("rated", { value }),
-          );
-        }}
-      >
+      {/* Seen and vote in one step (2026-12-16): on TMDB a film is "seen" when it has a vote, so choosing
+          the vote in the menu saves it at once, marks the film seen and takes it out of "Da vedere". */}
+      <div className="grid grid-cols-2 gap-2">
         <label htmlFor={ratingId} className="sr-only">
           {t("rateLabel")}
         </label>
-        {/* The vote: the star and the number in a pill like the buttons; the native list opens on tap. */}
-        <div className={`${movieControl} relative ${states.rating !== null ? movieControlOn : ""}`}>
+        {/* A pill like the buttons; the native list opens on tap. */}
+        <div className={`${movieControl} relative col-span-2 sm:col-span-1 ${states.rating !== null ? movieControlOn : ""}`}>
           <span aria-hidden="true">★</span>
-          <span aria-hidden="true">{numberFormat.format(Number(vote))}</span>
+          <span aria-hidden="true">{states.rating !== null ? numberFormat.format(states.rating) : t("saveRating")}</span>
           <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className="opacity-70">
             <path d="M6 9l6 6 6-6" />
           </svg>
           <select
             id={ratingId}
-            value={vote}
-            onChange={(event) => setVote(event.target.value)}
+            value={states.rating !== null ? String(states.rating) : ""}
+            disabled={busy}
+            onChange={(event) => {
+              const value = Number(event.target.value);
+              if (!isRating(value)) return;
+              run({ action: "rate", value }, (_, removed) => (removed ? t("ratedAndRemoved", { value }) : t("rated", { value })), {
+                ...states,
+                rating: value,
+              });
+            }}
             className="absolute inset-0 cursor-pointer opacity-0"
           >
+            {states.rating === null ? (
+              <option value="" disabled>
+                {t("saveRating")}
+              </option>
+            ) : null}
             {ratingValues.map((value) => (
               <option key={value} value={value}>
                 {numberFormat.format(value)}
@@ -115,20 +120,17 @@ export function MovieActions({ movieId, title, initial, loggedIn, loginHref }: P
             ))}
           </select>
         </div>
-        <button type="submit" disabled={busy} className={movieControl}>
-          {states.rating !== null ? t("changeRating") : t("saveRating")}
+      </div>
+      {states.rating !== null ? (
+        <button
+          type="button"
+          disabled={busy}
+          onClick={() => run({ action: "unrate" }, () => t("unrated"), { ...states, rating: null })}
+          className="justify-self-start self-start text-small text-fuchsia underline"
+        >
+          {t("removeRating")}
         </button>
-        {states.rating !== null ? (
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() => run({ action: "unrate" }, () => t("unrated"))}
-            className="col-span-2 justify-self-start text-small text-fuchsia underline"
-          >
-            {t("removeRating")}
-          </button>
-        ) : null}
-      </form>
+      ) : null}
       {/* Takes room only when it has something to say; empty, it is still there for screen readers. */}
       <p role="status" className={message ? `text-small ${failed ? "text-amber" : "text-ink-muted"}` : "sr-only"}>
         {message}
