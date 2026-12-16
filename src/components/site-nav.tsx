@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useLinkStatus } from "next/link";
 import { Link, usePathname } from "@/i18n/navigation";
+import { NewsDot, NewsLabel, useSharedNews } from "./shared-news";
 
 type Item = {
   href: "/" | "/search" | "/tonight" | "/releases" | "/list" | "/stats" | "/settings";
@@ -71,6 +72,7 @@ function isCurrent(pathname: string, href: Item["href"]) {
 export function HeaderNav() {
   const t = useTranslations("Layout");
   const pathname = usePathname();
+  const news = useSharedNews();
   return (
     <nav aria-label={t("mainNav")} className="hidden lg:block">
       <ul className="flex items-center">
@@ -84,6 +86,12 @@ export function HeaderNav() {
                 className="flex min-h-11 items-center rounded-full px-4 text-small font-semibold text-ink no-underline hover:bg-raised aria-[current=page]:text-pistachio"
               >
                 {t(item.label)}
+                {item.href === "/list" && news ? (
+                  <>
+                    <NewsDot className="ml-1.5" />
+                    <NewsLabel count={news} />
+                  </>
+                ) : null}
               </Link>
             </li>
           ))}
@@ -96,6 +104,7 @@ export function HeaderNav() {
 export function BottomNav() {
   const t = useTranslations("Layout");
   const pathname = usePathname();
+  const news = useSharedNews();
   return (
     <nav aria-label={t("mainNav")} className="bottom-nav fixed inset-x-0 bottom-0 z-20 border-t border-border bg-bg/95 pt-1 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur lg:hidden">
       <ul className="mx-auto grid max-w-xl grid-cols-5 px-[max(0.5rem,env(safe-area-inset-left))]">
@@ -121,8 +130,11 @@ export function BottomNav() {
                   <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" className="relative">
                     {item.icon}
                   </svg>
+                  {/* Someone else added films to a shared list: a dot on the icon of La mia lista. */}
+                  {item.href === "/list" && news ? <NewsDot className="absolute top-0.5 right-3" /> : null}
                 </span>
                 {t(item.label)}
+                {item.href === "/list" && news ? <NewsLabel count={news} /> : null}
               </Link>
             </li>
           ))}

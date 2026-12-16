@@ -458,7 +458,10 @@
       "login": "Sign in with TMDB to join",
       "button": "Join the list",
       "invalid": "This invitation isn't valid: the link may have been changed. Ask whoever sent it for a new one."
-    }
+    },
+    "recent": "Recently added",
+    "newCount": "{count} new",
+    "newsLabel": "{count, plural, one {one new film in your shared lists} other {# new films in your shared lists}}"
   },
   "Welcome": {
     "title": "gnam gnam",

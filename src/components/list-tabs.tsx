@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { listTabs, type ListTab } from "@/lib/list";
+import { SharedNewsMark } from "./shared-news";
 
 /** The chips at the top of "La mia lista": the three TMDB lists, the user's own lists, the shared ones. */
 export async function ListTabs({ current }: { current: ListTab | "lists" | "shared" }) {
@@ -20,6 +21,7 @@ export async function ListTabs({ current }: { current: ListTab | "lists" | "shar
       </Link>
       <Link href="/lists/shared" aria-current={current === "shared" ? "page" : undefined} className="chip shrink-0">
         {shared("tab")}
+        <SharedNewsMark />
       </Link>
     </nav>
   );
