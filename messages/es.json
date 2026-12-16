@@ -454,5 +454,10 @@
       "button": "Entrar en la lista",
       "invalid": "Esta invitación no es válida: quizá el enlace ha cambiado. Pide uno nuevo a quien te lo envió."
     }
+  },
+  "Welcome": {
+    "title": "Un lirio para ti, Julia",
+    "text": "Bienvenida a Ju saw it?, para tener juntos nuestras películas y saber siempre dónde verlas.",
+    "enter": "Entrar"
   }
 }

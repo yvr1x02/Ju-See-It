@@ -454,5 +454,10 @@
       "button": "Entra nella lista",
       "invalid": "Questo invito non è valido: forse il link è stato cambiato. Chiedine uno nuovo a chi te l'ha mandato."
     }
+  },
+  "Welcome": {
+    "title": "Un giglio per te, Julia",
+    "text": "Benvenuta su Ju saw it?, per tenere insieme i nostri film e sapere sempre dove vederli.",
+    "enter": "Entra"
   }
 }

@@ -145,6 +145,12 @@ Esito del 2026-12-15:
 - **Home riorganizzata** (richiesta del 2026-12-15: "molte cose tutte simili"): da otto sezioni a sei. Le tre righe personali diventano un elenco compatto **Sulle tue piattaforme** (locandina piccola, etichetta "Scade il…" o "Nuovo dal…", piattaforma); le sezioni pubbliche hanno ognuna una forma: **Ora al cinema** con il film in evidenza e gli altri come locandine, **Di tendenza** come classifica numerata, **Nuovi in streaming** come locandine. Una prima prova con le schede a capsule ("Da scoprire") è stata scartata dall'utente: poco intuitiva. Ritocchi dell'utente: in cima **Scadenze e novità** (solo se ci sono), poi cinema, tendenza e streaming, poi **Sulle tue piattaforme** con gli altri film disponibili; al cinema locandine con il titolo, non le immagini larghe senza titolo.
 - **Aperto (utente):** creare la chiave gratuita e metterla su Vercel come `STREAMING_AVAILABILITY_API_KEY`. Senza, le righe non compaiono.
 
+## Benvenuto
+
+- Richiesta del 2026-12-16: una splash all'apertura e, solo la prima volta, un giglio in 3D per Julia.
+- **Splash:** il logo su fondo scuro per circa un secondo a ogni apertura (caricamento completo); non torna cambiando pagina né ricaricando nella stessa scheda (`sessionStorage`, solo un segnale, nessun dato).
+- **Giglio:** dopo la splash, alla prima apertura su un dispositivo, un giglio stargazer fatto in codice con three.js (nessun file di modelli o immagini) che sboccia e ruota piano, con "Un giglio per te, Julia" ed "Entra". Il cookie `welcomed` evita che torni. Con il movimento ridotto è fermo e già aperto; senza WebGL resta il saluto.
+
 ## Dopo la v1
 
 - Serie TV.
