@@ -42,7 +42,6 @@ export default async function SettingsPage({ params, searchParams }: PageProps<"
     <div className="flex max-w-4xl flex-col gap-8">
       <div className="flex flex-col gap-3">
         <h1 className="font-display text-h1 font-bold">{t("title")}</h1>
-        <p className="text-ink-muted">{t("intro")}</p>
         {saved === "platforms" ? (
           <p role="status" className="font-semibold text-pistachio">
             {t("savedPlatforms")}

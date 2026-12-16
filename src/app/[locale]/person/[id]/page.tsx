@@ -137,7 +137,6 @@ export default async function PersonPage({ params, searchParams }: PageProps<"/[
           ) : null}
           {person.biography ? (
             <div className="flex flex-col gap-2 text-left">
-              {person.biographyLanguage === "en" ? <p className="text-small text-ink-muted">{t("biographyInEnglish")}</p> : null}
               <p lang={person.biographyLanguage ?? undefined} className="line-clamp-[12] whitespace-pre-line">
                 {person.biography}
               </p>
@@ -184,7 +183,6 @@ export default async function PersonPage({ params, searchParams }: PageProps<"/[
             <Link href="/settings">{t("choosePlatforms")}</Link>
           )}
         </div>
-        {mine ? <p className="text-small text-ink-muted">{t("onlyMineLimit", { count: platformCheckLimit })}</p> : null}
         <p role="status" className="sr-only">
           {t("shown", { count: shown.length })}
         </p>

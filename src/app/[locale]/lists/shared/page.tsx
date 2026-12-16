@@ -44,7 +44,6 @@ export default async function SharedListsPage({ params }: PageProps<"/[locale]/l
         <h2 id="shared-title" className="font-display text-h2 font-semibold">
           {t("title")}
         </h2>
-        <p className="text-ink-muted">{t("intro")}</p>
         {problem ? (
           <SharedProblem error={problem} />
         ) : shared.length ? (

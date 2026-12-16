@@ -12,7 +12,7 @@ import { inRatingBucket, parseListQuery, type ListQuery, type ListTab } from "@/
 import type { Locale } from "@/lib/locales";
 import type { Session } from "@/lib/session";
 import { getSession } from "@/lib/session-server";
-import { getAllRated, getDemoList, getListPage, ratedPageLimit, type DemoList, type ListMovie } from "@/lib/tmdb/account";
+import { getAllRated, getDemoList, getListPage, type DemoList, type ListMovie } from "@/lib/tmdb/account";
 import { TmdbUnauthorizedError } from "@/lib/tmdb/client";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/list">): Promise<Metadata> {
@@ -148,7 +148,6 @@ async function UserList({ session, query, locale }: { session: Session; query: L
           {query.rating !== null ? t("ratedBucket", { from: query.rating, to: query.rating + 0.5 }) : t(`tab.${query.tab}`)}
         </h2>
         <p className="text-ink-muted">{t("count", { count: loaded.totalResults })}</p>
-        {loaded.truncated ? <p className="text-small text-ink-muted">{t("truncated", { count: ratedPageLimit * 20 })}</p> : null}
         {loaded.movies.length ? (
           <MovieGrid>
             {loaded.movies.map((movie) => (

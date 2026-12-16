@@ -251,7 +251,6 @@ export default async function MoviePage({ params }: PageProps<"/[locale]/movie/[
           <h2 id="showtimes-title" className="font-display text-h2 font-semibold">
             {t("showtimes")}
           </h2>
-          <p className="text-small text-ink-muted">{t("showtimesHint")}</p>
           <ul className="flex flex-wrap gap-2">
             {showtimeLinks(movie.title).map((site) => (
               <li key={site.name}>
@@ -272,7 +271,6 @@ export default async function MoviePage({ params }: PageProps<"/[locale]/movie/[
         <h2 id="overview-title" className="font-display text-h2 font-semibold">
           {t("overview")}
         </h2>
-        {movie.overviewLanguage === "en" ? <p className="text-small text-ink-muted">{t("overviewInEnglish")}</p> : null}
         {movie.overview ? (
           <p lang={movie.overviewLanguage ?? undefined}>{movie.overview}</p>
         ) : (

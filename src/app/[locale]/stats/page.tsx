@@ -32,7 +32,6 @@ export default async function StatsPage({ params }: PageProps<"/[locale]/stats">
     <div className="flex flex-col gap-8">
       <div className="flex flex-col gap-2">
         <h1 className="font-display text-h1 font-bold">{t("title")}</h1>
-        <p className="hidden text-ink-muted sm:block">{t("intro")}</p>
       </div>
       {session ? (
         // The first visit reads every seen film from TMDB: the page shows at once, the numbers when ready.
@@ -99,8 +98,6 @@ async function UserStatsView({ session, locale }: { session: Session; locale: Lo
           </div>
         ))}
       </dl>
-      {stats.withoutRuntime ? <p className="-mt-6 text-small text-ink-muted">{t("withoutRuntime", { count: stats.withoutRuntime })}</p> : null}
-      {data.truncated ? <p className="-mt-6 text-small text-ink-muted">{t("truncated")}</p> : null}
 
       {stats.seen === 0 ? (
         <p className="text-ink-muted">
@@ -167,7 +164,6 @@ async function UserStatsView({ session, locale }: { session: Session; locale: Lo
       )}
 
       <Section id="platforms" title={t("platforms")}>
-        <p className="text-ink-muted">{t("platformsIntro")}</p>
         {data.byPlatform.length ? (
           <Ranking
             items={data.byPlatform.map((platform) => ({ key: platform.id, label: platform.mine ? t("yours", { name: platform.name }) : platform.name, count: platform.count, yours: platform.mine }))}
