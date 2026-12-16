@@ -173,6 +173,12 @@ Esito del 2026-12-15:
 - Test: `src/lib/resume.test.ts` e `e2e/resume.spec.ts`.
 - **Ancora meno scritte** (stessa richiesta: "noiose, l'app la usiamo in due"): tolte le frasi introduttive delle pagine (Home, Stasera, Uscite, Statistiche, Liste, Condivise, Preferenze) e le note di spiegazione: limite di TMDB nelle Uscite, orari dei cinema, trama o biografia in inglese, generi di Stasera, piattaforme e film senza durata nelle Statistiche, filtri limitati ai primi film, aiuto dell'invito. Restano errori, stati vuoti, inviti ad accedere e i Crediti.
 
+## Data del visto
+
+- Richiesta del 2026-12-16: preparare il Wrapped del 2027, che ha bisogno di sapere quando è stato visto ogni film (TMDB tiene il voto, non il giorno).
+- Al primo voto di un film l'app salva in Neon l'account, il film e il momento ([ADR-0007](adr/0007-date-dei-visti.md)); cambiare il voto non sposta la data, toglierlo la cancella. Nessun cambiamento visibile: il voto funziona come prima anche senza database.
+- Test: la regola in `src/lib/watch-dates.test.ts`, le query su PGlite in `src/lib/db/watch-dates.test.ts`.
+
 ## Dopo la v1
 
 - Serie TV.
