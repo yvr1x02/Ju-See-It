@@ -1,10 +1,13 @@
 import * as THREE from "three";
+import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 
 // A stargazer lily drawn with three.js, for the first opening of the app (first-visit-lily.tsx).
 // Everything is made here in code: no model or image files. Loaded only when the lily is shown.
+// Natural rather than glossy: veins and spots in a texture with relief, matte petals with soft light,
+// wavy edges, petals that differ a little from each other, and shadows between them.
 
-const petalSegmentsAcross = 20;
-const petalSegmentsAlong = 44;
+const petalSegmentsAcross = 28;
+const petalSegmentsAlong = 72;
 
 type PetalShape = {
   length: number;
@@ -13,85 +16,231 @@ type PetalShape = {
   baseAngle: number;
   tipAngle: number;
   cup: number;
+  /** Small differences between petals: phase of the waves, twist along the petal. */
+  phase: number;
+  twist: number;
 };
-
-const outer: PetalShape = { length: 1.35, width: 0.3, baseAngle: 1.2, tipAngle: -0.75, cup: 0.55 };
-const inner: PetalShape = { length: 1.3, width: 0.38, baseAngle: 1.28, tipAngle: -0.6, cup: 0.65 };
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const easeOut = (t: number) => 1 - Math.pow(1 - t, 3);
 
-/** Pink in the middle with a darker band, white edges, a green-yellow throat and crimson spots. */
-function petalTexture(): THREE.CanvasTexture {
-  const canvas = document.createElement("canvas");
-  canvas.width = 256;
-  canvas.height = 512;
-  const ctx = canvas.getContext("2d")!;
-  // v along the petal: base at the bottom of the canvas (uv y = 0), tip at the top.
-  const along = ctx.createLinearGradient(0, 512, 0, 0);
-  along.addColorStop(0, "#d9e486");
-  along.addColorStop(0.12, "#f3a3c0");
-  along.addColorStop(0.3, "#e8508a");
-  along.addColorStop(0.75, "#ec6a98");
-  along.addColorStop(1, "#f8cfe0");
-  ctx.fillStyle = along;
-  ctx.fillRect(0, 0, 256, 512);
-
-  // The deeper band along the middle.
-  const band = ctx.createLinearGradient(0, 0, 256, 0);
-  band.addColorStop(0.3, "rgba(176, 16, 79, 0)");
-  band.addColorStop(0.5, "rgba(176, 16, 79, 0.55)");
-  band.addColorStop(0.7, "rgba(176, 16, 79, 0)");
-  ctx.globalAlpha = 0.9;
-  ctx.fillStyle = band;
-  ctx.fillRect(0, 60, 256, 380);
-  ctx.globalAlpha = 1;
-
-  // White edges.
-  const edges = ctx.createLinearGradient(0, 0, 256, 0);
-  edges.addColorStop(0, "rgba(255, 250, 252, 0.95)");
-  edges.addColorStop(0.2, "rgba(255, 250, 252, 0)");
-  edges.addColorStop(0.8, "rgba(255, 250, 252, 0)");
-  edges.addColorStop(1, "rgba(255, 250, 252, 0.95)");
-  ctx.fillStyle = edges;
-  ctx.fillRect(0, 0, 256, 512);
-
-  // Spots, thicker near the throat. A fixed sequence, so the lily is always the same.
-  let seed = 7;
-  const random = () => {
+/** A fixed sequence of pseudo-random numbers, so the lily is always the same. */
+function randomFrom(seed: number) {
+  return () => {
     seed = (seed * 16807) % 2147483647;
     return seed / 2147483647;
   };
-  ctx.fillStyle = "#7a0a35";
-  for (let i = 0; i < 70; i++) {
-    const v = 0.1 + Math.pow(random(), 1.6) * 0.5;
-    const u = 0.5 + (random() - 0.5) * (0.55 - v * 0.3);
-    const r = 2 + random() * 4.5 * (1 - v);
-    ctx.beginPath();
-    ctx.ellipse(u * 256, 512 - v * 512, r * 0.8, r * 1.4, 0, 0, Math.PI * 2);
-    ctx.fill();
-  }
+}
 
+function canvasTexture(width: number, height: number, draw: (ctx: CanvasRenderingContext2D) => void, color = true) {
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
+  draw(canvas.getContext("2d")!);
   const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  texture.anisotropy = 4;
+  if (color) texture.colorSpace = THREE.SRGBColorSpace;
+  texture.anisotropy = 8;
   return texture;
 }
 
+/**
+ * The petal's colours and its relief, drawn together so veins and spots fall in the same places.
+ * u across the petal (0..1), v along it: base at the bottom of the canvas, tip at the top.
+ */
+function petalTextures() {
+  const W = 512;
+  const H = 1024;
+  const random = randomFrom(11);
+  const veins = Array.from({ length: 34 }, (_, i) => {
+    const side = i / 33 - 0.5;
+    return { side, bend: (random() - 0.5) * 0.06, alpha: 0.12 + random() * 0.14 };
+  });
+  const spots = Array.from({ length: 95 }, () => {
+    const v = 0.08 + Math.pow(random(), 1.7) * 0.5;
+    const spread = 0.5 - v * 0.35;
+    return {
+      u: 0.5 + (random() - 0.5) * spread,
+      v,
+      r: (1.5 + random() * 5) * (1.1 - v),
+      blobs: 1 + Math.floor(random() * 3),
+      angle: random() * Math.PI,
+    };
+  });
+  // Papillae: tiny raised bumps in the throat.
+  const papillae = Array.from({ length: 160 }, () => {
+    const v = 0.05 + random() * 0.28;
+    return { u: 0.5 + (random() - 0.5) * 0.3 * (1 - v), v, r: 1 + random() * 2.2 };
+  });
+
+  const veinPath = (ctx: CanvasRenderingContext2D, vein: (typeof veins)[number]) => {
+    ctx.beginPath();
+    ctx.moveTo(W * (0.5 + vein.side * 0.15), H);
+    ctx.quadraticCurveTo(W * (0.5 + vein.side * 0.95 + vein.bend), H * 0.55, W * (0.5 + vein.side * 0.35), H * 0.02);
+  };
+  const spotPath = (ctx: CanvasRenderingContext2D, spot: (typeof spots)[number], grow = 0) => {
+    for (let b = 0; b < spot.blobs; b++) {
+      ctx.beginPath();
+      ctx.ellipse(
+        W * spot.u + b * spot.r * 0.7,
+        H * (1 - spot.v) - b * spot.r * 0.9,
+        spot.r * 0.9 + grow,
+        spot.r * 1.6 + grow,
+        spot.angle * 0.3,
+        0,
+        Math.PI * 2,
+      );
+      ctx.fill();
+    }
+  };
+
+  const map = canvasTexture(W, H, (ctx) => {
+    const along = ctx.createLinearGradient(0, H, 0, 0);
+    along.addColorStop(0, "#c9d97e");
+    along.addColorStop(0.08, "#e6d3a0");
+    along.addColorStop(0.16, "#ef93b4");
+    along.addColorStop(0.32, "#d2336f");
+    along.addColorStop(0.62, "#d94680");
+    along.addColorStop(0.88, "#ef9fbf");
+    along.addColorStop(1, "#f9dde8");
+    ctx.fillStyle = along;
+    ctx.fillRect(0, 0, W, H);
+
+    // The deeper band along the middle, and the green-yellow nectar groove in the throat.
+    const band = ctx.createLinearGradient(0, 0, W, 0);
+    band.addColorStop(0.28, "rgba(150, 10, 70, 0)");
+    band.addColorStop(0.5, "rgba(150, 10, 70, 0.5)");
+    band.addColorStop(0.72, "rgba(150, 10, 70, 0)");
+    ctx.fillStyle = band;
+    ctx.fillRect(0, H * 0.12, W, H * 0.7);
+    const groove = ctx.createLinearGradient(0, H, 0, H * 0.55);
+    groove.addColorStop(0, "rgba(200, 220, 110, 0.9)");
+    groove.addColorStop(1, "rgba(200, 220, 110, 0)");
+    ctx.fillStyle = groove;
+    ctx.fillRect(W * 0.47, H * 0.45, W * 0.06, H * 0.55);
+
+    // White, slightly uneven edges.
+    for (const [from, to] of [
+      [0, 0.26],
+      [1, 0.74],
+    ]) {
+      const edge = ctx.createLinearGradient(W * from, 0, W * to, 0);
+      edge.addColorStop(0, "rgba(255, 248, 251, 0.97)");
+      edge.addColorStop(0.45, "rgba(255, 240, 246, 0.55)");
+      edge.addColorStop(1, "rgba(255, 240, 246, 0)");
+      ctx.fillStyle = edge;
+      ctx.fillRect(0, 0, W, H);
+    }
+
+    ctx.lineCap = "round";
+    for (const vein of veins) {
+      ctx.strokeStyle = `rgba(120, 8, 55, ${vein.alpha})`;
+      ctx.lineWidth = 1.6;
+      veinPath(ctx, vein);
+      ctx.stroke();
+    }
+    ctx.fillStyle = "rgba(110, 6, 45, 0.95)";
+    for (const spot of spots) spotPath(ctx, spot);
+    ctx.fillStyle = "rgba(170, 20, 80, 0.8)";
+    for (const bump of papillae) {
+      ctx.beginPath();
+      ctx.arc(W * bump.u, H * (1 - bump.v), bump.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // A fine grain, so the colour is never perfectly flat.
+    const grain = ctx.getImageData(0, 0, W, H);
+    for (let i = 0; i < grain.data.length; i += 4) {
+      const n = (random() - 0.5) * 14;
+      grain.data[i] += n;
+      grain.data[i + 1] += n;
+      grain.data[i + 2] += n;
+    }
+    ctx.putImageData(grain, 0, 0);
+  });
+
+  const bump = canvasTexture(
+    W,
+    H,
+    (ctx) => {
+      ctx.fillStyle = "#808080";
+      ctx.fillRect(0, 0, W, H);
+      // The midrib, a groove along the middle.
+      const rib = ctx.createLinearGradient(W * 0.44, 0, W * 0.56, 0);
+      rib.addColorStop(0, "rgba(40,40,40,0)");
+      rib.addColorStop(0.5, "rgba(40,40,40,0.8)");
+      rib.addColorStop(1, "rgba(40,40,40,0)");
+      ctx.fillStyle = rib;
+      ctx.fillRect(W * 0.44, H * 0.05, W * 0.12, H * 0.95);
+      ctx.lineCap = "round";
+      ctx.strokeStyle = "rgba(60,60,60,0.7)";
+      ctx.lineWidth = 2.5;
+      for (const vein of veins) {
+        veinPath(ctx, vein);
+        ctx.stroke();
+      }
+      ctx.fillStyle = "rgba(210,210,210,0.9)";
+      for (const spot of spots) spotPath(ctx, spot, 0.5);
+      ctx.fillStyle = "#ffffff";
+      for (const papilla of papillae) {
+        ctx.beginPath();
+        ctx.arc(W * papilla.u, H * (1 - papilla.v), papilla.r * 1.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    },
+    false,
+  );
+  return { map, bump };
+}
+
+/** Green with a lighter midrib and parallel veins, for the leaf. */
+function leafTexture() {
+  return canvasTexture(256, 512, (ctx) => {
+    const across = ctx.createLinearGradient(0, 0, 256, 0);
+    across.addColorStop(0, "#2f5418");
+    across.addColorStop(0.5, "#557f2c");
+    across.addColorStop(1, "#2f5418");
+    ctx.fillStyle = across;
+    ctx.fillRect(0, 0, 256, 512);
+    ctx.strokeStyle = "rgba(170, 200, 110, 0.35)";
+    ctx.lineWidth = 1;
+    for (let i = 1; i < 10; i++) {
+      ctx.beginPath();
+      ctx.moveTo(128 + (i - 5) * 6, 512);
+      ctx.quadraticCurveTo(128 + (i - 5) * 24, 256, 128 + (i - 5) * 4, 0);
+      ctx.stroke();
+    }
+    ctx.strokeStyle = "rgba(190, 215, 130, 0.8)";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(128, 512);
+    ctx.lineTo(128, 0);
+    ctx.stroke();
+  });
+}
+
+/** Rust-brown, grainy with pollen, for the anthers. */
+function pollenTexture() {
+  const random = randomFrom(5);
+  return canvasTexture(128, 64, (ctx) => {
+    ctx.fillStyle = "#7c2c12";
+    ctx.fillRect(0, 0, 128, 64);
+    for (let i = 0; i < 700; i++) {
+      ctx.fillStyle = random() > 0.5 ? "rgba(196, 92, 34, 0.9)" : "rgba(70, 22, 8, 0.8)";
+      ctx.fillRect(random() * 128, random() * 64, 1.5, 1.5);
+    }
+  });
+}
+
 /** A soft round dot for the floating pollen. */
-function dotTexture(): THREE.CanvasTexture {
-  const canvas = document.createElement("canvas");
-  canvas.width = canvas.height = 64;
-  const ctx = canvas.getContext("2d")!;
-  const glow = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
-  glow.addColorStop(0, "rgba(255,255,255,1)");
-  glow.addColorStop(0.35, "rgba(255,255,255,0.45)");
-  glow.addColorStop(1, "rgba(255,255,255,0)");
-  ctx.fillStyle = glow;
-  ctx.fillRect(0, 0, 64, 64);
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  return texture;
+function dotTexture() {
+  return canvasTexture(64, 64, (ctx) => {
+    const glow = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+    glow.addColorStop(0, "rgba(255,255,255,1)");
+    glow.addColorStop(0.35, "rgba(255,255,255,0.45)");
+    glow.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, 64, 64);
+  });
 }
 
 function petalGeometry(): THREE.BufferGeometry {
@@ -105,11 +254,8 @@ function petalGeometry(): THREE.BufferGeometry {
       uvs[k * 2] = i / petalSegmentsAcross;
       uvs[k * 2 + 1] = j / petalSegmentsAlong;
       if (i < petalSegmentsAcross && j < petalSegmentsAlong) {
-        const a = k;
-        const b = k + 1;
         const c = k + petalSegmentsAcross + 1;
-        const d = c + 1;
-        indices.push(a, c, b, b, c, d);
+        indices.push(k, c, k + 1, k + 1, c, c + 1);
       }
     }
   }
@@ -136,18 +282,26 @@ function shapePetal(geometry: THREE.BufferGeometry, shape: PetalShape, bloom: nu
     const angle = lerp(base, tip, Math.pow(s, 1.5));
     const nx = -Math.sin(angle);
     const ny = Math.cos(angle);
-    // Narrow at the base, widest near the middle, pointed at the tip.
-    const half = shape.width * Math.pow(Math.sin(Math.PI * Math.pow(s, 0.72)), 0.85) + 0.025 * (1 - s);
+    // Narrow at the base, widest near the middle, pointed at the tip, the margin a little wavy.
+    const half =
+      (shape.width * Math.pow(Math.sin(Math.PI * Math.pow(s, 0.72)), 0.85) + 0.025 * (1 - s)) *
+      (1 + 0.045 * Math.sin(s * 26 + shape.phase));
+    // The petal turns slowly on itself towards the tip, more as it opens.
+    const twist = shape.twist * s * s * bloom;
+    const cos = Math.cos(twist);
+    const sin = Math.sin(twist);
     for (let i = 0; i <= petalSegmentsAcross; i++) {
       const t = (i / petalSegmentsAcross) * 2 - 1;
       const across = t * half;
-      // Edges lifted into a channel (less at the tip), a groove along the middle, a light ruffle.
+      // Edges lifted into a channel (less at the tip), a groove along the middle, waves on the margin.
       const lift =
         Math.min(1, s / 0.15) * shape.cup * half * t * t * (1 - 0.55 * s) -
         0.025 * Math.exp(-Math.pow(across / 0.04, 2)) * (1 - s) +
-        0.018 * Math.sin(s * 34 + t * 3) * Math.pow(Math.abs(t), 4) * s;
+        0.035 * Math.sin(s * 38 + shape.phase + t * 2) * Math.pow(Math.abs(t), 3) * Math.sqrt(s) * bloom;
       const k = j * (petalSegmentsAcross + 1) + i;
-      position.setXYZ(k, x + nx * lift, y + ny * lift, across);
+      const along = lift * cos - across * sin;
+      const side = across * cos + lift * sin;
+      position.setXYZ(k, x + nx * along, y + ny * along, side);
     }
     x += Math.cos(angle) * step;
     y += Math.sin(angle) * step;
@@ -157,8 +311,6 @@ function shapePetal(geometry: THREE.BufferGeometry, shape: PetalShape, bloom: nu
   geometry.computeBoundingSphere();
 }
 
-type Stamen = { mesh: THREE.Group; out: THREE.Vector3; height: number };
-
 export type LilyScene = { dispose: () => void };
 
 /** Draws the lily on the canvas. With `motion` it opens and turns slowly; without, it is drawn once, open. */
@@ -166,23 +318,11 @@ export function mountLily(canvas: HTMLCanvasElement, { motion }: { motion: boole
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  // Neutral keeps the pinks saturated (AgX washes them out).
+  renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.toneMappingExposure = 1.05;
-
-  const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 50);
-  const target = new THREE.Vector3(0, 0.2, 0);
-
-  scene.add(new THREE.HemisphereLight(0xffe8f1, 0x2a1020, 1.1));
-  const key = new THREE.DirectionalLight(0xfff1e0, 2.2);
-  key.position.set(2.5, 4, 3.5);
-  scene.add(key);
-  const rim = new THREE.DirectionalLight(0xee5a92, 2.4);
-  rim.position.set(-3, 1.5, -3);
-  scene.add(rim);
-  const fill = new THREE.PointLight(0xffc6dc, 6, 6);
-  fill.position.set(0, 1.6, 1.2);
-  scene.add(fill);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
 
   const disposables: { dispose: () => void }[] = [];
   const keep = <T extends { dispose: () => void }>(thing: T) => {
@@ -190,32 +330,72 @@ export function mountLily(canvas: HTMLCanvasElement, { motion }: { motion: boole
     return thing;
   };
 
+  const scene = new THREE.Scene();
+  // Soft light from all around, like a room: what keeps the petals from looking like plastic.
+  const pmrem = keep(new THREE.PMREMGenerator(renderer));
+  const room = new RoomEnvironment();
+  scene.environment = keep(pmrem.fromScene(room, 0.04).texture);
+  scene.environmentIntensity = 0.55;
+  room.dispose();
+
+  const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 50);
+  const target = new THREE.Vector3(0, 0.2, 0);
+
+  scene.add(new THREE.HemisphereLight(0xfff0f5, 0x2a1020, 0.35));
+  const key = new THREE.DirectionalLight(0xfff3e6, 2);
+  key.position.set(2, 4.5, 3);
+  key.castShadow = true;
+  key.shadow.mapSize.set(1024, 1024);
+  key.shadow.radius = 5;
+  key.shadow.bias = -0.0004;
+  key.shadow.normalBias = 0.02;
+  Object.assign(key.shadow.camera, { left: -2, right: 2, top: 2, bottom: -2, near: 1, far: 12 });
+  scene.add(key);
+  const rim = new THREE.DirectionalLight(0xf07aa8, 1.6);
+  rim.position.set(-3, 1.5, -3);
+  scene.add(rim);
+
   // The whole plant, tilted towards the viewer so the inside of the flower shows.
   const plant = new THREE.Group();
   plant.rotation.x = 0.42;
   scene.add(plant);
 
+  const textures = petalTextures();
+  keep(textures.map);
+  keep(textures.bump);
   const petalMaterial = keep(
     new THREE.MeshPhysicalMaterial({
-      map: keep(petalTexture()),
+      map: textures.map,
+      bumpMap: textures.bump,
+      bumpScale: 2.5,
       side: THREE.DoubleSide,
-      roughness: 0.5,
-      sheen: 0.8,
-      sheenRoughness: 0.4,
-      sheenColor: new THREE.Color(0xffd6e6),
-      // A faint glow of its own: the backs of the petals, turned away from the lights, stay pink.
-      emissive: new THREE.Color(0x5a1030),
-      emissiveIntensity: 0.35,
+      roughness: 0.68,
+      specularIntensity: 0.3,
+      sheen: 0.4,
+      sheenRoughness: 0.85,
+      sheenColor: new THREE.Color(0xffe3ee),
     }),
   );
   const petals: { geometry: THREE.BufferGeometry; shape: PetalShape }[] = [];
+  const random = randomFrom(3);
   for (let n = 0; n < 6; n++) {
-    const shape = n % 2 === 0 ? outer : inner;
+    const outerRing = n % 2 === 0;
+    const shape: PetalShape = {
+      length: (outerRing ? 1.36 : 1.3) * (0.96 + random() * 0.08),
+      width: (outerRing ? 0.3 : 0.38) * (0.94 + random() * 0.1),
+      baseAngle: (outerRing ? 1.18 : 1.27) + (random() - 0.5) * 0.08,
+      tipAngle: (outerRing ? -0.8 : -0.62) + (random() - 0.5) * 0.25,
+      cup: outerRing ? 0.55 : 0.65,
+      phase: random() * 6.28,
+      twist: (random() - 0.5) * 0.7,
+    };
     const geometry = keep(petalGeometry());
     const mesh = new THREE.Mesh(geometry, petalMaterial);
-    mesh.rotation.y = (n * Math.PI) / 3 + 0.2;
+    mesh.rotation.y = (n * Math.PI) / 3 + 0.2 + (random() - 0.5) * 0.12;
     // Inner petals a little higher, so the two rings don't cut through each other.
-    mesh.position.y = n % 2 === 0 ? 0 : 0.03;
+    mesh.position.y = outerRing ? 0 : 0.03;
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
     plant.add(mesh);
     petals.push({ geometry, shape });
   }
@@ -223,72 +403,77 @@ export function mountLily(canvas: HTMLCanvasElement, { motion }: { motion: boole
   // The green base the petals grow from, hiding where they meet the stem.
   const throat = new THREE.Mesh(
     keep(new THREE.CylinderGeometry(0.11, 0.05, 0.22, 24)),
-    keep(new THREE.MeshStandardMaterial({ color: 0x7c9c3e, roughness: 0.6 })),
+    keep(new THREE.MeshStandardMaterial({ color: 0x7c9c3e, roughness: 0.7 })),
   );
   throat.position.y = -0.04;
   plant.add(throat);
 
-  // Six stamens with rust anthers, and the pistil with its three-lobed tip.
-  const filamentMaterial = keep(new THREE.MeshStandardMaterial({ color: 0xd8e2a0, roughness: 0.5 }));
-  const antherMaterial = keep(new THREE.MeshStandardMaterial({ color: 0x8a3216, roughness: 0.85 }));
-  const stamens: Stamen[] = [];
+  // Six thin stamens with grainy rust anthers, and the pistil with its three-lobed tip.
+  const filamentMaterial = keep(new THREE.MeshStandardMaterial({ color: 0xdfe6b4, roughness: 0.6 }));
+  const antherMaterial = keep(new THREE.MeshStandardMaterial({ map: keep(pollenTexture()), roughness: 1 }));
+  const stamens: THREE.Group[] = [];
   for (let n = 0; n < 6; n++) {
-    const angle = (n * Math.PI) / 3 + 0.7;
+    const angle = (n * Math.PI) / 3 + 0.7 + (random() - 0.5) * 0.25;
     const out = new THREE.Vector3(Math.cos(angle), 0, Math.sin(angle));
-    const height = 0.95 + (n % 3) * 0.06;
+    const height = 0.95 + random() * 0.14;
+    const reach = 0.38 + random() * 0.1;
     const curve = new THREE.QuadraticBezierCurve3(
       new THREE.Vector3(0, 0.05, 0),
-      new THREE.Vector3(out.x * 0.12, height * 0.6, out.z * 0.12),
-      new THREE.Vector3(out.x * 0.42, height, out.z * 0.42),
+      new THREE.Vector3(out.x * 0.1, height * 0.62, out.z * 0.1),
+      new THREE.Vector3(out.x * reach, height, out.z * reach),
     );
     const group = new THREE.Group();
-    group.add(new THREE.Mesh(keep(new THREE.TubeGeometry(curve, 24, 0.011, 6)), filamentMaterial));
-    const anther = new THREE.Mesh(keep(new THREE.CapsuleGeometry(0.03, 0.14, 4, 10)), antherMaterial);
+    const filament = new THREE.Mesh(keep(new THREE.TubeGeometry(curve, 32, 0.0065, 6)), filamentMaterial);
+    filament.castShadow = true;
+    group.add(filament);
+    const anther = new THREE.Mesh(keep(new THREE.CapsuleGeometry(0.02, 0.11, 6, 12)), antherMaterial);
     anther.position.copy(curve.getPoint(1));
-    anther.position.y += 0.01;
-    anther.rotation.set(0, -angle, Math.PI / 2);
+    anther.position.y += 0.008;
+    anther.rotation.set(0, -angle, Math.PI / 2 + (random() - 0.5) * 0.5);
+    anther.castShadow = true;
     group.add(anther);
     plant.add(group);
-    stamens.push({ mesh: group, out, height });
+    stamens.push(group);
   }
   const pistilCurve = new THREE.QuadraticBezierCurve3(
     new THREE.Vector3(0, 0.05, 0),
     new THREE.Vector3(0.05, 0.7, 0.05),
-    new THREE.Vector3(0.18, 1.18, 0.2),
+    new THREE.Vector3(0.18, 1.2, 0.2),
   );
   const pistil = new THREE.Group();
-  pistil.add(new THREE.Mesh(keep(new THREE.TubeGeometry(pistilCurve, 24, 0.016, 8)), filamentMaterial));
-  const stigma = new THREE.Mesh(
-    keep(new THREE.IcosahedronGeometry(0.05, 2)),
-    keep(new THREE.MeshStandardMaterial({ color: 0x5a6e2a, roughness: 0.7 })),
-  );
-  stigma.position.copy(pistilCurve.getPoint(1));
-  stigma.scale.set(1, 0.7, 1);
-  pistil.add(stigma);
+  pistil.add(new THREE.Mesh(keep(new THREE.TubeGeometry(pistilCurve, 32, 0.011, 8)), filamentMaterial));
+  const stigmaGeometry = keep(new THREE.SphereGeometry(0.025, 16, 12));
+  const stigmaMaterial = keep(new THREE.MeshStandardMaterial({ color: 0x5e7030, roughness: 0.9 }));
+  const tip = pistilCurve.getPoint(1);
+  for (let lobe = 0; lobe < 3; lobe++) {
+    const a = (lobe * Math.PI * 2) / 3;
+    const mesh = new THREE.Mesh(stigmaGeometry, stigmaMaterial);
+    mesh.position.set(tip.x + Math.cos(a) * 0.02, tip.y + 0.005, tip.z + Math.sin(a) * 0.02);
+    pistil.add(mesh);
+  }
   plant.add(pistil);
 
   // The stem going down out of the picture, with a leaf.
-  const greenMaterial = keep(
-    new THREE.MeshStandardMaterial({
-      color: 0x4f7a2e,
-      roughness: 0.55,
-      side: THREE.DoubleSide,
-      emissive: new THREE.Color(0x14240a),
-    }),
-  );
+  const stemMaterial = keep(new THREE.MeshStandardMaterial({ color: 0x46702a, roughness: 0.65 }));
   const stemCurve = new THREE.CatmullRomCurve3([
     new THREE.Vector3(0, 0.05, 0),
     new THREE.Vector3(0, -0.6, 0.05),
     new THREE.Vector3(0.08, -1.6, 0.1),
     new THREE.Vector3(0.18, -3.4, 0.05),
   ]);
-  plant.add(new THREE.Mesh(keep(new THREE.TubeGeometry(stemCurve, 40, 0.045, 10)), greenMaterial));
+  const stem = new THREE.Mesh(keep(new THREE.TubeGeometry(stemCurve, 48, 0.045, 12)), stemMaterial);
+  stem.receiveShadow = true;
+  plant.add(stem);
   const leafGeometry = keep(petalGeometry());
-  shapePetal(leafGeometry, { length: 1.5, width: 0.12, baseAngle: 1.1, tipAngle: -0.2, cup: 0.6 }, 1);
-  const leaf = new THREE.Mesh(leafGeometry, greenMaterial);
+  shapePetal(leafGeometry, { length: 1.5, width: 0.12, baseAngle: 1.1, tipAngle: -0.2, cup: 0.6, phase: 1, twist: 0.4 }, 1);
+  const leaf = new THREE.Mesh(
+    leafGeometry,
+    keep(new THREE.MeshStandardMaterial({ map: keep(leafTexture()), roughness: 0.6, side: THREE.DoubleSide })),
+  );
   leaf.position.copy(stemCurve.getPoint(0.42));
   leaf.rotation.y = 2.4;
   leaf.scale.setScalar(0.8);
+  leaf.castShadow = true;
   plant.add(leaf);
 
   // Pollen drifting up in the light.
@@ -301,27 +486,28 @@ export function mountLily(canvas: HTMLCanvasElement, { motion }: { motion: boole
   }
   const pollenGeometry = keep(new THREE.BufferGeometry());
   pollenGeometry.setAttribute("position", new THREE.BufferAttribute(pollenPositions, 3));
-  const pollen = new THREE.Points(
-    pollenGeometry,
-    keep(
-      new THREE.PointsMaterial({
-        map: keep(dotTexture()),
-        color: 0xffc9a0,
-        size: 0.07,
-        transparent: true,
-        opacity: 0.75,
-        depthWrite: false,
-        blending: THREE.AdditiveBlending,
-      }),
+  scene.add(
+    new THREE.Points(
+      pollenGeometry,
+      keep(
+        new THREE.PointsMaterial({
+          map: keep(dotTexture()),
+          color: 0xffc9a0,
+          size: 0.06,
+          transparent: true,
+          opacity: 0.6,
+          depthWrite: false,
+          blending: THREE.AdditiveBlending,
+        }),
+      ),
     ),
   );
-  scene.add(pollen);
 
   function setBloom(bloom: number) {
     for (const petal of petals) shapePetal(petal.geometry, petal.shape, bloom);
     // Stamens and pistil rise as the flower opens.
     const rise = Math.max(0.35, bloom);
-    for (const stamen of stamens) stamen.mesh.scale.set(rise, rise, rise);
+    for (const stamen of stamens) stamen.scale.setScalar(rise);
     pistil.scale.setScalar(rise);
   }
 
@@ -338,10 +524,13 @@ export function mountLily(canvas: HTMLCanvasElement, { motion }: { motion: boole
     camera.updateProjectionMatrix();
   }
 
+  let lastBloom = -1;
   function draw(time: number) {
     const seconds = time / 1000;
     const bloom = motion ? easeOut(Math.min(1, Math.max(0, (seconds - 0.2) / 2.8))) : 1;
-    setBloom(bloom);
+    // Once open, the petals keep their shape: no need to bend them again at every frame.
+    if (bloom !== lastBloom) setBloom(bloom);
+    lastBloom = bloom;
     plant.rotation.y = motion ? seconds * 0.28 : 0.6;
     plant.position.y = motion ? Math.sin(seconds * 0.9) * 0.04 : 0;
     if (motion) {

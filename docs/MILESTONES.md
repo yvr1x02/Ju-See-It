@@ -148,8 +148,8 @@ Esito del 2026-12-15:
 ## Benvenuto
 
 - Richiesta del 2026-12-16: una splash all'apertura e, solo la prima volta, un giglio in 3D per Julia.
-- **Splash:** il logo su fondo scuro per circa un secondo a ogni apertura (caricamento completo); non torna cambiando pagina né ricaricando nella stessa scheda (`sessionStorage`, solo un segnale, nessun dato).
-- **Giglio:** dopo la splash, alla prima apertura su un dispositivo, un giglio stargazer fatto in codice con three.js (nessun file di modelli o immagini) che sboccia e ruota piano, con "Un giglio per te, Julia" ed "Entra". Il cookie `welcomed` evita che torni. Con il movimento ridotto è fermo e già aperto; senza WebGL resta il saluto.
+- **Splash:** il logo su fondo scuro per circa un secondo solo all'avvio dell'app; non torna cambiando pagina, ricaricando o aprendo un'altra scheda (cookie di sessione `splashed`, che dura finché il browser o l'app restano aperti).
+- **Giglio:** dopo la splash, alla prima apertura su un dispositivo, un giglio stargazer fatto in codice con three.js (nessun file di modelli o immagini: venature, macchie e rilievo disegnati in una texture, luce d'ambiente morbida e ombre, per non sembrare di plastica) che sboccia e ruota piano, con la sola scritta "gnam gnam" (scelta dell'utente). Si chiude con la X, con Esc o toccando lo schermo. Il cookie `welcomed` evita che torni. Con il movimento ridotto è fermo e già aperto; senza WebGL resta la scritta.
 
 ## Dopo la v1
 

@@ -456,8 +456,7 @@
     }
   },
   "Welcome": {
-    "title": "Un giglio per te, Julia",
-    "text": "Benvenuta su Ju saw it?, per tenere insieme i nostri film e sapere sempre dove vederli.",
-    "enter": "Entra"
+    "title": "gnam gnam",
+    "close": "Chiudi"
   }
 }
