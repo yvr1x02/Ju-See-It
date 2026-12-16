@@ -285,6 +285,11 @@
     "errorRateLimit": "TMDB está recibiendo demasiadas solicitudes: inténtalo de nuevo en un momento.",
     "errorAction": "El cambio no ha funcionado. Inténtalo de nuevo."
   },
+  "QuickActions": {
+    "close": "Cerrar",
+    "loading": "Un momento…",
+    "openPage": "Abrir la ficha de la película"
+  },
   "Tonight": {
     "title": "¿Qué veo esta noche?",
     "intro": "Dime cuánto tiempo tienes: te propongo películas de tu lista, cada una con su motivo. O saca una película al azar de los géneros que elijas.",

@@ -151,6 +151,13 @@ Esito del 2026-12-15:
 - **Splash:** il logo su fondo scuro per circa un secondo solo all'avvio dell'app; non torna cambiando pagina, ricaricando o aprendo un'altra scheda (cookie di sessione `splashed`, che dura finché il browser o l'app restano aperti).
 - **Giglio:** dopo la splash, alla prima apertura su un dispositivo, un giglio stargazer fatto in codice con three.js (nessun file di modelli o immagini: venature, macchie e rilievo disegnati in una texture, luce d'ambiente morbida e ombre, per non sembrare di plastica) che sboccia e ruota piano, con la sola scritta "gnam gnam" (scelta dell'utente). Si chiude con la X, con Esc o toccando lo schermo. Il cookie `welcomed` evita che torni. Con il movimento ridotto è fermo e già aperto; senza WebGL resta la scritta.
 
+## Tieni premuto per aggiungere
+
+- Richiesta del 2026-12-16: dalle locandine segnare un film visto (con il voto) o da vedere senza aprirne la pagina.
+- **Tocco prolungato** (circa mezzo secondo) su una locandina o una riga di film, ovunque nell'app: si apre dal basso un riquadro con locandina, titolo e anno, gli stessi controlli della scheda del film ("Da vedere", "Preferito", il menu ★ che salva subito il voto) e "Apri la scheda del film". Senza login, l'invito ad accedere. Chiudendo, la pagina dietro si aggiorna se qualcosa è cambiato (in La mia lista il film votato sparisce da Da vedere).
+- Solo al tocco: con il mouse il tasto destro resta quello del browser (apri in una nuova scheda); da tastiera tutte le azioni sono nella scheda del film. Su Android il riquadro prende il posto del menu del collegamento; su iPhone quello dell'anteprima.
+- Test: `e2e/quick-actions.spec.ts` (tocco prolungato vero con gli eventi touch di Chromium, axe sul riquadro aperto).
+
 ## Dopo la v1
 
 - Serie TV.

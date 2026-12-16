@@ -285,6 +285,11 @@
     "errorRateLimit": "TMDB otrzymuje zbyt wiele zapytań: spróbuj ponownie za chwilę.",
     "errorAction": "Zmiana się nie powiodła. Spróbuj ponownie."
   },
+  "QuickActions": {
+    "close": "Zamknij",
+    "loading": "Chwileczkę…",
+    "openPage": "Otwórz stronę filmu"
+  },
   "Tonight": {
     "title": "Co obejrzeć dziś wieczorem?",
     "intro": "Powiedz, ile masz czasu: zaproponuję filmy z Twojej listy, każdy z powodem. Albo wylosuj film z wybranych gatunków.",

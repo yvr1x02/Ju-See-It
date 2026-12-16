@@ -3,6 +3,7 @@ import { FadeImage } from "@/components/fade-image";
 import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
 import { Greeting } from "@/components/greeting";
 import { MovieCard } from "@/components/movie-card";
+import { MovieLink } from "@/components/movie-link";
 import { MovieRow } from "@/components/movie-row";
 import { MyPlatforms } from "@/components/my-platforms";
 import { Poster } from "@/components/poster";
@@ -218,7 +219,7 @@ function Ranking({ movies, label }: { movies: MovieSummary[]; label: string }) {
       {movies.map((movie, index) => (
         <li key={movie.id}>
           {/* The list itself says the position to screen readers; the big number is only drawn. */}
-          <Link href={`/movie/${movie.id}`} className="group flex items-start gap-1 text-ink no-underline">
+          <MovieLink movie={{ id: movie.id, title: movie.title, posterPath: movie.posterPath, releaseDate: movie.releaseDate }} className="group flex items-start gap-1 text-ink no-underline">
             <span
               aria-hidden="true"
               className="font-display text-[4.5rem] font-bold leading-none text-transparent [-webkit-text-stroke:2px_var(--color-fuchsia)] sm:text-[6rem]"
@@ -229,7 +230,7 @@ function Ranking({ movies, label }: { movies: MovieSummary[]; label: string }) {
               <Poster path={movie.posterPath} size="w342" alt="" className="transition-transform group-hover:-translate-y-1 motion-reduce:transition-none motion-reduce:group-hover:translate-y-0" />
               <span className="line-clamp-2 text-small font-semibold leading-snug group-hover:underline">{movie.title}</span>
             </span>
-          </Link>
+          </MovieLink>
         </li>
       ))}
     </ol>

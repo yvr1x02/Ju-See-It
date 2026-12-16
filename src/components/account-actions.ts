@@ -2,6 +2,7 @@
 
 import type { CreateListResult, ListsResult } from "@/app/api/account/lists/route";
 import type { MovieAction, MovieActionResult } from "@/app/api/account/movie/[id]/route";
+import type { AccountStates } from "@/lib/tmdb/account";
 
 export class AccountActionError extends Error {
   constructor(readonly reason: "login" | "rateLimit" | "unavailable", readonly retryAfter: number | null = null) {
@@ -21,6 +22,12 @@ export async function sendMovieAction(movieId: number, action: MovieAction): Pro
   if (response.status === 401) throw new AccountActionError("login");
   if (response.status === 429) throw new AccountActionError("rateLimit", body.retryAfter ?? null);
   throw new AccountActionError("unavailable");
+}
+
+/** Where a film is in the user's list (Da vedere, Preferito, voto). */
+export async function fetchMovieStates(movieId: number): Promise<AccountStates> {
+  const response = await accountFetch(`/api/account/movie/${movieId}`, { cache: "no-store" });
+  return (await response.json()) as AccountStates;
 }
 
 async function accountFetch(url: string, init?: RequestInit): Promise<Response> {

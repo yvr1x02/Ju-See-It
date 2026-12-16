@@ -8,11 +8,19 @@ import type { AccountStates } from "@/lib/tmdb/account";
 import { AccountActionError, sendMovieAction } from "./account-actions";
 import { movieControl, movieControlOn } from "./movie-control";
 
-type Props = { movieId: number; title: string; initial: AccountStates | null; loggedIn: boolean; loginHref: string };
+type Props = {
+  movieId: number;
+  title: string;
+  initial: AccountStates | null;
+  loggedIn: boolean;
+  loginHref: string;
+  /** After each change TMDB has saved (the quick actions on a poster refresh the page behind on closing). */
+  onChange?: (states: AccountStates) => void;
+};
 
 // The film in the user's TMDB list (SPEC, section 6): "Da vedere", "Preferito" and the vote. Without
 // login, one line that explains why and leads to the login.
-export function MovieActions({ movieId, title, initial, loggedIn, loginHref }: Props) {
+export function MovieActions({ movieId, title, initial, loggedIn, loginHref, onChange }: Props) {
   const t = useTranslations("MovieActions");
   const locale = useLocale();
   const ratingId = useId();
@@ -39,6 +47,7 @@ export function MovieActions({ movieId, title, initial, loggedIn, loginHref }: P
     try {
       const result = await sendMovieAction(movieId, action);
       setStates(result.states);
+      onChange?.(result.states);
       setMessage(done(result.states, result.removedFromWatchlist));
     } catch (error) {
       if (optimistic) setStates(before);

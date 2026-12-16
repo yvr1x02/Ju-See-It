@@ -29,6 +29,23 @@ function parseAction(body: unknown): MovieAction | null {
   return null;
 }
 
+const privateHeaders = { "Cache-Control": "private, no-store" };
+
+// Where the film is in the user's list, for the quick actions on a poster (long press): read when they open.
+export async function GET(_request: NextRequest, { params }: RouteContext<"/api/account/movie/[id]">) {
+  const session = await getSession();
+  if (!session) return NextResponse.json({ error: "login" }, { status: 401, headers: privateHeaders });
+  const id = Number((await params).id);
+  if (!Number.isInteger(id) || id <= 0) return NextResponse.json({ error: "request" }, { status: 400, headers: privateHeaders });
+  try {
+    return NextResponse.json<AccountStates>(await getAccountStates(session, id), { headers: privateHeaders });
+  } catch (error) {
+    if (error instanceof TmdbUnauthorizedError) return NextResponse.json({ error: "login" }, { status: 401, headers: privateHeaders });
+    if (error instanceof TmdbRateLimitError) return NextResponse.json({ error: "rateLimit", retryAfter: error.retryAfter }, { status: 429, headers: privateHeaders });
+    return NextResponse.json({ error: "unavailable" }, { status: 502, headers: privateHeaders });
+  }
+}
+
 // Changes to the user's list (ADR-0002): only from this site's pages, only with a session.
 export async function POST(request: NextRequest, { params }: RouteContext<"/api/account/movie/[id]">) {
   if (!isSameOrigin(request.headers.get("origin"), request.url)) {
