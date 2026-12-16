@@ -89,7 +89,6 @@ export function InviteLink({ listId, name, url: initialUrl }: { listId: string; 
       <h2 id={`${id}-title`} className="font-display text-h3 font-semibold">
         {t("inviteTitle")}
       </h2>
-      <p className="text-small text-ink-muted">{t("inviteHelp")}</p>
       <label htmlFor={id} className="text-small font-semibold">
         {t("inviteLabel")}
       </label>

@@ -41,7 +41,6 @@ export default async function ListsPage({ params }: PageProps<"/[locale]/lists">
         <h2 id="lists-title" className="font-display text-h2 font-semibold">
           {t("title")}
         </h2>
-        <p className="text-ink-muted">{t("intro")}</p>
         {problem instanceof TmdbUnauthorizedError ? (
           <p role="alert" className="rounded-card border border-rust bg-surface p-4">
             {t("errorLogin")}

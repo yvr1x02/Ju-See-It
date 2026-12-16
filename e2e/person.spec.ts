@@ -11,7 +11,6 @@ test.describe("person page", () => {
 
   test("an actor opens on their roles", async ({ page }) => {
     await page.goto("/it/person/202");
-    await expect(page.getByText("La biografia non è disponibile in italiano")).toBeVisible();
     await expect(page.getByText("nel ruolo di Il capotreno")).toBeVisible();
   });
 

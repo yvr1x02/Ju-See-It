@@ -9,6 +9,7 @@ import { AccountMenu } from "@/components/account-menu";
 import { BottomNav, HeaderNav } from "@/components/site-nav";
 import { BackToTop } from "@/components/back-to-top";
 import { NavigationFeedback } from "@/components/navigation-feedback";
+import { ResumePosition } from "@/components/resume-position";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { QueryProvider } from "@/components/query-provider";
 import { QuickSearch } from "@/components/quick-search";
@@ -67,6 +68,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
           <QueryProvider>
           <Suspense>
             <NavigationFeedback />
+            <ResumePosition />
           </Suspense>
           <a
             href="#content"

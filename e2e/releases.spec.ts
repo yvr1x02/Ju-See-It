@@ -15,7 +15,6 @@ test.describe("releases", () => {
     await expect(day.getByText("Al cinema", { exact: true })).toBeVisible();
     await expect(day.getByText("In digitale", { exact: true })).toBeVisible();
     await expect(page.getByText("Nessuna uscita", { exact: true }).first()).toBeVisible();
-    await expect(page.getByText(/non su quale piattaforma/)).toBeVisible();
   });
 
   test("the weeks go forward and back, never into the past", async ({ page }) => {

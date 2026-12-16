@@ -52,7 +52,6 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
         <h1 className="font-display text-h1 font-bold">
           <Greeting />
         </h1>
-        <p className="hidden text-ink-muted sm:block">{t("intro")}</p>
         {/* On the phone the two buttons are one under the other, the same width; side by side from sm. */}
         <div className="grid gap-3 sm:flex sm:flex-wrap">
           <Link href="/tonight" className="btn btn-primary">

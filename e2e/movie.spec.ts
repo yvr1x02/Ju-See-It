@@ -41,7 +41,6 @@ test.describe("movie page", () => {
 
   test("falls back to the English plot, marked as English", async ({ page }) => {
     await page.goto("/it/movie/103");
-    await expect(page.getByText("La trama non è disponibile in italiano")).toBeVisible();
     await expect(page.getByText("A night train, a missing letter.")).toHaveAttribute("lang", "en");
   });
 

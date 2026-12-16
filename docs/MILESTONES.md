@@ -165,6 +165,14 @@ Esito del 2026-12-15:
 - Solo al tocco: con il mouse il tasto destro resta quello del browser (apri in una nuova scheda); da tastiera tutte le azioni sono nella scheda del film. Su Android il riquadro prende il posto del menu del collegamento; su iPhone quello dell'anteprima.
 - Test: `e2e/quick-actions.spec.ts` (tocco prolungato vero con gli eventi touch di Chromium, axe sul riquadro aperto).
 
+## Riprendi da dove eri
+
+- Richiesta del 2026-12-16: riaprendo l'app tornare alla pagina e al punto della lista dove si era.
+- La pagina aperta (indirizzo con lingua, pagina e filtri) e quanto è scorsa stanno nel cookie `resume` (30 giorni), scritto dal browser a ogni cambio pagina, quando lo scorrimento si ferma e quando l'app va in secondo piano (`resume-position.tsx`). Solo indirizzo e posizione, nessun dato dei film (ADR-0002).
+- All'avvio (nessun cookie di sessione `splashed`, come la splash) il proxy porta l'indirizzo iniziale ("/" o "/it") alla pagina salvata; poi la pagina torna al punto, appena è abbastanza lunga (al massimo 5 secondi; un tocco o la rotella hanno la precedenza). Un link a un film apre quel film; durante la sessione Home resta Home. Il cookie si accetta solo se è una pagina dell'app (`src/lib/resume.ts`): mai un altro sito.
+- Test: `src/lib/resume.test.ts` e `e2e/resume.spec.ts`.
+- **Ancora meno scritte** (stessa richiesta: "noiose, l'app la usiamo in due"): tolte le frasi introduttive delle pagine (Home, Stasera, Uscite, Statistiche, Liste, Condivise, Preferenze) e le note di spiegazione: limite di TMDB nelle Uscite, orari dei cinema, trama o biografia in inglese, generi di Stasera, piattaforme e film senza durata nelle Statistiche, filtri limitati ai primi film, aiuto dell'invito. Restano errori, stati vuoti, inviti ad accedere e i Crediti.
+
 ## Data del visto
 
 - Richiesta del 2026-12-16: preparare il Wrapped del 2027, che ha bisogno di sapere quando è stato visto ogni film (TMDB tiene il voto, non il giorno).

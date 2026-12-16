@@ -75,7 +75,6 @@ export default async function ReleasesPage({ params, searchParams }: PageProps<"
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-2">
         <h1 className="font-display text-h1 font-bold">{t("title")}</h1>
-        <p className="hidden text-ink-muted sm:block">{t("intro")}</p>
       </div>
 
       <nav aria-label={t("weekNav")} className="flex items-center justify-between gap-2">
@@ -148,8 +147,6 @@ export default async function ReleasesPage({ params, searchParams }: PageProps<"
           );
         })}
       </div>
-
-      <p className="text-small text-ink-muted">{t("limit")}</p>
     </div>
   );
 }

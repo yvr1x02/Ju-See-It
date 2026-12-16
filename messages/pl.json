@@ -22,7 +22,6 @@
       "plain": "{part, select, morning {Dzień dobry} afternoon {Dzień dobry} evening {Dobry wieczór} other {Cześć}}",
       "withName": "{part, select, morning {Dzień dobry} afternoon {Dzień dobry} evening {Dobry wieczór} other {Cześć}}, {name}"
     },
-    "intro": "Śledź swoje filmy na koncie TMDB i od razu sprawdzaj, na których platformach je obejrzysz.",
     "genresTitle": "Przeglądaj według gatunku",
     "nowPlaying": "Teraz w kinach ({country})",
     "trending": "Popularne w tym tygodniu",
@@ -71,7 +70,6 @@
     },
     "inCinemasFrom": "W kinach od {date}.",
     "overview": "Fabuła",
-    "overviewInEnglish": "Opis fabuły nie jest dostępny po polsku: oto wersja angielska.",
     "noOverview": "Ten film nie ma jeszcze opisu fabuły.",
     "cast": "Obsada",
     "collection": "Część serii: {name}",
@@ -82,7 +80,6 @@
     "streamingOn": "W abonamencie: {names}",
     "recommended": "Podobne filmy",
     "showtimes": "Seanse w kinach",
-    "showtimesHint": "Kina nie udostępniają repertuaru innym aplikacjom: znajdziesz go na stronie sieci kin albo wyszukując w pobliżu.",
     "showtimesSearch": "Szukaj seansów w pobliżu",
     "streamingSummary": "{kind, select, subscription {W abonamencie: {names}} free {Za darmo: {names}} rent {Do wypożyczenia: {names}} other {Do kupienia: {names}}}",
     "asSelf": "{gender, select, female {Jako ona sama} male {Jako on sam} other {We własnej osobie}}",
@@ -101,7 +98,6 @@
     "lived": "{born} – {died}",
     "bornIn": "Data urodzenia: {date}, {place}",
     "born": "Data urodzenia: {date}",
-    "biographyInEnglish": "Biografia nie jest dostępna po polsku: oto wersja angielska.",
     "filmography": "Filmografia",
     "roles": "Rola",
     "role": {
@@ -116,7 +112,6 @@
     "showAll": "Wszystkie filmy",
     "onlyMine": "Tylko na moich platformach",
     "choosePlatforms": "Wybierz swoje platformy",
-    "onlyMineLimit": "Sprawdzam platformy dla pierwszych {count} filmów z listy.",
     "shown": "{count, plural, =0 {Brak filmów} one {# film} few {# filmy} many {# filmów} other {# filmu}}",
     "upcoming": "Wkrótce",
     "asCharacter": "jako {character}",
@@ -195,7 +190,6 @@
   },
   "Settings": {
     "title": "Ustawienia",
-    "intro": "Wybierz platformy, z których korzystasz: strony filmów pokażą je na początku. Platformy to te dostępne we Włoszech.",
     "savedPlatforms": "Platformy zapisane.",
     "platforms": "Twoje platformy ({country})",
     "platformsHint": "{count, plural, =0 {Nie wybrano platform.} one {Wybrano # platformę.} few {Wybrano # platformy.} many {Wybrano # platform.} other {Wybrano # platformy.}}",
@@ -233,7 +227,6 @@
     },
     "ratedBucket": "Obejrzane z oceną od {from, number} do {to, number}",
     "count": "{count, plural, =0 {Brak filmów} one {# film} few {# filmy} many {# filmów} other {# filmu}}",
-    "truncated": "Filtr ocen obejmuje Twoje ostatnie {count} ocenionych filmów.",
     "yourRating": "Twoja ocena: {value, number}",
     "pagesLabel": "Strony",
     "previous": "Poprzednia strona",
@@ -292,7 +285,6 @@
   },
   "Tonight": {
     "title": "Co obejrzeć dziś wieczorem?",
-    "intro": "Powiedz, ile masz czasu: zaproponuję filmy z Twojej listy, każdy z powodem. Albo wylosuj film z wybranych gatunków.",
     "demoNotice": "Korzystasz z listy demonstracyjnej. <link>Zaloguj się przez TMDB</link>, aby dostać propozycje z Twojej listy.",
     "timeLegend": "Ile masz czasu?",
     "time": {
@@ -302,7 +294,6 @@
       "long": "Cały wieczór"
     },
     "genresLegend": "Gatunki",
-    "genresHint": "Brak wyboru: wszystkie gatunki. Liczy się główny gatunek filmu: przy kilku wystarczy, że jest jednym z nich.",
     "mineLabel": "Tylko na moich platformach",
     "random": "Losowy film",
     "suggestionsTitle": "{time, select, long {Na cały wieczór} 90 {Na półtorej godziny} 120 {Na 2 godziny} other {Na 2,5 godziny}}",
@@ -336,7 +327,6 @@
   },
   "Releases": {
     "title": "Premiery we Włoszech",
-    "intro": "Co wchodzi do kin i w wersji cyfrowej we Włoszech, dzień po dniu, do 12 tygodni naprzód.",
     "weekNav": "Tygodnie",
     "week": "{from} – {to}",
     "previousWeek": "Poprzedni tydzień",
@@ -350,12 +340,10 @@
     "kind": {
       "cinema": "W kinach",
       "digital": "Cyfrowo"
-    },
-    "limit": "TMDB podaje, kiedy film wychodzi cyfrowo, ale nie na jaką platformę trafia ani którego dnia."
+    }
   },
   "Stats": {
     "title": "Statystyki",
-    "intro": "Liczby obejrzanych filmów, czyli tych, które oceniłeś na TMDB.",
     "loading": "Liczę twoje filmy. Za pierwszym razem może to potrwać kilka sekund.",
     "loginNotice": "Statystyki powstają z filmów ocenionych na TMDB: zaloguj się, aby je zobaczyć.",
     "loginCta": "Zaloguj się przez TMDB",
@@ -366,8 +354,6 @@
     "average": "Średnia ocena",
     "watchlist": "Do obejrzenia",
     "favorites": "Ulubione",
-    "withoutRuntime": "{count, plural, one {# film nie ma długości na TMDB i nie liczy się do godzin.} few {# filmy nie mają długości na TMDB i nie liczą się do godzin.} many {# filmów nie ma długości na TMDB i nie liczy się do godzin.} other {# filmu nie ma długości na TMDB i nie liczy się do godzin.}}",
-    "truncated": "Masz ponad 500 filmów na liście: liczymy pierwsze 500.",
     "noneSeen": "Nie oceniłeś jeszcze żadnego filmu. Oceń obejrzane, na przykład zaczynając od <link>Wyszukiwania</link>.",
     "ratings": "Twoje oceny",
     "ratingLink": "Ocena {bucket}: {count, plural, =0 {brak filmów} one {# film} few {# filmy} many {# filmów} other {# filmu}}. Otwórz listę.",
@@ -378,14 +364,12 @@
     "actors": "Najczęściej oglądani aktorzy",
     "films": "{count, plural, one {# film} few {# filmy} many {# filmów} other {# filmu}}",
     "platforms": "Twoja lista do obejrzenia według platform",
-    "platformsIntro": "Ile filmów do obejrzenia ma każda platforma w abonamencie we Włoszech: żeby wiedzieć, która się opłaca.",
     "noPlatforms": "Żaden film z listy nie jest w abonamencie we Włoszech.",
     "yours": "{name} (twoja)"
   },
   "Lists": {
     "tab": "Twoje listy",
     "title": "Twoje listy",
-    "intro": "Listy z własną nazwą, według tematu lub okazji. Są na Twoim koncie TMDB: na stronie TMDB możesz też ustawić je jako prywatne.",
     "empty": "Nie masz jeszcze własnych list.",
     "count": "{count, plural, =0 {Pusta} one {# film} few {# filmy} many {# filmów} other {# filmu}}",
     "newLabel": "Nazwa nowej listy",
@@ -411,7 +395,6 @@
   "Shared": {
     "tab": "Wspólne",
     "title": "Wspólne listy",
-    "intro": "Listy, które wypełniacie razem, każdy ze swoim kontem TMDB: zaproś kogoś linkiem i dodawajcie filmy oboje.",
     "empty": "Nie należysz jeszcze do żadnej wspólnej listy.",
     "with": "z: {names}",
     "alone": "na razie tylko ty",
@@ -421,7 +404,6 @@
     "members": "Na liście: {names}",
     "addedBy": "Dodał(a): {name}",
     "inviteTitle": "Zaproś",
-    "inviteHelp": "Kto otworzy ten link i zaloguje się przez TMDB, dołączy do listy i będzie mógł dodawać i usuwać filmy.",
     "inviteLabel": "Link z zaproszeniem",
     "copy": "Kopiuj link",
     "copied": "Link skopiowany.",
