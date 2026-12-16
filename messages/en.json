@@ -454,5 +454,9 @@
       "button": "Join the list",
       "invalid": "This invitation isn't valid: the link may have been changed. Ask whoever sent it for a new one."
     }
+  },
+  "Welcome": {
+    "title": "gnam gnam",
+    "close": "Close"
   }
 }

@@ -12,6 +12,8 @@ import { NavigationFeedback } from "@/components/navigation-feedback";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { QueryProvider } from "@/components/query-provider";
 import { QuickSearch } from "@/components/quick-search";
+import { FirstVisitLily } from "@/components/first-visit-lily";
+import { Splash } from "@/components/splash";
 import { Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import "../globals.css";
@@ -57,8 +59,10 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
   const t = await getTranslations("Layout");
 
   return (
-    <html lang={locale} className={`${fraunces.variable} ${inter.variable}`}>
+    // suppressHydrationWarning: the splash script (splash.tsx) may mark <html> before React starts.
+    <html lang={locale} className={`${fraunces.variable} ${inter.variable}`} suppressHydrationWarning>
       <body className="flex min-h-dvh flex-col pb-[calc(4.5rem+max(0.5rem,env(safe-area-inset-bottom)))] lg:pb-0">
+        <Splash />
         <NextIntlClientProvider>
           <QueryProvider>
           <Suspense>
@@ -96,6 +100,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
           </main>
           <BottomNav />
           <BackToTop />
+          <FirstVisitLily />
           </QueryProvider>
         </NextIntlClientProvider>
       </body>

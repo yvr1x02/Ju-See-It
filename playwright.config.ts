@@ -17,6 +17,11 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   use: {
     baseURL,
+    // The first-visit lily (first-visit-lily.tsx) is already seen: it would cover every page. welcome.spec.ts clears it.
+    storageState: {
+      cookies: [{ name: "welcomed", value: "1", domain: "localhost", path: "/", expires: -1, httpOnly: false, secure: false, sameSite: "Lax" }],
+      origins: [],
+    },
     // Where Playwright's own Chromium can't be downloaded, an installed Chrome: PLAYWRIGHT_CHROME_PATH=/usr/bin/google-chrome.
     launchOptions: process.env.PLAYWRIGHT_CHROME_PATH ? { executablePath: process.env.PLAYWRIGHT_CHROME_PATH } : {},
   },

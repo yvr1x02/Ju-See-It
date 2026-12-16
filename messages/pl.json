@@ -454,5 +454,9 @@
       "button": "Dołącz do listy",
       "invalid": "To zaproszenie jest nieważne: może link został zmieniony. Poproś osobę, która go wysłała, o nowy."
     }
+  },
+  "Welcome": {
+    "title": "gnam gnam",
+    "close": "Zamknij"
   }
 }

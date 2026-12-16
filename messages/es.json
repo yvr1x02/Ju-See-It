@@ -454,5 +454,9 @@
       "button": "Entrar en la lista",
       "invalid": "Esta invitación no es válida: quizá el enlace ha cambiado. Pide uno nuevo a quien te lo envió."
     }
+  },
+  "Welcome": {
+    "title": "gnam gnam",
+    "close": "Cerrar"
   }
 }
