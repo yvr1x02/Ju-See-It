@@ -4,7 +4,7 @@ Istruzioni specifiche di questo progetto.
 
 ## Cos'è il progetto
 
-Client non ufficiale e complementare di TMDB per seguire i propri film e sapere dove vederli, nato come versione per i film di [Anime Tracker](https://github.com/yvr1x02/anime-tracker). È un **progetto-esercizio per il portfolio**: conta la qualità dell'esecuzione (codice, UX, accessibilità, documentazione), non il numero di funzioni.
+Client non ufficiale e complementare di TMDB per seguire i propri film e sapere dove vederli, nato come versione per i film di [YuSeen](https://github.com/yvr1x02/anime-tracker) (prima Anime Tracker: nei documenti e nei commenti è ancora chiamato così). È un **progetto-esercizio per il portfolio**: conta la qualità dell'esecuzione (codice, UX, accessibilità, documentazione), non il numero di funzioni.
 
 Specifica: [docs/SPEC.md](docs/SPEC.md). Piano a milestone: [docs/MILESTONES.md](docs/MILESTONES.md). Decisioni: [docs/adr/](docs/adr/).
 
