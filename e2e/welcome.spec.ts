@@ -63,3 +63,16 @@ test("on 24 December the lily comes back in the snow, once", async ({ page, cont
   await page.waitForTimeout(1600);
   await expect(page.getByRole("dialog")).toHaveCount(0);
 });
+
+test("#natale shows the Christmas lily on any day, without marking it as seen", async ({ page }) => {
+  await page.clock.setFixedTime(new Date(2026, 11, 23, 12, 0));
+  await page.goto("/it#natale");
+  const dialog = page.getByRole("dialog", { name: "gnam gnam" });
+  await expect(dialog).toHaveAttribute("data-lily", "christmas");
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  const cookies = await page.context().cookies();
+  expect(cookies.find((cookie) => cookie.name === "christmas")).toBeUndefined();
+  await page.reload();
+  await expect(dialog).toBeVisible();
+});

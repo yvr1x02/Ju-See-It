@@ -4,6 +4,9 @@ import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { christmasSeenCookie, lilyToShow, welcomedCookie } from "@/lib/welcome";
 
+/** Added to any address of the app, shows the Christmas lily on any day, to try it. It never counts as seen. */
+const christmasPreview = "#natale";
+
 /** How long the splash (splash.tsx) stays before the lily comes in. */
 const afterSplash = 1300;
 
@@ -20,13 +23,13 @@ export function FirstVisitLily() {
 
   useEffect(() => {
     let timer = 0;
-    const check = (delay: number) => {
-      const next = lilyToShow(document.cookie, new Date());
+    const check = (delay: number, preview = false) => {
+      const next = preview ? "christmas" : lilyToShow(document.cookie, new Date());
       if (!next) return;
       window.clearTimeout(timer);
       timer = window.setTimeout(() => setLily((current) => current ?? next), delay);
     };
-    check(document.documentElement.dataset.splash !== "off" ? afterSplash : 0);
+    check(document.documentElement.dataset.splash !== "off" ? afterSplash : 0, location.hash === christmasPreview);
     // An app left open since the day before finds Christmas when it comes back to the front.
     const onVisible = () => {
       if (document.visibilityState === "visible") check(0);
@@ -62,7 +65,7 @@ export function FirstVisitLily() {
   function close() {
     const secure = location.protocol === "https:";
     document.cookie = welcomedCookie(secure);
-    if (lily === "christmas") document.cookie = christmasSeenCookie(new Date(), secure);
+    if (lily === "christmas" && location.hash !== christmasPreview) document.cookie = christmasSeenCookie(new Date(), secure);
     dialogRef.current?.close();
     setLily(null);
   }
