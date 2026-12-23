@@ -18,7 +18,7 @@ Gli screenshot qui sotto usano i dati inventati dei test, per questo le locandin
 
 - **Dove vederlo in Italia:** in ogni scheda le piattaforme in abbonamento, gratis, a noleggio e in acquisto, con le tue in evidenza; link agli orari dei cinema quando il film è in sala.
 - **La mia lista** sull'account TMDB: da vedere, visti con il voto, preferiti. La lista resta su TMDB.
-- **Scadenze e novità:** in Home, i film delle tue liste che stanno per lasciare una delle tue piattaforme e quelli appena arrivati ([ADR-0006](docs/adr/0006-date-piattaforme.md)).
+- **Sulle tue piattaforme:** in Home, i film delle tue liste che puoi vedere, a partire da quelli che stanno per lasciare una delle tue piattaforme e quelli appena arrivati ([ADR-0006](docs/adr/0006-date-piattaforme.md)).
 - **Liste condivise:** una lista da riempire in due, ognuno con il suo account TMDB, con un link d'invito e un pallino quando l'altra persona aggiunge un film. Sta in un database (Neon), solo con gli id dei film ([ADR-0005](docs/adr/0005-liste-condivise.md)), insieme al giorno in cui ogni film è stato votato, per il Wrapped ([ADR-0007](docs/adr/0007-date-dei-visti.md)), e alle piattaforme di ognuno per "Stasera insieme" ([ADR-0008](docs/adr/0008-piattaforme-in-comune.md)).
 - **Ricerca** mentre scrivi, per titolo, regista o attore, con i filtri (genere, decennio, voto, piattaforme) in un pannello che si apre.
 - **Cosa guardo stasera?** Fino a sei proposte dalla watchlist per il tempo che hai, e un film a caso con gli stessi filtri. Con **Stasera insieme** le proposte vengono dalla lista condivisa, anche solo sulle piattaforme che avete in comune.
