@@ -61,12 +61,11 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
         </div>
       </section>
 
-      {/* What leaves the user's platforms soon or just arrived (ADR-0006), first, only when there is some
-          (2026-12-15), then the rest of what their lists have there (2026-12-23). Streamed in, so it never holds the Home back. */}
+      {/* What the user's lists have on their platforms, in one row (2026-12-23): what leaves soon or just
+          arrived (ADR-0006), then the rest. Streamed in, so it never holds the Home back. */}
       {session && platforms.length ? (
         <Suspense fallback={null}>
-          <MyPlatforms session={session} locale={locale} region={region} platforms={platforms} part="news" />
-          <MyPlatforms session={session} locale={locale} region={region} platforms={platforms} part="rest" />
+          <MyPlatforms session={session} locale={locale} region={region} platforms={platforms} />
         </Suspense>
       ) : null}
 

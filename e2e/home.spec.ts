@@ -26,24 +26,23 @@ test.describe("home", () => {
     await expect(page.getByLabel("Genere")).toHaveValue("3");
   });
 
-  test("with login and platforms: the news at the top, the other films on your platforms right below", async ({ page, context, baseURL }) => {
+  test("with login and platforms: one row at the top, the news before the other films", async ({ page, context, baseURL }) => {
     await context.addCookies([{ name: "platforms", value: "8", url: baseURL! }]);
     await page.goto("/it/list");
     await page.getByRole("link", { name: "Accedi con TMDB" }).first().click();
     await page.getByRole("link", { name: "Approve" }).click();
     await page.goto("/it");
     // On Netflix: "Il giardino di sale" arrived three days ago, "La stella del mattino" is simply there.
-    const news = page.getByRole("list", { name: "Scadenze e novità" });
-    await expect(news.getByRole("listitem")).toHaveCount(1);
-    await expect(news.getByRole("link", { name: /Il giardino di sale/ })).toBeVisible();
-    const rest = page.getByRole("list", { name: "Sulle tue piattaforme" });
-    await expect(rest.getByRole("listitem")).toHaveCount(1);
-    await expect(rest.getByRole("link", { name: /La stella del mattino/ })).toBeVisible();
-    await expect(rest.getByText("Su Netflix")).toBeVisible();
+    const items = page.getByRole("list", { name: "Sulle tue piattaforme" }).getByRole("listitem");
+    await expect(items).toHaveCount(2);
+    await expect(items.nth(0).getByRole("link", { name: /Il giardino di sale/ })).toBeVisible();
+    await expect(items.nth(0).getByText(/^Nuovo dal/)).toBeVisible();
+    await expect(items.nth(1).getByRole("link", { name: /La stella del mattino/ })).toBeVisible();
+    await expect(items.nth(1).getByText("Su Netflix")).toBeVisible();
+    await expect(items.nth(1).getByText(/^(Scade|Nuovo)/)).toHaveCount(0);
 
-    // The news, then the rest, both above the cinema.
+    // Above the cinema.
     const y = async (name: string) => (await page.getByRole("heading", { name, exact: true }).boundingBox())!.y;
-    expect(await y("Scadenze e novità")).toBeLessThan(await y("Sulle tue piattaforme"));
     expect(await y("Sulle tue piattaforme")).toBeLessThan(await y("Ora al cinema in Italia"));
   });
 
@@ -54,7 +53,7 @@ test.describe("home", () => {
     await page.getByRole("link", { name: "Approve" }).click();
     await page.goto("/it");
     // Dates from the fake Streaming Availability API: Disney+ until five days from now, Netflix since three days ago.
-    const items = page.getByRole("list", { name: "Scadenze e novità" }).getByRole("listitem");
+    const items = page.getByRole("list", { name: "Sulle tue piattaforme" }).getByRole("listitem");
     await expect(items).toHaveCount(2);
     await expect(items.nth(0).getByRole("link", { name: /La stella del mattino/ })).toBeVisible();
     await expect(items.nth(0).getByText(/^Scade il \d+ \w+$/)).toBeVisible();
@@ -62,14 +61,12 @@ test.describe("home", () => {
     await expect(items.nth(1).getByRole("link", { name: /Il giardino di sale/ })).toBeVisible();
     await expect(items.nth(1).getByText(/^Nuovo dal \d+ \w+$/)).toBeVisible();
     await expect(items.nth(1).getByText("Su Netflix")).toBeVisible();
-    // Nothing else on the platforms: the lower section stays out.
-    await expect(page.getByRole("heading", { name: "Sulle tue piattaforme" })).toHaveCount(0);
 
     // The section passes axe, in Italian and in Polish, on the phone and on the desktop (MILESTONES).
     for (const [path, width] of [["/it", 390], ["/pl", 1280], ["/pl", 320]] as const) {
       await page.setViewportSize({ width, height: 800 });
       await page.goto(path);
-      await expect(page.getByRole("list", { name: path === "/it" ? "Scadenze e novità" : "Znikają i nowe" })).toBeVisible();
+      await expect(page.getByRole("list", { name: path === "/it" ? "Sulle tue piattaforme" : "Na twoich platformach" })).toBeVisible();
       const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
       expect(results.violations).toEqual([]);
     }
@@ -82,7 +79,6 @@ test.describe("home", () => {
     await page.goto("/it");
     await expect(page.getByRole("heading", { name: "Di tendenza questa settimana" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Sulle tue piattaforme" })).toHaveCount(0);
-    await expect(page.getByRole("heading", { name: "Scadenze e novità" })).toHaveCount(0);
   });
 });
 
