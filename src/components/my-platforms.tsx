@@ -125,7 +125,7 @@ export async function MyPlatforms({ session, locale, region, platforms }: { sess
                 compact
                 note={
                   <span className="flex flex-col items-start gap-1">
-                    {date ? <span className={`rounded-md px-1.5 py-0.5 leading-tight text-on-accent ${date.color}`}>{date.text}</span> : null}
+                    {date ? <span className={`rounded-md px-1 py-0.5 text-[0.6875rem] leading-tight text-on-accent sm:px-1.5 sm:text-small ${date.color}`}>{date.text}</span> : null}
                     <span>{t("onPlatform", { platform: item.platform.name })}</span>
                   </span>
                 }
