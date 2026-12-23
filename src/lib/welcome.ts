@@ -14,25 +14,3 @@ export function hasBeenWelcomed(cookieHeader: string): boolean {
 export function welcomedCookie(secure: boolean): string {
   return `${welcomeCookie}=1; path=/; max-age=${welcomeMaxAge}; samesite=lax${secure ? "; secure" : ""}`;
 }
-
-/** The year the Christmas lily was last seen on this device: it comes back every year. */
-export const christmasCookie = "christmas";
-
-/** The lily in the snow comes on 24 and 25 December, in the browser's time zone. */
-export function isChristmas(now: Date): boolean {
-  return now.getMonth() === 11 && (now.getDate() === 24 || now.getDate() === 25);
-}
-
-/** Which lily to show now, if any. At Christmas the one in the snow comes first, even on a first visit. */
-export function lilyToShow(cookieHeader: string, now: Date): "welcome" | "christmas" | null {
-  if (isChristmas(now)) {
-    const seen = cookieHeader.split(";").some((part) => part.trim() === `${christmasCookie}=${now.getFullYear()}`);
-    if (!seen) return "christmas";
-  }
-  return hasBeenWelcomed(cookieHeader) ? null : "welcome";
-}
-
-/** The cookie that marks this year's Christmas lily as seen. */
-export function christmasSeenCookie(now: Date, secure: boolean): string {
-  return `${christmasCookie}=${now.getFullYear()}; path=/; max-age=${60 * 60 * 24 * 365}; samesite=lax${secure ? "; secure" : ""}`;
-}
