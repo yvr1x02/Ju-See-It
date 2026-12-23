@@ -18,11 +18,11 @@ export default defineConfig({
   use: {
     baseURL,
     // The first-visit lily (first-visit-lily.tsx) is already seen: it would cover every page. welcome.spec.ts clears it.
-    // The same for the Christmas one, so the tests also pass on 24 and 25 December.
+    // The same for the Christmas one, which comes once to every device.
     storageState: {
       cookies: [
         { name: "welcomed", value: "1", domain: "localhost", path: "/", expires: -1, httpOnly: false, secure: false, sameSite: "Lax" },
-        { name: "christmas", value: String(new Date().getFullYear()), domain: "localhost", path: "/", expires: -1, httpOnly: false, secure: false, sameSite: "Lax" },
+        { name: "christmas", value: "1", domain: "localhost", path: "/", expires: -1, httpOnly: false, secure: false, sameSite: "Lax" },
       ],
       origins: [],
     },

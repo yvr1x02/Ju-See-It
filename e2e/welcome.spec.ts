@@ -42,16 +42,9 @@ test("Esc closes the lily too, in every language", async ({ page }) => {
   expect(cookies.find((cookie) => cookie.name === "welcomed")?.value).toBe("1");
 });
 
-test("on 24 December the lily comes back in the snow, once", async ({ page, context }) => {
+test("the lily comes back once in the snow, also after the first one", async ({ page, context }) => {
   await context.addCookies([{ name: "welcomed", value: "1", url: "http://localhost:3100" }]);
-  await page.clock.setFixedTime(new Date(2026, 11, 23, 12, 0));
   await page.goto("/it");
-  await page.waitForTimeout(1600);
-  await expect(page.getByRole("dialog")).toHaveCount(0);
-
-  // Left open overnight: it arrives when the app comes back to the front.
-  await page.clock.setFixedTime(new Date(2026, 11, 24, 9, 0));
-  await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
   const dialog = page.getByRole("dialog", { name: "gnam gnam" });
   await expect(dialog).toBeVisible();
   await expect(dialog).toHaveAttribute("data-lily", "christmas");
@@ -64,8 +57,7 @@ test("on 24 December the lily comes back in the snow, once", async ({ page, cont
   await expect(page.getByRole("dialog")).toHaveCount(0);
 });
 
-test("#natale shows the Christmas lily on any day, without marking it as seen", async ({ page }) => {
-  await page.clock.setFixedTime(new Date(2026, 11, 23, 12, 0));
+test("#natale shows the Christmas lily again, without marking it as seen", async ({ page }) => {
   await page.goto("/it#natale");
   const dialog = page.getByRole("dialog", { name: "gnam gnam" });
   await expect(dialog).toHaveAttribute("data-lily", "christmas");

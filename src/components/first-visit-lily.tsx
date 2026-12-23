@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { christmasSeenCookie, lilyToShow, welcomedCookie } from "@/lib/welcome";
 
-/** Added to any address of the app, shows the Christmas lily on any day, to try it. It never counts as seen. */
+/** Added to any address of the app, shows the Christmas lily again. It never counts as seen. */
 const christmasPreview = "#natale";
 
 /** How long the splash (splash.tsx) stays before the lily comes in. */
@@ -12,7 +12,7 @@ const afterSplash = 1300;
 
 // The first time the app is opened on a device, after the splash, a 3D lily opens up (a gift for Julia,
 // 2026-12-16). A native modal <dialog>: focus inside, Esc closes. Once closed, a cookie keeps it from coming back.
-// On 24 and 25 December it comes back in the snow, once a year (2026-12-23).
+// It comes back once in the snow, for Christmas 2026, also to who has already seen it.
 // three.js is downloaded only here, only those times: every other visit never loads it.
 export function FirstVisitLily() {
   const t = useTranslations("Welcome");
@@ -22,23 +22,11 @@ export function FirstVisitLily() {
   const [lily, setLily] = useState<"welcome" | "christmas" | null>(null);
 
   useEffect(() => {
-    let timer = 0;
-    const check = (delay: number, preview = false) => {
-      const next = preview ? "christmas" : lilyToShow(document.cookie, new Date());
-      if (!next) return;
-      window.clearTimeout(timer);
-      timer = window.setTimeout(() => setLily((current) => current ?? next), delay);
-    };
-    check(document.documentElement.dataset.splash !== "off" ? afterSplash : 0, location.hash === christmasPreview);
-    // An app left open since the day before finds Christmas when it comes back to the front.
-    const onVisible = () => {
-      if (document.visibilityState === "visible") check(0);
-    };
-    document.addEventListener("visibilitychange", onVisible);
-    return () => {
-      window.clearTimeout(timer);
-      document.removeEventListener("visibilitychange", onVisible);
-    };
+    const next = location.hash === christmasPreview ? "christmas" : lilyToShow(document.cookie);
+    if (!next) return;
+    const splashShown = document.documentElement.dataset.splash !== "off";
+    const timer = window.setTimeout(() => setLily(next), splashShown ? afterSplash : 0);
+    return () => window.clearTimeout(timer);
   }, []);
 
   useEffect(() => {
@@ -65,7 +53,7 @@ export function FirstVisitLily() {
   function close() {
     const secure = location.protocol === "https:";
     document.cookie = welcomedCookie(secure);
-    if (lily === "christmas" && location.hash !== christmasPreview) document.cookie = christmasSeenCookie(new Date(), secure);
+    if (lily === "christmas" && location.hash !== christmasPreview) document.cookie = christmasSeenCookie(secure);
     dialogRef.current?.close();
     setLily(null);
   }
