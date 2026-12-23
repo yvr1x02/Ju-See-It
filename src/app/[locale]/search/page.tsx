@@ -231,7 +231,7 @@ async function Browse({ genres, locale }: { genres: { value: string; name: strin
               <li key={genre.value}>
                 <Link
                   href={`/search?genre=${genre.value}`}
-                  className="relative isolate flex min-h-20 items-end overflow-hidden rounded-xl bg-raised p-3 font-display text-lg leading-tight font-semibold text-ink no-underline transition-opacity hover:underline active:opacity-70"
+                  className="relative isolate flex min-h-20 items-end overflow-hidden rounded-xl bg-raised p-3 font-display text-[clamp(0.9375rem,4.6vw,1.125rem)] leading-tight font-semibold text-ink no-underline transition-opacity hover:underline active:opacity-70"
                 >
                   {still ? <FadeImage src={still} alt="" fill unoptimized sizes="50vw" className="-z-20 object-cover" /> : null}
                   <span aria-hidden="true" className={`absolute inset-0 -z-10 ${still ? "bg-bg/60" : "bg-gradient-to-br from-plum to-crimson"}`} />

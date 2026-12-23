@@ -91,4 +91,11 @@ Classi comuni in `src/app/globals.css` (`@utility`), da usare invece di ripetere
 - I pulsanti si schiacciano appena (`scale(0.97)`) quando li premi, solo se il sistema non chiede meno movimento.
 - Le informazioni non hanno l'aspetto di un controllo: le date d'uscita sulla scheda sono righe con l'icona del calendario, non pillole.
 - Barre delle Statistiche: `fuchsia`; `pistachio` solo per le tue piattaforme, scritte anche con "(tua)".
-- Su telefono le azioni della Home stanno una sotto l'altra, larghe uguali.
+- La Home ha una sola azione, "Cosa guardo stasera?", larga quanto lo schermo su telefono.
+
+## Impaginazione su telefono (2026-12-23)
+
+- **Titolo nella barra in alto** (`site-header.tsx`) al posto del logo in La mia lista, Stasera e Statistiche: i film iniziano più in alto. L'`h1` resta nella pagina per i lettori di schermo (`max-sm:sr-only`). La Ricerca su telefono non ha la barra: comincia dal suo campo.
+- **Tre locandine per riga** (`compact` in `MovieGrid`, `MovieRow` e `MovieCard`) nelle pagine riviste. Uscite, Persona e le singole liste restano a due, per scelta dell'utente.
+- **Azioni del film** come quattro riquadri uguali: Da vedere, Preferito, Visto (il menu ★ del voto) e Liste, che apre le liste sotto.
+- **Niente comandi sopra le locandine**: in La mia lista la ✕ compare solo dopo "Modifica".

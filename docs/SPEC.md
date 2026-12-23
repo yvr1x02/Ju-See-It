@@ -53,14 +53,13 @@ TMDB non ha stati come AniList: la lista si compone di tre elenchi dell'account.
 - **Saluto** (decisione del 2026-12-11, al posto del titolo): "Buongiorno" dalle 5 alle 12, "Buon pomeriggio" dalle 12 alle 18, "Buonasera" dalle 18 alle 5, all'ora del browser, nelle quattro lingue. Con il login, il nome dell'account TMDB: "Buonasera, Julia" (M2).
 - **In evidenza:** il film più popolare tra quelli ora al cinema in Italia.
 - Le sezioni pubbliche hanno ognuna una forma diversa (richiesta del 2026-12-15: le righe si somigliavano tutte; le schede a capsule non erano intuitive):
-  - **Ora al cinema** in Italia, con il film in evidenza in grande (immagine larga, locandina e titolo) e gli altri come locandine con il titolo (`/movie/now_playing`, `region=IT`), con ogni film **verificato** sulle sue date di uscita italiane (`/movie/{id}/release_dates`): resta solo se è uscito in sala in Italia (tipo 2 o 3) nelle ultime 8 settimane, e la scheda dice "Al cinema dal …" (richiesta del 2026-12-12).
+  - **Ora al cinema** in Italia, con il film in evidenza in una scheda (immagine larga, locandina e titolo) e gli altri come locandine con il titolo (`/movie/now_playing`, `region=IT`), con ogni film **verificato** sulle sue date di uscita italiane (`/movie/{id}/release_dates`): resta solo se è uscito in sala in Italia (tipo 2 o 3) nelle ultime 8 settimane, e la scheda dice "Al cinema dal …" (richiesta del 2026-12-12).
   - **Di tendenza** questa settimana (`/trending/movie/week`), come classifica: i primi 10 con il numero grande accanto alla locandina.
   - **Nuovi in streaming in Italia** (richiesta del 2026-12-12), come riga di locandine: uscite digitali in Italia (tipo 4) degli ultimi 45 giorni che sono in abbonamento o gratis su una piattaforma italiana. TMDB non sa quando un film entra in un catalogo, quindi la data di uscita digitale è il segnale migliore; se sono meno di 6, si aggiungono i film usciti negli ultimi 4 mesi che sono già su una piattaforma.
 - **Le tue piattaforme** (richiesta del 2026-12-15, con login e piattaforme scelte; prende il posto di "Dalla tua watchlist, ora sulle tue piattaforme"): i film della watchlist e delle liste condivise, in elenchi compatti di al massimo 8, ognuno una volta sola. Date da Streaming Availability ([ADR-0006](adr/0006-date-piattaforme.md)).
-  - **Scadenze e novità**, in cima sopra "Ora al cinema", solo quando ce ne sono: prima i film che lasciano una delle tue piattaforme entro 30 giorni (etichetta ambra "Scade il 20 dic"), poi quelli arrivati negli ultimi 14 giorni (etichetta pistacchio "Nuovo dal 12 dic").
-  - **Sulle tue piattaforme**, dopo "Nuovi in streaming": gli altri film della watchlist in abbonamento su una tua piattaforma. Senza la chiave di Streaming Availability resta solo questa.
+  - **Scadenze e novità**, in cima, in una riga che scorre di lato, solo quando ce ne sono: prima i film che lasciano una delle tue piattaforme entro 30 giorni (etichetta ambra "Scade il 20 dic"), poi quelli arrivati negli ultimi 14 giorni (etichetta pistacchio "Nuovo dal 12 dic").
+  - **Sulle tue piattaforme**, subito dopo, come riga di locandine (2026-12-23): gli altri film della watchlist in abbonamento su una tua piattaforma. Senza la chiave di Streaming Availability resta solo questa.
 - **Cosa guardo stasera?** subito sotto l'intestazione.
-- **Sfoglia per genere:** i generi di TMDB, ognuno porta alla Ricerca con quel genere.
 - Le righe sono dell'Italia; la Home si costruisce a ogni visita (saluto, watchlist, piattaforme dell'utente), con le risposte di TMDB dalla cache del server.
 
 ### 2. Ricerca
@@ -70,6 +69,8 @@ TMDB non ha stati come AniList: la lista si compone di tre elenchi dell'account.
 - **Filtri della pagina** (facoltativi, combinabili): regista, attore o attrice, genere (con "Psicologico", che non è un genere di TMDB: cerca i film con le parole chiave "psychological thriller", "psychological drama" e "psychological horror", richiesta del 2026-12-12), decennio, **disponibile su** (una o più piattaforme, solo in abbonamento). Con i filtri la pagina usa `/discover/movie` con `region=IT` e `watch_region=IT`. La pagina mostra solo la barra di ricerca; i filtri stanno in un pannello "Filtri" chiuso, che si apre a richiesta o da solo se l'indirizzo ne usa già (richiesta del 2026-12-12).
 - **Regista e attore insieme:** "film di Sorrentino con Toni Servillo" = `with_crew` + `with_cast`. Poiché `with_crew` vale per ogni ruolo, il risultato si restringe ai film in cui la persona è regista, con i suoi crediti.
 - I filtri stanno nell'indirizzo, così la ricerca si condivide.
+
+- **Senza una ricerca** la pagina propone (2026-12-23): i film aperti di recente (solo in memoria, spariscono chiudendo l'app), quelli di tendenza e **Sfoglia per genere**, che prima era in Home.
 
 ### 3. Dettaglio del film (`/[lang]/movie/[id]`)
 
@@ -108,8 +109,8 @@ Il cuore del progetto.
 - Tre filtri: **Da vedere**, **Visti**, **Preferiti**.
 - Filtro per voto (`/it/list?rating=8`, da 8,0 a 8,5), come in Anime Tracker, raggiungibile dalle Statistiche.
 - **Filtro per piattaforma:** "Da vedere su Netflix", per scegliere dalla watchlist cosa si può vedere subito.
-- Ordine: aggiunti di recente, voto, anno, durata.
-- Azioni sulla card: voto, preferito, togli; card che escono dalla lista con focus e annuncio come in Anime Tracker.
+- Ordine: aggiunti di recente o dal più vecchio, i soli due che TMDB offre per questi elenchi (`sort_by=created_at`). Le schede dicono quanti film contengono.
+- Azioni sulla card: voto, preferito, togli (la ✕ compare con "Modifica", 2026-12-23); card che escono dalla lista con focus e annuncio come in Anime Tracker.
 - **Le tue liste** (richiesta del 2026-12-14): liste con un nome scelto dall'utente ("Halloween", "Da vedere con Julia"), salvate come liste v3 sul suo account TMDB, mai copiate qui. `/[lang]/lists` le elenca e ne crea di nuove; `/[lang]/lists/[id]` mostra i film, li toglie ed elimina la lista dopo una conferma nella pagina. Nella pagina del film ogni lista è un tasto premuto se il film c'è; le liste si creano solo da "Le tue liste" (scelta dell'utente, 2026-12-14). Solo film: le serie di una lista fatta su TMDB non compaiono.
 - **Liste condivise** (richiesta del 2026-12-15, M9): una lista "Da vedere" di due o più account TMDB, a cui si entra con un link d'invito. Le liste di TMDB non si possono modificare da un altro account, quindi queste stanno in un database Neon, con solo gli id dei film e degli account ([ADR-0005](adr/0005-liste-condivise.md)). Scheda "Condivise" in La mia lista, pagina della lista con "Aggiunto da", riquadro Invita e "Esci dalla lista"; sulla pagina del film un tasto per lista.
 
@@ -140,9 +141,9 @@ Calcolate dalla lista dei Visti.
 
 ### 9. Cosa guardo stasera?
 
-- Su telefono niente su e giù (richiesta del 2026-12-12): i generi stanno in un pannello chiuso che dice quanti ne hai scelti, i pulsanti "Proponi" e "Un film a caso" restano in vista sopra la barra in basso, l'invio porta dritto ai risultati e "Un altro" estrae di nuovo restando lì; un link riporta alle scelte.
+- Su telefono niente su e giù (richiesta del 2026-12-12): i generi stanno in un pannello chiuso che dice quanti ne hai scelti, tempo, generi, provenienza e il pulsante "Un film a caso" stanno nella prima schermata (2026-12-23), l'invio porta dritto ai risultati e "Un altro" estrae di nuovo restando lì; un link riporta alle scelte.
 - L'utente indica il tempo: 1 ora e mezza, 2 ore, 2 ore e mezza, serata intera (oltre 2 ore e mezza).
-- Propone **2–3 film dalla watchlist** che stanno nel tempo, ognuno con il motivo:
+- Propone **fino a sei film dalla watchlist** (due per motivo, ognuno una volta sola) che stanno nel tempo, ognuno con il motivo:
   1. **Sulle tue piattaforme, sta nel tempo:** "Incluso in Netflix, 1 ora e 52 minuti: sta nelle tue 2 ore".
   2. **Gratis o a noleggio, sta nel tempo:** "A noleggio su Apple TV, 1 ora e 40 minuti".
   3. **Nella lista da tanto:** la seconda riga dice "È nella tua watchlist da 5 mesi": TMDB v3 non dà la data (verificato in M2), quindi vale l'ordine di aggiunta: "tra i primi che hai messo in watchlist".

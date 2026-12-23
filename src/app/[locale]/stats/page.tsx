@@ -93,7 +93,7 @@ async function UserStatsView({ session, locale }: { session: Session; locale: Lo
         {numbers.map((item, index) => (
           <div key={item.label} className={`flex flex-col-reverse justify-end gap-0.5 ${index === 0 ? "col-span-2" : index === 1 ? "col-span-4" : "col-span-2 -mx-1.5 border-t border-border px-1.5 pt-4"}`}>
             <dt className="text-small text-ink-muted">{item.label}</dt>
-            <dd className={`font-display font-bold whitespace-nowrap ${index < 2 ? "text-[clamp(1.75rem,8.5vw,3rem)] leading-tight" : "text-h2"} ${item.label === t("average") ? "text-amber" : ""}`}>{item.value}</dd>
+            <dd className={`font-display font-bold whitespace-nowrap ${index < 2 ? "text-[clamp(1.25rem,7.4vw,3rem)] leading-tight" : "text-h2"} ${item.label === t("average") ? "text-amber" : ""}`}>{item.value}</dd>
           </div>
         ))}
       </dl>

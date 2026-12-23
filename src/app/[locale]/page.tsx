@@ -46,7 +46,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
 
   return (
     <div className="flex flex-col gap-8 max-sm:-mt-2 sm:gap-10">
-      <section className="flex max-w-3xl flex-col gap-3">
+      <section className="flex max-w-3xl flex-col gap-4">
         <h1 className="font-display text-h1 font-bold">
           <Greeting />
         </h1>
