@@ -1,6 +1,5 @@
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
-import { addWinter, ribbonBow, takeSnow, type SnowDepth } from "./lily-christmas";
 
 // A stargazer lily drawn with three.js, for the first opening of the app (first-visit-lily.tsx).
 // Everything is made here in code: no model or image files. Loaded only when the lily is shown.
@@ -312,53 +311,10 @@ function shapePetal(geometry: THREE.BufferGeometry, shape: PetalShape, bloom: nu
   geometry.computeBoundingSphere();
 }
 
-/** Pollen drifting up around the flower. */
-function addPollen(scene: THREE.Scene, keep: <T extends { dispose: () => void }>(thing: T) => T) {
-  const pollenCount = 90;
-  const pollenPositions = new Float32Array(pollenCount * 3);
-  for (let i = 0; i < pollenCount; i++) {
-    pollenPositions[i * 3] = (Math.random() - 0.5) * 5;
-    pollenPositions[i * 3 + 1] = (Math.random() - 0.5) * 5;
-    pollenPositions[i * 3 + 2] = (Math.random() - 0.5) * 3;
-  }
-  const pollenGeometry = keep(new THREE.BufferGeometry());
-  pollenGeometry.setAttribute("position", new THREE.BufferAttribute(pollenPositions, 3));
-  scene.add(
-    new THREE.Points(
-      pollenGeometry,
-      keep(
-        new THREE.PointsMaterial({
-          map: keep(dotTexture()),
-          color: 0xffc9a0,
-          size: 0.06,
-          transparent: true,
-          opacity: 0.6,
-          depthWrite: false,
-          blending: THREE.AdditiveBlending,
-        }),
-      ),
-    ),
-  );
-  return {
-    draw(seconds: number) {
-      if (!seconds) return;
-      for (let i = 0; i < pollenCount; i++) {
-        let y = pollenPositions[i * 3 + 1] + 0.004;
-        if (y > 2.5) y = -2.5;
-        pollenPositions[i * 3 + 1] = y;
-      }
-      pollenGeometry.getAttribute("position").needsUpdate = true;
-    },
-  };
-}
-
 export type LilyScene = { dispose: () => void };
 
-/**
- * Draws the lily on the canvas. With `motion` it opens and turns slowly; without, it is drawn once, open.
- * With `christmas` it stands in the snow, with a ribbon on the stem (lily-christmas.ts).
- */
-export function mountLily(canvas: HTMLCanvasElement, { motion, christmas = false }: { motion: boolean; christmas?: boolean }): LilyScene {
+/** Draws the lily on the canvas. With `motion` it opens and turns slowly; without, it is drawn once, open. */
+export function mountLily(canvas: HTMLCanvasElement, { motion }: { motion: boolean }): LilyScene {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -386,7 +342,7 @@ export function mountLily(canvas: HTMLCanvasElement, { motion, christmas = false
   const target = new THREE.Vector3(0, 0.2, 0);
 
   scene.add(new THREE.HemisphereLight(0xfff0f5, 0x2a1020, 0.35));
-  const key = new THREE.DirectionalLight(christmas ? 0xf4f3ff : 0xfff3e6, 2);
+  const key = new THREE.DirectionalLight(0xfff3e6, 2);
   key.position.set(2, 4.5, 3);
   key.castShadow = true;
   key.shadow.mapSize.set(1024, 1024);
@@ -394,13 +350,8 @@ export function mountLily(canvas: HTMLCanvasElement, { motion, christmas = false
   key.shadow.bias = -0.0004;
   key.shadow.normalBias = 0.02;
   Object.assign(key.shadow.camera, { left: -2, right: 2, top: 2, bottom: -2, near: 1, far: 12 });
-  // At Christmas the flower also casts its shadow on the snow below.
-  if (christmas) {
-    Object.assign(key.shadow.camera, { left: -3, right: 3, top: 2.5, bottom: -4.5, far: 16 });
-    key.shadow.mapSize.set(2048, 2048);
-  }
   scene.add(key);
-  const rim = new THREE.DirectionalLight(christmas ? 0x8fb4ff : 0xf07aa8, christmas ? 2.4 : 1.6);
+  const rim = new THREE.DirectionalLight(0xf07aa8, 1.6);
   rim.position.set(-3, 1.5, -3);
   scene.add(rim);
 
@@ -425,8 +376,6 @@ export function mountLily(canvas: HTMLCanvasElement, { motion, christmas = false
       sheenColor: new THREE.Color(0xffe3ee),
     }),
   );
-  const snowDepth: SnowDepth = { value: 0 };
-  if (christmas) takeSnow(petalMaterial, snowDepth, 1);
   const petals: { geometry: THREE.BufferGeometry; shape: PetalShape }[] = [];
   const random = randomFrom(3);
   for (let n = 0; n < 6; n++) {
@@ -517,24 +466,42 @@ export function mountLily(canvas: HTMLCanvasElement, { motion, christmas = false
   plant.add(stem);
   const leafGeometry = keep(petalGeometry());
   shapePetal(leafGeometry, { length: 1.5, width: 0.12, baseAngle: 1.1, tipAngle: -0.2, cup: 0.6, phase: 1, twist: 0.4 }, 1);
-  const leafMaterial = keep(new THREE.MeshStandardMaterial({ map: keep(leafTexture()), roughness: 0.6, side: THREE.DoubleSide }));
-  if (christmas) takeSnow(leafMaterial, snowDepth, 1.1);
-  const leaf = new THREE.Mesh(leafGeometry, leafMaterial);
+  const leaf = new THREE.Mesh(
+    leafGeometry,
+    keep(new THREE.MeshStandardMaterial({ map: keep(leafTexture()), roughness: 0.6, side: THREE.DoubleSide })),
+  );
   leaf.position.copy(stemCurve.getPoint(0.42));
   leaf.rotation.y = 2.4;
   leaf.scale.setScalar(0.8);
   leaf.castShadow = true;
   plant.add(leaf);
 
-  // In the air: snow at Christmas, otherwise pollen drifting up in the light.
-  const winter = christmas ? addWinter(scene, random, keep) : undefined;
-  const air = winter ?? addPollen(scene, keep);
-  if (christmas) {
-    const bow = ribbonBow(keep);
-    bow.position.copy(stemCurve.getPoint(0.5));
-    bow.position.z += 0.06;
-    plant.add(bow);
+  // Pollen drifting up in the light.
+  const pollenCount = 90;
+  const pollenPositions = new Float32Array(pollenCount * 3);
+  for (let i = 0; i < pollenCount; i++) {
+    pollenPositions[i * 3] = (Math.random() - 0.5) * 5;
+    pollenPositions[i * 3 + 1] = (Math.random() - 0.5) * 5;
+    pollenPositions[i * 3 + 2] = (Math.random() - 0.5) * 3;
   }
+  const pollenGeometry = keep(new THREE.BufferGeometry());
+  pollenGeometry.setAttribute("position", new THREE.BufferAttribute(pollenPositions, 3));
+  scene.add(
+    new THREE.Points(
+      pollenGeometry,
+      keep(
+        new THREE.PointsMaterial({
+          map: keep(dotTexture()),
+          color: 0xffc9a0,
+          size: 0.06,
+          transparent: true,
+          opacity: 0.6,
+          depthWrite: false,
+          blending: THREE.AdditiveBlending,
+        }),
+      ),
+    ),
+  );
 
   function setBloom(bloom: number) {
     for (const petal of petals) shapePetal(petal.geometry, petal.shape, bloom);
@@ -555,7 +522,6 @@ export function mountLily(canvas: HTMLCanvasElement, { motion, christmas = false
     camera.position.set(0, distance * 0.32, distance);
     camera.lookAt(target);
     camera.updateProjectionMatrix();
-    winter?.fit(camera);
   }
 
   let lastBloom = -1;
@@ -567,9 +533,14 @@ export function mountLily(canvas: HTMLCanvasElement, { motion, christmas = false
     lastBloom = bloom;
     plant.rotation.y = motion ? seconds * 0.28 : 0.6;
     plant.position.y = motion ? Math.sin(seconds * 0.9) * 0.04 : 0;
-    // The snow settles little by little once the flower is open.
-    if (christmas) snowDepth.value = motion ? Math.min(1, Math.max(0, (seconds - 2.5) / 9)) : 1;
-    air.draw(seconds);
+    if (motion) {
+      for (let i = 0; i < pollenCount; i++) {
+        let y = pollenPositions[i * 3 + 1] + 0.004;
+        if (y > 2.5) y = -2.5;
+        pollenPositions[i * 3 + 1] = y;
+      }
+      pollenGeometry.getAttribute("position").needsUpdate = true;
+    }
     renderer.render(scene, camera);
   }
 
