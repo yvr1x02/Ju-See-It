@@ -3,11 +3,11 @@ import { inRatingBucket, isRating, parseListQuery, ratingValues } from "./list";
 
 describe("parseListQuery", () => {
   it("defaults to the watchlist, first page", () => {
-    expect(parseListQuery({})).toEqual({ tab: "watchlist", rating: null, page: 1 });
+    expect(parseListQuery({})).toEqual({ tab: "watchlist", rating: null, sort: "newest", page: 1 });
   });
 
   it("reads tab, rating and page", () => {
-    expect(parseListQuery({ tab: "rated", rating: "8", page: "3" })).toEqual({ tab: "rated", rating: 8, page: 3 });
+    expect(parseListQuery({ tab: "rated", rating: "8", page: "3" })).toEqual({ tab: "rated", rating: 8, sort: "newest", page: 3 });
   });
 
   it("keeps the rating only on the watched films and only from 1 to 10", () => {
@@ -16,8 +16,13 @@ describe("parseListQuery", () => {
     expect(parseListQuery({ tab: "rated", rating: "7.5" }).rating).toBeNull();
   });
 
+  it("reads the order, newest first unless asked", () => {
+    expect(parseListQuery({ sort: "oldest" }).sort).toBe("oldest");
+    expect(parseListQuery({ sort: "title" }).sort).toBe("newest");
+  });
+
   it("ignores unknown tabs and bad pages", () => {
-    expect(parseListQuery({ tab: "other", page: "-2" })).toEqual({ tab: "watchlist", rating: null, page: 1 });
+    expect(parseListQuery({ tab: "other", page: "-2" })).toEqual({ tab: "watchlist", rating: null, sort: "newest", page: 1 });
     expect(parseListQuery({ page: "abc" }).page).toBe(1);
   });
 });

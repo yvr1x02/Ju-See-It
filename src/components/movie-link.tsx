@@ -91,7 +91,8 @@ function QuickActions({ movie, onClosed }: { movie: LinkedMovie; onClosed: () =>
   const pathname = usePathname();
   const router = useRouter();
   const dialogRef = useRef<HTMLDialogElement>(null);
-  const openedAt = useRef(0);
+  // A press that began on the sheet: the finger that opened it, lifting off, must not click what is under it.
+  const pressed = useRef(false);
   const changed = useRef(false);
   const [loaded, setLoaded] = useState<Loaded>({ kind: "loading" });
   const titleId = `quick-actions-${movie.id}`;
@@ -99,7 +100,6 @@ function QuickActions({ movie, onClosed }: { movie: LinkedMovie; onClosed: () =>
   const login = `/api/auth/login?${new URLSearchParams({ locale, next: `/${locale}${pathname === "/" ? "" : pathname}` })}`;
 
   useEffect(() => {
-    openedAt.current = performance.now();
     dialogRef.current?.showModal();
     let stale = false;
     fetchMovieStates(movie.id)
@@ -125,9 +125,18 @@ function QuickActions({ movie, onClosed }: { movie: LinkedMovie; onClosed: () =>
         if (changed.current) router.refresh();
         onClosed();
       }}
-      // A tap outside the sheet closes it; not the finger that has just opened it, lifting off.
+      onPointerDownCapture={() => {
+        pressed.current = true;
+      }}
+      // `detail` is 0 for a click made with the keyboard or a screen reader.
+      onClickCapture={(event) => {
+        if (pressed.current || event.detail === 0) return;
+        event.preventDefault();
+        event.stopPropagation();
+      }}
+      // A tap outside the sheet closes it.
       onClick={(event) => {
-        if (event.target === event.currentTarget && performance.now() - openedAt.current > 400) close();
+        if (event.target === event.currentTarget) close();
       }}
       className="mx-auto mt-auto mb-0 w-full max-w-lg rounded-t-card border border-b-0 border-border bg-surface p-0 text-ink backdrop:bg-black/70 backdrop:backdrop-blur-sm sm:mb-auto sm:rounded-card sm:border-b motion-safe:transition-transform motion-safe:duration-200 motion-safe:starting:translate-y-8"
     >

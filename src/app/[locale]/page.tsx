@@ -13,7 +13,6 @@ import type { Locale } from "@/lib/locales";
 import { getPreferences } from "@/lib/preferences-server";
 import { getSession } from "@/lib/session-server";
 import { getNewOnStreaming, getNowPlaying, getTrending, type CinemaMovie, type FeaturedMovie } from "@/lib/tmdb/discovery";
-import { getMovieGenres } from "@/lib/tmdb/genres";
 import { tmdbImage } from "@/lib/tmdb/images";
 import { getCountries } from "@/lib/tmdb/providers";
 import type { MovieSummary } from "@/lib/tmdb/types";
@@ -36,23 +35,22 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
   const session = await getSession();
   const t = await getTranslations("Home");
 
-  const [nowPlaying, trending, streaming, genres, countries] = await Promise.all([
+  const [nowPlaying, trending, streaming, countries] = await Promise.all([
     settle(getNowPlaying(region, locale)),
     settle(getTrending(locale)),
     settle(getNewOnStreaming(region, locale)),
-    settle(getMovieGenres(locale)),
     getCountries(locale).catch(() => []),
   ]);
   const country = countries.find((candidate) => candidate.code === region)?.name ?? region;
   const featured = nowPlaying.ok ? nowPlaying.value.featured : null;
 
   return (
-    <div className="flex flex-col gap-10">
-      <section className="flex max-w-3xl flex-col gap-3">
+    <div className="flex flex-col gap-8 max-sm:-mt-2 sm:gap-10">
+      <section className="flex max-w-3xl flex-col gap-4">
         <h1 className="font-display text-h1 font-bold">
           <Greeting />
         </h1>
-        {/* On the phone the two buttons are one under the other, the same width; side by side from sm. */}
+        {/* One action: the releases are in the navigation (2026-12-23). */}
         <div className="grid gap-3 sm:flex sm:flex-wrap">
           <Link href="/tonight" className="btn btn-primary">
             <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
@@ -60,21 +58,15 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
             </svg>
             {t("tonightCta")}
           </Link>
-          <Link href="/releases" className="btn btn-outline">
-            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-              <rect x="3.5" y="5" width="17" height="15.5" rx="2" />
-              <path d="M3.5 10h17M8 3v4M16 3v4" />
-            </svg>
-            {t("releasesCta")}
-          </Link>
         </div>
       </section>
 
       {/* What leaves the user's platforms soon or just arrived (ADR-0006), first, only when there is some
-          (2026-12-15). Streamed in, so it never holds the Home back. */}
+          (2026-12-15), then the rest of what their lists have there (2026-12-23). Streamed in, so it never holds the Home back. */}
       {session && platforms.length ? (
         <Suspense fallback={null}>
           <MyPlatforms session={session} locale={locale} region={region} platforms={platforms} part="news" />
+          <MyPlatforms session={session} locale={locale} region={region} platforms={platforms} part="rest" />
         </Suspense>
       ) : null}
 
@@ -116,42 +108,13 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
         {!streaming.ok ? (
           <TmdbProblem error={streaming.error} />
         ) : streaming.value.length ? (
-          <MovieRow label={t("newOnStreaming", { country })}>
+          <MovieRow compact label={t("newOnStreaming", { country })}>
             {streaming.value.slice(0, 20).map((movie) => (
-              <MovieCard key={movie.id} movie={movie} />
+              <MovieCard key={movie.id} movie={movie} compact />
             ))}
           </MovieRow>
         ) : (
           <p className="text-ink-muted">{t("noneNewOnStreaming")}</p>
-        )}
-      </section>
-
-      {/* The rest of what the user's lists have on their platforms, after the news (2026-12-15). */}
-      {session && platforms.length ? (
-        <Suspense fallback={null}>
-          <MyPlatforms session={session} locale={locale} region={region} platforms={platforms} part="rest" />
-        </Suspense>
-      ) : null}
-
-      <section aria-labelledby="genres-title" className="flex flex-col gap-4">
-        <h2 id="genres-title" className="font-display text-h2 font-semibold">
-          {t("genresTitle")}
-        </h2>
-        {genres.ok ? (
-          <ul className="flex flex-wrap gap-2">
-            {genres.value.map((genre) => (
-              <li key={genre.id}>
-                <Link
-                  href={`/search?genre=${genre.id}`}
-                  className="chip"
-                >
-                  {genre.name}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <TmdbProblem error={genres.error} />
         )}
       </section>
     </div>
@@ -162,30 +125,29 @@ async function Featured({ movie }: { movie: FeaturedMovie & CinemaMovie }) {
   const t = await getTranslations("Home");
   const backdrop = tmdbImage(movie.backdropPath, "w1280");
   return (
-    <section aria-labelledby="featured-title" className="relative isolate flex min-h-80 flex-col justify-end overflow-hidden rounded-card border border-border bg-surface sm:min-h-96">
+    <section aria-labelledby="featured-title" className="relative isolate flex min-h-44 flex-col justify-end overflow-hidden rounded-card border border-border bg-surface sm:min-h-96">
       {backdrop ? (
         <FadeImage src={backdrop} alt="" fill unoptimized priority sizes="100vw" className="-z-10 object-cover opacity-90" />
       ) : (
         <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-br from-plum via-crimson to-rust opacity-60" />
       )}
       {/* The poster beside the title: the wide image alone doesn't say which film it is (2026-12-15). */}
-      <div className="flex items-end gap-4 bg-gradient-to-t from-bg via-bg/85 to-transparent p-6 pt-24 sm:gap-6 sm:p-10 sm:pt-32">
-        <span className="w-24 shrink-0 shadow-lg shadow-black/40 sm:w-40">
+      <div className="flex items-end gap-4 bg-gradient-to-t from-bg via-bg/85 to-transparent p-3.5 pt-14 sm:gap-6 sm:p-10 sm:pt-32">
+        <span className="w-18 shrink-0 shadow-lg shadow-black/40 sm:w-40">
           <Poster path={movie.posterPath} size="w342" alt="" priority />
         </span>
-        <div className="flex min-w-0 flex-col gap-3">
+        <div className="flex min-w-0 flex-col gap-1 sm:gap-3">
           <p className="text-small font-semibold text-ink-muted">{t("featured")}</p>
           <h3 id="featured-title" className="font-display text-h2 font-bold">
-            {movie.title}
+            {/* The whole card is the link. */}
+            <Link href={`/movie/${movie.id}`} className="text-ink no-underline after:absolute after:inset-0 after:rounded-card">
+              {movie.title}
+            </Link>
           </h3>
-          {movie.overview ? <p className="line-clamp-3 max-w-2xl text-ink">{movie.overview}</p> : null}
-          <Link
-            href={`/movie/${movie.id}`}
-            aria-label={`${t("featuredCta")}: ${movie.title}`}
-            className="btn btn-outline self-start bg-bg/40 backdrop-blur-sm"
-          >
+          {movie.overview ? <p className="line-clamp-2 max-w-2xl text-ink max-sm:text-small sm:line-clamp-3">{movie.overview}</p> : null}
+          <span aria-hidden="true" className="btn btn-outline hidden self-start bg-bg/40 backdrop-blur-sm sm:inline-flex">
             {t("featuredCta")}
-          </Link>
+          </span>
         </div>
       </div>
     </section>
@@ -200,9 +162,9 @@ async function CinemaRow({ movies, label }: { movies: CinemaMovie[]; label: stri
   // Dates without a time: shown as the calendar day TMDB gives, whatever the time zone.
   const day = (date: string) => format.dateTime(new Date(`${date}T00:00:00Z`), { day: "numeric", month: "short", timeZone: "UTC" });
   return (
-    <MovieRow label={label}>
+    <MovieRow compact label={label}>
       {movies.slice(0, 20).map((movie) => (
-        <MovieCard key={movie.id} movie={movie} note={t("inCinemasSince", { date: day(movie.inCinemasSince) })} />
+        <MovieCard key={movie.id} movie={movie} compact note={t("inCinemasSince", { date: day(movie.inCinemasSince) })} />
       ))}
     </MovieRow>
   );
@@ -218,16 +180,17 @@ function Ranking({ movies, label }: { movies: MovieSummary[]; label: string }) {
       {movies.map((movie, index) => (
         <li key={movie.id}>
           {/* The list itself says the position to screen readers; the big number is only drawn. */}
-          <MovieLink movie={{ id: movie.id, title: movie.title, posterPath: movie.posterPath, releaseDate: movie.releaseDate }} className="group flex items-start gap-1 text-ink no-underline">
+          <MovieLink movie={{ id: movie.id, title: movie.title, posterPath: movie.posterPath, releaseDate: movie.releaseDate }} className="group relative flex items-end gap-0.5 text-ink no-underline sm:items-start sm:gap-1">
             <span
               aria-hidden="true"
-              className="font-display text-[4.5rem] font-bold leading-none text-transparent [-webkit-text-stroke:2px_var(--color-fuchsia)] sm:text-[6rem]"
+              className="font-display text-[4.75rem] font-bold leading-none text-transparent [-webkit-text-stroke:2px_var(--color-fuchsia)] sm:text-[6rem]"
             >
               {index + 1}
             </span>
-            <span className="flex w-28 flex-col gap-2 sm:w-36">
+            <span className="flex w-25 flex-col gap-2 sm:w-36">
               <Poster path={movie.posterPath} size="w342" alt="" className="transition-transform group-hover:-translate-y-1 motion-reduce:transition-none motion-reduce:group-hover:translate-y-0" />
-              <span className="line-clamp-2 text-small font-semibold leading-snug group-hover:underline">{movie.title}</span>
+              {/* On the phone the poster is enough: the title is drawn only when there is no poster. */}
+              <span className={`line-clamp-2 text-small font-semibold leading-snug group-hover:underline ${movie.posterPath ? "max-sm:sr-only" : ""}`}>{movie.title}</span>
             </span>
           </MovieLink>
         </li>

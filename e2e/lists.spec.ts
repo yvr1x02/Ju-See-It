@@ -26,6 +26,7 @@ test("create a list, fill it from a film's page, empty it and delete it", async 
   await expect(page.getByText("Questa lista è vuota.")).toBeVisible();
 
   await page.goto("/it/movie/101");
+  await page.getByRole("button", { name: "Liste", exact: true }).click();
   const lists = page.getByRole("region", { name: "Le tue liste" });
   const toggle = lists.getByRole("button", { name: "Da vedere con Julia" });
   await expect(toggle).toHaveAttribute("aria-pressed", "false");
@@ -52,6 +53,7 @@ test("create a list, fill it from a film's page, empty it and delete it", async 
 test("lists are made only on Le tue liste, not on the film's page", async ({ page }) => {
   await login(page);
   await page.goto("/it/movie/102");
+  await page.getByRole("button", { name: "Liste", exact: true }).click();
   const lists = page.getByRole("region", { name: "Le tue liste" });
   await expect(lists.getByRole("button", { name: "Halloween" })).toBeVisible();
   await expect(lists.getByLabel("Nome della nuova lista")).toHaveCount(0);
@@ -71,6 +73,7 @@ test.describe("on the phone", () => {
     await login(page);
     for (const path of ["/it/lists", "/it/movie/103"]) {
       await page.goto(path);
+      if (path.includes("movie")) await page.getByRole("button", { name: "Liste", exact: true }).click();
       await expect(page.getByRole("link", { name: /Halloween/ }).or(page.getByRole("button", { name: "Halloween" }))).toBeVisible();
       const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
       expect(results.violations, path).toEqual([]);

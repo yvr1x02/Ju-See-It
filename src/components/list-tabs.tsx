@@ -4,7 +4,7 @@ import { listTabs, type ListTab } from "@/lib/list";
 import { SharedNewsMark } from "./shared-news";
 
 /** The chips at the top of "La mia lista": the three TMDB lists, the user's own lists, the shared ones. */
-export async function ListTabs({ current }: { current: ListTab | "lists" | "shared" }) {
+export async function ListTabs({ current, counts }: { current: ListTab | "lists" | "shared"; counts?: Partial<Record<ListTab, number>> }) {
   const t = await getTranslations("List");
   const lists = await getTranslations("Lists");
   const shared = await getTranslations("Shared");
@@ -14,6 +14,7 @@ export async function ListTabs({ current }: { current: ListTab | "lists" | "shar
       {listTabs.map((tab) => (
         <Link key={tab} href={`/list?tab=${tab}`} aria-current={tab === current ? "page" : undefined} className="chip shrink-0">
           {t(`tab.${tab}`)}
+          {counts?.[tab] !== undefined ? <span className={`font-normal ${tab === current ? "" : "text-ink-muted"}`}>{counts[tab]}</span> : null}
         </Link>
       ))}
       <Link href="/lists" aria-current={current === "lists" ? "page" : undefined} className="chip shrink-0">

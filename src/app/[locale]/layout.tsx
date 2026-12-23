@@ -1,12 +1,12 @@
 import type { Metadata, Viewport } from "next";
 import { Fraunces, Inter } from "next/font/google";
-import Image from "next/image";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { AccountMenu } from "@/components/account-menu";
 import { BottomNav, HeaderNav } from "@/components/site-nav";
+import { SiteHeader } from "@/components/site-header";
 import { BackToTop } from "@/components/back-to-top";
 import { NavigationFeedback } from "@/components/navigation-feedback";
 import { ResumePosition } from "@/components/resume-position";
@@ -15,7 +15,6 @@ import { QueryProvider } from "@/components/query-provider";
 import { QuickSearch } from "@/components/quick-search";
 import { FirstVisitLily } from "@/components/first-visit-lily";
 import { Splash } from "@/components/splash";
-import { Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import "../globals.css";
 
@@ -76,27 +75,15 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
           >
             {t("skipToContent")}
           </a>
-          <header className="border-b border-border">
-            <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-4 py-2 sm:gap-3 sm:px-8 sm:py-3">
-              <Link
-                href="/"
-                aria-label={t("home")}
-                className="flex min-h-11 items-center rounded-control no-underline"
-              >
-                {/* The user's own logo, for personal use (2026-12-14). The link's name is "Home"; the image is decoration. */}
-                <Image src="/logo.png" alt="" width={417} height={120} priority className="h-10 w-auto sm:h-11" />
-              </Link>
-              <div className="flex items-center gap-1 sm:gap-2">
-                <QuickSearch />
-                <HeaderNav />
-                {/* On the phone the header keeps only the search: language and login are in Preferences. */}
-                <div className="hidden items-center gap-2 sm:flex">
-                  <LanguageSwitcher />
-                  <AccountMenu />
-                </div>
-              </div>
+          <SiteHeader>
+            <QuickSearch />
+            <HeaderNav />
+            {/* On the phone the header keeps only the search: language and login are in Preferences. */}
+            <div className="hidden items-center gap-2 sm:flex">
+              <LanguageSwitcher />
+              <AccountMenu />
             </div>
-          </header>
+          </SiteHeader>
           <main id="content" tabIndex={-1} className="mx-auto w-full max-w-7xl flex-1 px-5 pt-8 pb-10 outline-none sm:px-8 sm:pt-10">
             {children}
           </main>

@@ -22,7 +22,6 @@
       "plain": "{part, select, morning {Buenos días} afternoon {Buenas tardes} evening {Buenas noches} other {Hola}}",
       "withName": "{part, select, morning {Buenos días} afternoon {Buenas tardes} evening {Buenas noches} other {Hola}}, {name}"
     },
-    "genresTitle": "Explorar por género",
     "nowPlaying": "Ahora en cines en {country}",
     "trending": "Tendencia esta semana",
     "noneNowPlaying": "No hay películas en cines ahora mismo.",
@@ -36,12 +35,12 @@
     "newOnStreaming": "Novedades en streaming en {country}",
     "noneNewOnStreaming": "Ahora mismo no hay novedades en streaming.",
     "inCinemasSince": "En cines desde el {date}",
-    "releasesCta": "Calendario de estrenos",
     "leavingOn": "Se va el {date}",
     "leavingSoon": "Se va pronto",
     "arrivedOn": "Nuevo desde el {date}",
     "myPlatformsTitle": "En tus plataformas",
-    "platformNewsTitle": "Se van y llegan"
+    "platformNewsTitle": "Se van y llegan",
+    "seeAll": "Todas"
   },
   "NotFound": {
     "title": "Página no encontrada",
@@ -84,7 +83,8 @@
     "streamingSummary": "{kind, select, subscription {En suscripción en {names}} free {Gratis en {names}} rent {En alquiler en {names}} other {En compra en {names}}}",
     "asSelf": "{gender, select, female {Como ella misma} male {Como él mismo} other {Como sí mismo/a}}",
     "imagesOf": "Ampliar las imágenes de {title}",
-    "backdropOf": "Imagen de {title}"
+    "backdropOf": "Imagen de {title}",
+    "endsAtShort": "termina a las {time}{tomorrow, select, yes { (mañana)} other {}}"
   },
   "ImageViewer": {
     "close": "Cerrar",
@@ -143,7 +143,8 @@
     "movie": "Película",
     "person": "Persona",
     "allResults": "Todos los resultados de «{query}»",
-    "recent": "Abiertos recientemente"
+    "recent": "Abiertos recientemente",
+    "browse": "Explorar por género y filtrar"
   },
   "WhereToWatch": {
     "title": "Dónde verla en {country}",
@@ -175,7 +176,6 @@
     "submit": "Buscar",
     "reset": "Borrar",
     "results": "Resultados",
-    "start": "Escribe un título o un nombre, o usa los filtros.",
     "titleCount": "{count, plural, one {# resultado de «{query}»} other {# resultados de «{query}»}}",
     "noResults": "Ningún resultado de «{query}».",
     "movies": "Películas",
@@ -186,7 +186,10 @@
     "filtersWithPeople": "{count, plural, =0 {Ninguna película} one {# película} other {# películas}}{hasDirector, select, yes { dirigidas por {director}} other {}}{hasActor, select, yes { con {actor}} other {}}.",
     "filtersActive": "{count, plural, one {# activo} other {# activos}}",
     "applyFilters": "Aplicar filtros",
-    "psychological": "Psicológico"
+    "psychological": "Psicológico",
+    "genresTitle": "Explorar por género",
+    "recent": "Abiertos recientemente",
+    "trending": "Tendencia esta semana"
   },
   "Settings": {
     "title": "Preferencias",
@@ -255,7 +258,13 @@
     },
     "errorLogin": "Vuelve a entrar para editar la lista.",
     "errorAction": "El cambio no ha funcionado. Inténtalo de nuevo.",
-    "statsCta": "Tus estadísticas"
+    "statsCta": "Tus estadísticas",
+    "edit": "Editar",
+    "editDone": "Listo",
+    "sort": {
+      "newest": "Añadidas hace poco",
+      "oldest": "Añadidas primero"
+    }
   },
   "MovieActions": {
     "loginPrompt": "<link>Entra con TMDB</link> para añadirla a tu lista o valorarla.",
@@ -276,7 +285,9 @@
     "unrated": "Valoración quitada.",
     "errorLogin": "Tu acceso a TMDB ha caducado: vuelve a entrar.",
     "errorRateLimit": "TMDB está recibiendo demasiadas solicitudes: inténtalo de nuevo en un momento.",
-    "errorAction": "El cambio no ha funcionado. Inténtalo de nuevo."
+    "errorAction": "El cambio no ha funcionado. Inténtalo de nuevo.",
+    "seen": "Vista",
+    "lists": "Listas"
   },
   "QuickActions": {
     "close": "Cerrar",
@@ -332,7 +343,14 @@
     "noCommonPlatforms": "No tenéis plataformas en común.",
     "randomFromShared": "{count, plural, one {La única película adecuada de «{list}».} other {Elegida entre # películas adecuadas de «{list}».}}",
     "randomNoneShared": "Ninguna película adecuada en la lista compartida. Prueba con menos filtros.",
-    "noneShared": "Nada de la lista compartida cabe en {time, select, long {toda la noche} 90 {hora y media} 120 {2 horas} other {2 horas y media}} con estos filtros."
+    "noneShared": "Nada de la lista compartida cabe en {time, select, long {toda la noche} 90 {hora y media} 120 {2 horas} other {2 horas y media}} con estos filtros.",
+    "timeShort": {
+      "90": "1 h 30",
+      "120": "2 h",
+      "150": "2 h 30",
+      "long": "Noche"
+    },
+    "reasonShort": "{kind, select, mine {{platform}, } free {Gratis en {platform}, } rent {Alquiler en {platform}, } other {}}{duration}"
   },
   "Releases": {
     "title": "Estrenos en Italia",
@@ -374,7 +392,8 @@
     "films": "{count, plural, one {# película} other {# películas}}",
     "platforms": "Tu lista por ver por plataforma",
     "noPlatforms": "Ninguna película de la lista está en suscripción en Italia.",
-    "yours": "{name} (tuya)"
+    "yours": "{name} (tuya)",
+    "back": "Volver a Mi lista"
   },
   "Lists": {
     "tab": "Tus listas",

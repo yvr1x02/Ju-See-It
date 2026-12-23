@@ -9,7 +9,7 @@ import { loadTogether, type Together } from "@/lib/db/together";
 import { getPreferences } from "@/lib/preferences-server";
 import type { Session } from "@/lib/session";
 import { getSession } from "@/lib/session-server";
-import { addSeen, drawPool, drawSources, eligible, newSeed, parseTonightQuery, pickRandom, suggest, timeChoices, type Reason, type TonightQuery } from "@/lib/tonight";
+import { addSeen, drawPool, drawSources, eligible, newSeed, parseTonightQuery, pickRandom, suggestTwice, timeChoices, type Reason, type TonightQuery } from "@/lib/tonight";
 import { getDemoList, getListPage } from "@/lib/tmdb/account";
 import { getMovieGenres } from "@/lib/tmdb/genres";
 import { getPlatforms } from "@/lib/tmdb/providers";
@@ -75,7 +75,7 @@ export default async function TonightPage({ params, searchParams }: PageProps<"/
     );
   }
 
-  const suggestions = suggest(candidates, query, platforms);
+  const suggestions = suggestTwice(candidates, query, platforms);
   let draw: Draw | null = null;
   if (query.seed !== null) {
     const fromList = eligible(candidates, query, platforms).map((candidate) => candidate.movie);
@@ -112,9 +112,10 @@ export default async function TonightPage({ params, searchParams }: PageProps<"/
   const longer = timeChoices[timeChoices.indexOf(query.time) + 1];
 
   return (
-    <div className="flex flex-col gap-8">
-      <div className="flex max-w-3xl flex-col gap-3">
-        <h1 className="font-display text-h1 font-bold">{t("title")}</h1>
+    <div className="flex flex-col gap-7 max-sm:-mt-4 sm:gap-8">
+      {/* On the phone the title is in the header (site-header.tsx). */}
+      <div className="flex max-w-3xl flex-col gap-3 max-sm:contents">
+        <h1 className="font-display text-h1 font-bold max-sm:sr-only">{t("title")}</h1>
         {source.demo ? (
           <p className="rounded-card border border-pistachio bg-surface p-4 text-small">
             {t.rich("demoNotice", { link: (chunks) => <a href={`/api/auth/login?${new URLSearchParams({ locale, next: `/${locale}/tonight` })}`}>{chunks}</a> })}
@@ -128,55 +129,69 @@ export default async function TonightPage({ params, searchParams }: PageProps<"/
         id="choices"
         key={JSON.stringify({ ...query, seed: null, round: 0, seen: null })}
         action="#results"
-        className="flex scroll-mt-4 flex-col gap-5 rounded-card border border-border bg-surface p-4 sm:p-5"
+        className="flex scroll-mt-4 flex-col gap-3 sm:gap-5"
       >
-        <fieldset className="flex flex-col gap-2">
+        <fieldset className="flex flex-col gap-2 sm:max-w-xl">
           <legend className="mb-2 font-semibold">{t("timeLegend")}</legend>
-          <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+          {/* One bar with the four choices: the short text is drawn, the full one is read. */}
+          <div className="grid grid-cols-4 overflow-hidden rounded-control border border-border-strong">
             {timeChoices.map((choice) => (
-              <label key={choice} className="chip">
-                <input type="radio" name="time" value={choice} defaultChecked={choice === query.time} className="size-4 accent-[#b7c46a]" />
-                {t(`time.${choice}`)}
+              <label
+                key={choice}
+                className="relative flex min-h-12 cursor-pointer items-center justify-center px-1 text-center text-small leading-tight font-semibold not-first:border-l not-first:border-border hover:bg-raised has-checked:bg-plum has-[:focus-visible]:outline-3 has-[:focus-visible]:-outline-offset-3 has-[:focus-visible]:outline-pistachio"
+              >
+                <input type="radio" name="time" value={choice} defaultChecked={choice === query.time} className="absolute inset-0 cursor-pointer opacity-0" />
+                <span className="sr-only">{t(`time.${choice}`)}</span>
+                <span aria-hidden="true">{t(`timeShort.${choice}`)}</span>
               </label>
             ))}
           </div>
         </fieldset>
-        {genres.length ? (
-          // Genres fold away like the search filters: the time and the buttons stay in view.
-          <details open={chosenGenres > 0} className="group rounded-control border border-border">
-            <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 px-4 font-semibold [&::-webkit-details-marker]:hidden">
-              <span aria-hidden="true" className="inline-block transition-transform group-open:rotate-90">
-                ›
-              </span>
-              {t("genresLegend")}
-              <span className="font-normal text-pistachio">({chosenGenres ? t("genresChosen", { count: chosenGenres }) : t("genresAll")})</span>
-            </summary>
-            <fieldset className="flex flex-col gap-2 border-t border-border p-4">
-              <legend className="sr-only">{t("genresLegend")}</legend>
-              <div className="flex flex-wrap gap-2">
-                {genreChoices.map((choice) => (
-                  <label key={choice.value} className="chip">
-                    <input type="checkbox" name="genre" value={choice.value} defaultChecked={choice.checked} className="size-4 accent-[#b7c46a]" />
-                    {choice.name}
-                  </label>
+        <div className="grid grid-cols-2 gap-2.5 sm:max-w-xl">
+          {genres.length ? (
+            // Genres fold away like the search filters; open, they take the full width.
+            <details open={chosenGenres > 0} className="group rounded-control border border-border-strong open:col-span-2">
+              <summary className="flex min-h-15 cursor-pointer list-none items-center justify-between gap-2 px-3 [&::-webkit-details-marker]:hidden">
+                <span className="flex min-w-0 flex-col">
+                  <span className="text-xs leading-4 text-ink-muted">{t("genresLegend")}</span>
+                  <span className="text-small font-semibold first-letter:uppercase">{chosenGenres ? t("genresChosen", { count: chosenGenres }) : t("genresAll")}</span>
+                </span>
+                <Chevron className="transition-transform group-open:rotate-180" />
+              </summary>
+              <fieldset className="flex flex-col gap-2 border-t border-border p-3">
+                <legend className="sr-only">{t("genresLegend")}</legend>
+                <div className="flex flex-wrap gap-2">
+                  {genreChoices.map((choice) => (
+                    <label key={choice.value} className="chip">
+                      <input type="checkbox" name="genre" value={choice.value} defaultChecked={choice.checked} className="size-4 accent-[#b7c46a]" />
+                      {choice.name}
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+            </details>
+          ) : null}
+          <div className="relative h-15.5 self-start">
+            <label htmlFor="source" className="pointer-events-none absolute top-[0.8rem] left-3 text-xs leading-4 text-ink-muted">
+              {t("sourceLegend")}
+            </label>
+            <select
+              id="source"
+              name="source"
+              defaultValue={query.source}
+              className="size-full cursor-pointer appearance-none truncate rounded-control border border-border-strong bg-bg pt-4 pr-9 pl-[0.6875rem] text-small font-semibold text-ink"
+            >
+              {drawSources
+                .filter((source) => source !== "together" || together)
+                .map((source) => (
+                  <option key={source} value={source}>
+                    {t(`source.${source}`)}
+                  </option>
                 ))}
-              </div>
-            </fieldset>
-          </details>
-        ) : null}
-        <fieldset className="flex flex-col gap-2">
-          <legend className="mb-2 font-semibold">{t("sourceLegend")}</legend>
-          <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
-            {drawSources
-              .filter((source) => source !== "together" || together)
-              .map((source) => (
-              <label key={source} className="chip">
-                <input type="radio" name="source" value={source} defaultChecked={source === query.source} className="size-4 accent-[#b7c46a]" />
-                {t(`source.${source}`)}
-              </label>
-            ))}
+            </select>
+            <Chevron className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2" />
           </div>
-        </fieldset>
+        </div>
         {together && together.lists.length > 1 ? (
           <div className="flex flex-col gap-2">
             <label htmlFor="shared" className="font-semibold">
@@ -204,8 +219,8 @@ export default async function TonightPage({ params, searchParams }: PageProps<"/
           <p className="text-small text-ink-muted">{t("noCommonPlatforms")}</p>
         ) : null}
         {/* One button (user's request, 2026-12-13): it draws a film with the choices above and refreshes the
-            suggestions with them. On a phone it stays on screen, just above the bottom navigation. */}
-        <div className="sticky bottom-[calc(3.75rem+max(0.5rem,env(safe-area-inset-bottom)))] z-10 -mx-4 -mb-4 grid rounded-b-card border-t border-border bg-surface p-4 sm:static sm:m-0 sm:flex sm:border-0 sm:p-0">
+            suggestions with them. */}
+        <div className="grid sm:flex">
           {/* A field, not the button's value: Form (client navigation) leaves out the button that sent it. */}
           <input type="hidden" name="seed" value={newSeed()} />
           {seen.length ? <input type="hidden" name="seen" value={seen.join(",")} /> : null}
@@ -216,9 +231,11 @@ export default async function TonightPage({ params, searchParams }: PageProps<"/
       </Form>
 
       <div id="results" className="flex scroll-mt-4 flex-col gap-8">
-        <a href="#choices" className="self-start text-small sm:hidden">
-          {t("changeChoices")}
-        </a>
+        {draw ? (
+          <a href="#choices" className="self-start text-small sm:hidden">
+            {t("changeChoices")}
+          </a>
+        ) : null}
         {draw ? (
           <section aria-labelledby="draw-title" className="flex flex-col gap-4 rounded-card border border-amber bg-surface p-5">
             <h2 id="draw-title" className="font-display text-h2 font-semibold">
@@ -253,20 +270,28 @@ export default async function TonightPage({ params, searchParams }: PageProps<"/
         ) : null}
 
         <section aria-labelledby="suggestions-title" className="flex flex-col gap-4">
-          <h2 id="suggestions-title" className="font-display text-h2 font-semibold">
-            {t("suggestionsTitle", { time: query.time })}
-          </h2>
+          <div className="flex items-baseline justify-between gap-3">
+            <h2 id="suggestions-title" className="font-display text-h2 font-semibold">
+              {t("suggestionsTitle", { time: query.time })}
+            </h2>
+            {suggestions.length ? (
+              <Link href={`${link({ round: query.round + 1, seed: null })}#results`} className="shrink-0 text-small font-semibold">
+                {t("more")}
+              </Link>
+            ) : null}
+          </div>
           {suggestions.length ? (
             <>
-              <MovieGrid>
+              <MovieGrid compact>
                 {suggestions.map(({ candidate, reason }) => (
-                  <MovieCard key={candidate.id} movie={candidate.movie} note={<ReasonText reason={reason} runtime={candidate.runtime} query={query} together={isTogether} />} />
+                  <MovieCard key={candidate.id} movie={candidate.movie} compact note={<ReasonText reason={reason} runtime={candidate.runtime} query={query} together={isTogether} />} />
                 ))}
               </MovieGrid>
-              <p className="flex flex-wrap gap-6">
-                <Link href={`${link({ round: query.round + 1, seed: null })}#results`}>{t("more")}</Link>
-                {query.round > 0 ? <Link href={`${link({ round: 0, seed: null })}#results`}>{t("restart")}</Link> : null}
-              </p>
+              {query.round > 0 ? (
+                <p>
+                  <Link href={`${link({ round: 0, seed: null })}#results`}>{t("restart")}</Link>
+                </p>
+              ) : null}
             </>
           ) : (
             <div className="flex flex-col gap-2 rounded-card border border-border bg-surface p-5">
@@ -287,7 +312,32 @@ async function ReasonText({ reason, runtime, query, together }: { reason: Reason
   const t = await getTranslations("Tonight");
   const movieT = await getTranslations("Movie");
   const duration = runtime ? movieT("runtime", { hours: Math.floor(runtime / 60), minutes: runtime % 60 }).trim() : t("unknownRuntime");
-  if (reason.kind === "mine") return <>{t("reason.mine", { platform: reason.platform.name, duration, time: query.time })}</>;
-  if (reason.kind === "cheap") return <>{t("reason.cheap", { kind: reason.offer.kind, platform: reason.offer.name, duration })}</>;
-  return <>{together ? t("reason.oldestShared", { duration }) : t("reason.oldest", { duration })}</>;
+  const full =
+    reason.kind === "mine"
+      ? t("reason.mine", { platform: reason.platform.name, duration, time: query.time })
+      : reason.kind === "cheap"
+        ? t("reason.cheap", { kind: reason.offer.kind, platform: reason.offer.name, duration })
+        : together
+          ? t("reason.oldestShared", { duration })
+          : t("reason.oldest", { duration });
+  // Three posters per row on the phone leave room for the platform and the length only.
+  const short = t("reasonShort", {
+    kind: reason.kind === "mine" ? "mine" : reason.kind === "cheap" ? reason.offer.kind : "other",
+    platform: reason.kind === "mine" ? reason.platform.name : reason.kind === "cheap" ? reason.offer.name : "",
+    duration,
+  });
+  return (
+    <>
+      <span className="max-sm:hidden">{full}</span>
+      <span className="sm:hidden">{short}</span>
+    </>
+  );
+}
+
+function Chevron({ className = "" }: { className?: string }) {
+  return (
+    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={`shrink-0 ${className}`}>
+      <path d="M6 9l6 6 6-6" />
+    </svg>
+  );
 }

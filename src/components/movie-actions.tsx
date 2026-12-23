@@ -6,7 +6,7 @@ import { useId, useState } from "react";
 import type { MovieAction } from "@/app/api/account/movie/[id]/route";
 import type { AccountStates } from "@/lib/tmdb/account";
 import { AccountActionError, sendMovieAction } from "./account-actions";
-import { movieControl, movieControlOn } from "./movie-control";
+import { movieControlOn, movieTile } from "./movie-control";
 
 type Props = {
   movieId: number;
@@ -16,14 +16,18 @@ type Props = {
   loginHref: string;
   /** After each change TMDB has saved (the quick actions on a poster refresh the page behind on closing). */
   onChange?: (states: AccountStates) => void;
+  /** The user's lists and the shared ones: a fourth tile, "Liste", opens them. */
+  children?: React.ReactNode;
 };
 
 // The film in the user's TMDB list (SPEC, section 6): "Da vedere", "Preferito" and the vote. Without
 // login, one line that explains why and leads to the login.
-export function MovieActions({ movieId, title, initial, loggedIn, loginHref, onChange }: Props) {
+export function MovieActions({ movieId, title, initial, loggedIn, loginHref, onChange, children }: Props) {
   const t = useTranslations("MovieActions");
   const locale = useLocale();
   const ratingId = useId();
+  const listsId = useId();
+  const [listsOpen, setListsOpen] = useState(false);
   const [states, setStates] = useState(initial);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
@@ -60,23 +64,19 @@ export function MovieActions({ movieId, title, initial, loggedIn, loginHref, onC
     }
   }
 
-  // One shape for every control here and for the user's lists below: a pill, filled pistachio when "yours".
-  const toggle = movieControl;
-  const on = movieControlOn;
-  const off = "";
   const numberFormat = new Intl.NumberFormat(locale);
 
   return (
     <section aria-label={t("label", { title })} className="flex flex-col gap-3">
-      <div className="grid grid-cols-2 gap-2">
+      <div className={`grid gap-2 sm:max-w-lg ${children ? "grid-cols-4" : "grid-cols-3"}`}>
         <button
           type="button"
           aria-pressed={states.watchlist}
           disabled={busy}
           onClick={() => run({ action: "watchlist", value: !states.watchlist }, (next) => (next.watchlist ? t("addedWatchlist") : t("removedWatchlist")), { ...states, watchlist: !states.watchlist })}
-          className={`${toggle} ${states.watchlist ? on : off}`}
+          className={`${movieTile} ${states.watchlist ? movieControlOn : ""}`}
         >
-          <span aria-hidden="true">{states.watchlist ? "✓" : "+"}</span>
+          <Icon>{states.watchlist ? <path d="M5 12.5l4.5 4.5L19 7.5" /> : <path d="M12 5v14M5 12h14" />}</Icon>
           {t("watchlist")}
         </button>
         <button
@@ -84,25 +84,24 @@ export function MovieActions({ movieId, title, initial, loggedIn, loginHref, onC
           aria-pressed={states.favorite}
           disabled={busy}
           onClick={() => run({ action: "favorite", value: !states.favorite }, (next) => (next.favorite ? t("addedFavorite") : t("removedFavorite")), { ...states, favorite: !states.favorite })}
-          className={`${toggle} ${states.favorite ? on : off}`}
+          className={`${movieTile} ${states.favorite ? movieControlOn : ""}`}
         >
-          <span aria-hidden="true">{states.favorite ? "♥" : "♡"}</span>
+          <Icon filled={states.favorite}>
+            <path d="M12 20S4 15 4 9.5A4.3 4.3 0 0 1 12 7a4.3 4.3 0 0 1 8 2.5C20 15 12 20 12 20z" />
+          </Icon>
           {t("favorite")}
         </button>
-      </div>
-      {/* Seen and vote in one step (2026-12-16): on TMDB a film is "seen" when it has a vote, so choosing
-          the vote in the menu saves it at once, marks the film seen and takes it out of "Da vedere". */}
-      <div className="grid grid-cols-2 gap-2">
-        <label htmlFor={ratingId} className="sr-only">
-          {t("rateLabel")}
-        </label>
-        {/* A pill like the buttons; the native list opens on tap. */}
-        <div className={`${movieControl} relative col-span-2 sm:col-span-1 ${states.rating !== null ? movieControlOn : ""}`}>
-          <span aria-hidden="true">★</span>
-          <span aria-hidden="true">{states.rating !== null ? numberFormat.format(states.rating) : t("saveRating")}</span>
-          <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className="opacity-70">
-            <path d="M6 9l6 6 6-6" />
-          </svg>
+        {/* Seen and vote in one step (2026-12-16): on TMDB a film is "seen" when it has a vote, so choosing
+            the vote in the menu saves it at once, marks the film seen and takes it out of "Da vedere".
+            A tile like the others; the native list opens on tap. */}
+        <div className={`${movieTile} relative has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-3 has-[:focus-visible]:outline-pistachio ${states.rating !== null ? movieControlOn : ""}`}>
+          <label htmlFor={ratingId} className="sr-only">
+            {t("rateLabel")}
+          </label>
+          <Icon filled={states.rating !== null}>
+            <path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.9l-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z" />
+          </Icon>
+          <span aria-hidden="true">{states.rating !== null ? `${t("seen")} · ${numberFormat.format(states.rating)}` : t("seen")}</span>
           <select
             id={ratingId}
             value={states.rating !== null ? String(states.rating) : ""}
@@ -129,7 +128,21 @@ export function MovieActions({ movieId, title, initial, loggedIn, loginHref, onC
             ))}
           </select>
         </div>
+        {children ? (
+          <button type="button" aria-expanded={listsOpen} aria-controls={listsId} onClick={() => setListsOpen(!listsOpen)} className={`${movieTile} ${listsOpen ? "bg-raised" : ""}`}>
+            <Icon>
+              <path d="M4 6h12M4 11h12M4 16h7M17 13v7M13.5 16.5h7" />
+            </Icon>
+            {t("lists")}
+          </button>
+        ) : null}
       </div>
+      {/* The lists are read from TMDB only when asked for. */}
+      {children ? (
+        <div id={listsId} hidden={!listsOpen} className="flex flex-col gap-2 sm:max-w-lg">
+          {listsOpen ? children : null}
+        </div>
+      ) : null}
       {states.rating !== null ? (
         <button
           type="button"
@@ -145,5 +158,13 @@ export function MovieActions({ movieId, title, initial, loggedIn, loginHref, onC
         {message}
       </p>
     </section>
+  );
+}
+
+function Icon({ children, filled = false }: { children: React.ReactNode; filled?: boolean }) {
+  return (
+    <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill={filled ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0">
+      {children}
+    </svg>
   );
 }

@@ -5,6 +5,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "@/i18n/navigation";
 import type { ListTab } from "@/lib/list";
 import { AccountActionError, sendMovieAction } from "./account-actions";
+import { useListEditing } from "./list-edit";
 import { useAnnounce } from "./list-status";
 
 // Takes a film out of the list shown. The card then leaves the page: the focus goes to the list's heading
@@ -13,6 +14,7 @@ export function ListRemoveButton({ movieId, title, tab }: { movieId: number; tit
   const t = useTranslations("List");
   const router = useRouter();
   const announce = useAnnounce();
+  const editing = useListEditing();
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState("");
 
@@ -31,6 +33,7 @@ export function ListRemoveButton({ movieId, title, tab }: { movieId: number; tit
     }
   }
 
+  if (!editing) return null;
   return (
     <div className="flex flex-col gap-1">
       {/* A small round button on the poster's corner, so the grid shows films and not a row of buttons. */}

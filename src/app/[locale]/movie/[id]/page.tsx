@@ -113,7 +113,7 @@ export default async function MoviePage({ params }: PageProps<"/[locale]/movie/[
   });
 
   return (
-    <article className="relative isolate flex flex-col gap-10">
+    <article className="relative isolate flex flex-col gap-7 sm:gap-10">
       {/* The film's own still across the top, fading into the page: decoration behind poster and title. */}
       {backdrop ? (
         <div aria-hidden="true" className="absolute inset-x-[-1.25rem] -top-8 -z-10 h-72 overflow-hidden sm:inset-x-[-2rem] sm:-top-10 sm:h-[28rem]">
@@ -165,10 +165,10 @@ export default async function MoviePage({ params }: PageProps<"/[locale]/movie/[
               ))}
             </p>
           </div>
-          {movie.tagline ? <p className="font-display text-lg italic text-ink-muted sm:text-xl">{movie.tagline}</p> : null}
+          {movie.tagline ? <p className="font-display text-lg italic text-ink-muted max-sm:hidden sm:text-xl">{movie.tagline}</p> : null}
           {groups.length ? (
-            // The page's key fact, without scrolling: where it streams, linked to the full list below.
-            <a href="#where-title" className="self-start font-semibold text-pistachio">
+            // On the phone "Dove vederlo" is already in view. The page's key fact, without scrolling: where it streams, linked to the full list below.
+            <a href="#where-title" className="self-start font-semibold text-pistachio max-sm:hidden">
               {t("streamingSummary", {
                 kind: groups[0].kind,
                 names: groups[0].providers
@@ -180,7 +180,7 @@ export default async function MoviePage({ params }: PageProps<"/[locale]/movie/[
           ) : null}
           {/* When it ends if started now, who made it and where it belongs: small lines, one each. */}
           {movie.runtime || movie.directors.length || saga ? (
-            <div className="flex flex-col gap-1.5 text-small">
+            <div className="flex flex-col gap-1.5 text-small max-sm:flex-row max-sm:flex-wrap max-sm:gap-x-3 max-sm:gap-y-1">
               {movie.runtime ? <EndsAt runtime={movie.runtime} /> : null}
               {movie.directors.length ? (
                 <p>
@@ -195,7 +195,7 @@ export default async function MoviePage({ params }: PageProps<"/[locale]/movie/[
               ) : null}
               {saga ? (
                 // The saga said up top, linked to its films further down.
-                <a href="#saga-title" className="self-start font-semibold text-ink">
+                <a href="#saga-title" className="self-start font-semibold text-ink max-sm:hidden">
                   {t("collection", { name: saga.name })}
                   {sagaPosition ? <span className="font-normal text-ink-muted"> · {t("sagaChapter", { position: sagaPosition, total: saga.parts.length })}</span> : null}
                 </a>
@@ -203,7 +203,16 @@ export default async function MoviePage({ params }: PageProps<"/[locale]/movie/[
             </div>
           ) : null}
         </div>
-        <div className="col-span-2 flex min-w-0 flex-col gap-6 md:col-span-1 md:col-start-2">
+        <div className="col-span-2 flex min-w-0 flex-col gap-4 sm:gap-6 md:col-span-1 md:col-start-2">
+          {/* Da vedere, Preferito, the vote and the lists: one row of tiles, before the trailer (2026-12-23). */}
+          <MovieActions movieId={movie.id} title={movie.title} initial={states} loggedIn={session !== null} loginHref={login}>
+            {session ? (
+              <>
+                <MovieUserLists movieId={movie.id} />
+                {isDatabaseConfigured() ? <MovieSharedLists movieId={movie.id} /> : null}
+              </>
+            ) : null}
+          </MovieActions>
           {movie.trailer ? (
             <TrailerPlayer
               trailer={movie.trailer}
@@ -215,13 +224,18 @@ export default async function MoviePage({ params }: PageProps<"/[locale]/movie/[
               }
             />
           ) : null}
-          {/* Da vedere, Preferito, the vote, the user's lists and the shared ones: one group of controls with one look. */}
-          <div className="flex flex-col gap-2">
-            <MovieActions movieId={movie.id} title={movie.title} initial={states} loggedIn={session !== null} loginHref={login} />
-            {session ? <MovieUserLists movieId={movie.id} /> : null}
-            {session && isDatabaseConfigured() ? <MovieSharedLists movieId={movie.id} /> : null}
-          </div>
-          {movie.releases.length ? (
+        </div>
+      </div>
+
+      <WhereToWatch
+        groups={groups}
+        countryName={countryName}
+        watchPage={tmdbWatchPage(movie.id, region)}
+        hasPlatforms={platforms.length > 0}
+        notStreamingNote={nextCinema ? t("inCinemasFrom", { date: day(nextCinema.date) }) : null}
+        showtimes={inCinemaWindow(movie.releases, today) ? showtimeLinks(movie.title).map((site) => ({ href: site.href, name: site.name === "Google" ? t("showtimesSearch") : site.name })) : []}
+      >
+        {movie.releases.length ? (
             // Facts, not controls: plain lines with a calendar mark, so they don't look like buttons.
             <ul className="flex flex-col gap-1 text-small text-ink-muted">
               {movie.releases.map((release) => (
@@ -235,37 +249,7 @@ export default async function MoviePage({ params }: PageProps<"/[locale]/movie/[
               ))}
             </ul>
           ) : null}
-        </div>
-      </div>
-
-      <WhereToWatch
-        groups={groups}
-        countryName={countryName}
-        watchPage={tmdbWatchPage(movie.id, region)}
-        hasPlatforms={platforms.length > 0}
-        notStreamingNote={nextCinema ? t("inCinemasFrom", { date: day(nextCinema.date) }) : null}
-      />
-
-      {inCinemaWindow(movie.releases, today) ? (
-        <section aria-labelledby="showtimes-title" className="flex flex-col gap-3 rounded-card border border-border bg-surface p-5">
-          <h2 id="showtimes-title" className="font-display text-h2 font-semibold">
-            {t("showtimes")}
-          </h2>
-          <ul className="flex flex-wrap gap-2">
-            {showtimeLinks(movie.title).map((site) => (
-              <li key={site.name}>
-                <a
-                  href={site.href}
-                  rel="noopener noreferrer"
-                  className="flex min-h-11 items-center rounded-full border border-border-strong px-4 text-small font-semibold text-ink no-underline hover:bg-raised"
-                >
-                  {site.name === "Google" ? t("showtimesSearch") : site.name}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ) : null}
+      </WhereToWatch>
 
       <section aria-labelledby="overview-title" className="flex max-w-3xl flex-col gap-3">
         <h2 id="overview-title" className="font-display text-h2 font-semibold">
@@ -313,11 +297,12 @@ export default async function MoviePage({ params }: PageProps<"/[locale]/movie/[
             </h2>
             <p className="text-ink-muted">{saga.name}</p>
           </div>
-          <MovieRow label={saga.name}>
+          <MovieRow compact label={saga.name}>
             {saga.parts.map((part) => (
               <MovieCard
                 key={part.id}
                 movie={part}
+                compact
                 note={part.id === movie.id ? t("sagaThis") : sagaSeen.has(part.id) ? `✓ ${t("sagaSeen")}` : undefined}
               />
             ))}
@@ -331,9 +316,9 @@ export default async function MoviePage({ params }: PageProps<"/[locale]/movie/[
           <h2 id="recommended-title" className="font-display text-h2 font-semibold">
             {t("recommended")}
           </h2>
-          <MovieRow label={t("recommended")}>
+          <MovieRow compact label={t("recommended")}>
             {movie.recommendations.map((recommended) => (
-              <MovieCard key={recommended.id} movie={recommended} />
+              <MovieCard key={recommended.id} movie={recommended} compact />
             ))}
           </MovieRow>
         </section>

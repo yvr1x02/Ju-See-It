@@ -1,6 +1,6 @@
 import "server-only";
 import { tmdbLanguage, type Locale } from "@/lib/locales";
-import type { ListTab } from "@/lib/list";
+import type { ListSort, ListTab } from "@/lib/list";
 import type { Session } from "@/lib/session";
 import { cacheFor, tmdbClient, tmdbUserClient, TmdbError, unwrap } from "./client";
 import { compact, toMovieSummary, type MovieSummary } from "./types";
@@ -63,12 +63,12 @@ function toListPage(data: { page?: number; results?: unknown[]; total_pages?: nu
   };
 }
 
-/** One page of a list, the films added last first. */
-export async function getListPage(session: Session, tab: ListTab, locale: Locale, page = 1): Promise<ListPage> {
+/** One page of a list, the films added last first unless asked otherwise. */
+export async function getListPage(session: Session, tab: ListTab, locale: Locale, page = 1, sort: ListSort = "newest"): Promise<ListPage> {
   const client = tmdbUserClient();
   const params = {
     path: { account_id: session.accountId },
-    query: { session_id: session.sessionId, language: tmdbLanguage[locale], page, sort_by: "created_at.desc" as const },
+    query: { session_id: session.sessionId, language: tmdbLanguage[locale], page, sort_by: sort === "oldest" ? ("created_at.asc" as const) : ("created_at.desc" as const) },
   };
   const what = "la tua lista";
   if (tab === "watchlist") return toListPage(unwrap(await client.GET("/3/account/{account_id}/watchlist/movies", { params }), what));

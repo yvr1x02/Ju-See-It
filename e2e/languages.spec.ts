@@ -45,11 +45,11 @@ test("the switcher changes language on the same page and remembers it", async ({
 });
 
 test("TMDB data arrives in the interface language", async ({ page }) => {
-  await page.goto("/pl");
+  await page.goto("/pl/search");
   await expect(page.getByRole("heading", { name: "Przeglądaj według gatunku" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Dramat" })).toBeVisible();
 
-  await page.goto("/it");
+  await page.goto("/it/search");
   await expect(page.getByRole("link", { name: "Fantascienza" })).toBeVisible();
 });
 

@@ -384,7 +384,9 @@ function accountRoute(request, url, body) {
 
   match = path.match(/^\/3\/account\/\d+\/(watchlist|rated|favorite)\/movies$/);
   if (match) {
-    const ids = match[1] === "watchlist" ? state.watchlist : match[1] === "favorite" ? state.favorites : [...state.rated.keys()];
+    const ids = match[1] === "watchlist" ? [...state.watchlist] : match[1] === "favorite" ? [...state.favorites] : [...state.rated.keys()];
+    // The lists are kept newest first, as TMDB gives them with created_at.desc.
+    if (url.searchParams.get("sort_by") === "created_at.asc") ids.reverse();
     return {
       status: 200,
       body: page(ids.map((id) => ({ ...movieSummary(movies[id], language), ...(match[1] === "rated" ? { rating: state.rated.get(id) } : {}) }))),

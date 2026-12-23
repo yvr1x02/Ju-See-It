@@ -41,7 +41,7 @@ for (const path of pages) {
       // And the quick search dialog with results.
       await page.keyboard.press("Control+k");
       await page.getByRole("dialog").getByRole("combobox").fill("ruiz");
-      await expect(page.getByRole("option").first()).toBeVisible();
+      await expect(page.getByRole("dialog").getByRole("option").first()).toBeVisible();
       results = await new AxeBuilder({ page })
         .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
         .analyze();

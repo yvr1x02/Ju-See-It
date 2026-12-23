@@ -3,7 +3,10 @@
 export const listTabs = ["watchlist", "rated", "favorites"] as const;
 export type ListTab = (typeof listTabs)[number];
 
-export type ListQuery = { tab: ListTab; rating: number | null; page: number };
+/** The two orders TMDB can give, by when a film was added. */
+export type ListSort = "newest" | "oldest";
+
+export type ListQuery = { tab: ListTab; rating: number | null; sort: ListSort; page: number };
 
 type Params = Record<string, string | string[] | undefined>;
 const first = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value);
@@ -23,6 +26,7 @@ export function parseListQuery(params: Params): ListQuery {
   return {
     tab,
     rating: tab === "rated" && Number.isInteger(rating) && rating >= 1 && rating <= 10 ? rating : null,
+    sort: first(params.sort) === "oldest" ? "oldest" : "newest",
     page: Number.isInteger(page) && page >= 1 && page <= 500 ? page : 1,
   };
 }

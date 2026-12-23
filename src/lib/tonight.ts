@@ -212,3 +212,9 @@ export function drawPool<M extends { id: number }>(list: M[], tmdb: M[], drawn: 
   }
   return fresh;
 }
+
+/** Up to six suggestions, two of each kind, each film once: `round` moves on by two films of each kind. */
+export function suggestTwice<C extends Candidate>(candidates: C[], query: TonightQuery, platforms: number[]): Suggestion<C>[] {
+  const both = [0, 1].flatMap((step) => suggest(candidates, { ...query, round: query.round * 2 + step }, platforms));
+  return both.filter((suggestion, index) => both.findIndex((other) => other.candidate.id === suggestion.candidate.id) === index);
+}
