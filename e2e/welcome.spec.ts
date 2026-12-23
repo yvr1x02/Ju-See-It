@@ -57,7 +57,7 @@ test("on 24 December the lily comes back in the snow, once", async ({ page, cont
   // Left open overnight: it arrives when the app comes back to the front.
   await page.clock.setFixedTime(new Date(2026, 11, 24, 9, 0));
   await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
-  const dialog = page.getByRole("dialog", { name: "Buon Natale Bedda" });
+  const dialog = page.getByRole("dialog", { name: "Buon Natale Bedda <3" });
   await expect(dialog).toBeVisible();
   await expect(dialog).toHaveAttribute("data-lily", "christmas");
   const results = await new AxeBuilder({ page }).analyze();
@@ -72,7 +72,7 @@ test("on 24 December the lily comes back in the snow, once", async ({ page, cont
 test("#natale shows the Christmas lily on any day, without marking it as seen", async ({ page }) => {
   await page.clock.setFixedTime(new Date(2026, 11, 23, 12, 0));
   await page.goto("/it#natale");
-  const dialog = page.getByRole("dialog", { name: "Buon Natale Bedda" });
+  const dialog = page.getByRole("dialog", { name: "Buon Natale Bedda <3" });
   await expect(dialog).toHaveAttribute("data-lily", "christmas");
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
