@@ -29,10 +29,8 @@ export default async function StatsPage({ params }: PageProps<"/[locale]/stats">
   const t = await getTranslations("Stats");
 
   return (
-    <div className="flex flex-col gap-8">
-      <div className="flex flex-col gap-2">
-        <h1 className="font-display text-h1 font-bold">{t("title")}</h1>
-      </div>
+    <div className="flex flex-col gap-8 max-sm:-mt-4">
+      <h1 className="font-display text-h1 font-bold max-sm:sr-only">{t("title")}</h1>
       {session ? (
         // The first visit reads every seen film from TMDB: the page shows at once, the numbers when ready.
         <Suspense
@@ -89,12 +87,13 @@ async function UserStatsView({ session, locale }: { session: Session; locale: Lo
   ];
 
   return (
-    <div className="flex flex-col gap-10">
-      <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-        {numbers.map((item) => (
-          <div key={item.label} className="flex flex-col-reverse gap-1 rounded-card border border-border bg-gradient-to-br from-surface to-raised p-4">
+    <div className="flex flex-col gap-8 sm:gap-10">
+      {/* One panel: the films and the hours large, the other three in a row below (2026-12-23). */}
+      <dl className="grid max-w-3xl grid-cols-6 gap-x-3 gap-y-4 rounded-card border border-border bg-surface p-4 sm:p-6">
+        {numbers.map((item, index) => (
+          <div key={item.label} className={`flex flex-col-reverse justify-end gap-0.5 ${index === 0 ? "col-span-2" : index === 1 ? "col-span-4" : "col-span-2 -mx-1.5 border-t border-border px-1.5 pt-4"}`}>
             <dt className="text-small text-ink-muted">{item.label}</dt>
-            <dd className="bg-gradient-to-r from-ink to-amber bg-clip-text font-display text-h2 font-bold text-transparent">{item.value}</dd>
+            <dd className={`font-display font-bold whitespace-nowrap ${index < 2 ? "text-[clamp(1.75rem,8.5vw,3rem)] leading-tight" : "text-h2"} ${item.label === t("average") ? "text-amber" : ""}`}>{item.value}</dd>
           </div>
         ))}
       </dl>
@@ -107,7 +106,7 @@ async function UserStatsView({ session, locale }: { session: Session; locale: Lo
         <>
           <Section id="ratings" title={t("ratings")}>
             {/* A histogram, 1 to 10 from left to right: each column opens the films with that vote. */}
-            <ul className="grid h-48 grid-cols-10 items-end gap-1.5 sm:gap-3">
+            <ul className="grid h-36 grid-cols-10 items-end gap-1.5 sm:gap-3">
               {stats.ratings.map((item) => (
                 <li key={item.bucket} className="h-full">
                   <Link
@@ -193,7 +192,7 @@ function Section({ id, title, children }: { id: string; title: string; children:
     the rest in the logo's gradient, wine to rust. */
 function Bar({ value, max, yours = false }: { value: number; max: number; yours?: boolean }) {
   return (
-    <span aria-hidden="true" className="block h-3.5 overflow-hidden rounded-full bg-raised">
+    <span aria-hidden="true" className="block h-2.5 overflow-hidden rounded-full bg-raised">
       <span
         className={`block h-full rounded-full ${yours ? "bg-pistachio" : "bg-gradient-to-r from-wine to-rust"}`}
         style={{ width: `${(value / max) * 100}%` }}
@@ -205,7 +204,7 @@ function Bar({ value, max, yours = false }: { value: number; max: number; yours?
 /** A column of a histogram, for the eye only: the hidden text and the number above say the same. */
 function Column({ value, max }: { value: number; max: number }) {
   return (
-    <span aria-hidden="true" className="flex w-full grow items-end overflow-hidden rounded-t-md bg-raised/60">
+    <span aria-hidden="true" className="flex w-full grow items-end overflow-hidden border-b-2 border-raised">
       <span
         className="block w-full rounded-t-md bg-gradient-to-t from-wine to-rust transition-[filter] group-hover:brightness-125"
         style={{ height: value ? `max(0.375rem, ${(value / max) * 100}%)` : "0" }}
@@ -220,12 +219,16 @@ function Ranking({ items, max, films }: { items: RankItem[]; max: number; films:
   return (
     <ol className="flex flex-col gap-3">
       {items.map((item) => (
-        <li key={item.key} className="flex flex-col gap-1">
-          <span className="flex justify-between gap-3">
-            {item.href ? <Link href={item.href}>{item.label}</Link> : <span>{item.label}</span>}
-            <span className="shrink-0 text-small text-ink-muted">{films(item.count)}</span>
-          </span>
+        <li key={item.key} className="grid grid-cols-[8.5rem_minmax(0,1fr)_auto] items-center gap-3 text-small">
+          {item.href ? (
+            <Link href={item.href} className="text-ink no-underline hover:underline">
+              {item.label}
+            </Link>
+          ) : (
+            <span>{item.label}</span>
+          )}
           <Bar value={item.count} max={max} yours={item.yours} />
+          <span className="min-w-12 text-right text-ink-muted">{films(item.count)}</span>
         </li>
       ))}
     </ol>

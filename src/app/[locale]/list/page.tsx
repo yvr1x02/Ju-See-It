@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { ListEdit, ListEditButton } from "@/components/list-edit";
 import { ListRemoveButton } from "@/components/list-remove-button";
 import { EmptyState } from "@/components/empty-state";
 import { ListStatus } from "@/components/list-status";
@@ -8,7 +9,7 @@ import { MovieCard, MovieGrid } from "@/components/movie-card";
 import { Pager } from "@/components/pager";
 import { TmdbProblem } from "@/components/tmdb-problem";
 import { Link } from "@/i18n/navigation";
-import { inRatingBucket, parseListQuery, type ListQuery, type ListTab } from "@/lib/list";
+import { inRatingBucket, listTabs, parseListQuery, type ListQuery, type ListTab } from "@/lib/list";
 import type { Locale } from "@/lib/locales";
 import type { Session } from "@/lib/session";
 import { getSession } from "@/lib/session-server";
@@ -38,13 +39,14 @@ export default async function ListPage({ params, searchParams }: PageProps<"/[lo
   const t = await getTranslations("List");
 
   return (
-    <div className="flex flex-col gap-8">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <h1 className="font-display text-h1 font-bold">{t("title")}</h1>
+    <div className="flex flex-col gap-4 max-sm:-mt-4 sm:gap-8">
+      {/* On the phone the title and the statistics are in the header (site-header.tsx). */}
+      <div className="flex flex-wrap items-end justify-between gap-3 max-sm:contents">
+        <h1 className="font-display text-h1 font-bold max-sm:sr-only">{t("title")}</h1>
         {session ? (
           <Link
             href="/stats"
-            className="btn btn-outline px-4 text-small"
+            className="btn btn-outline px-4 text-small max-sm:hidden"
           >
             <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
               <path d="M5 20V11M12 20V5M19 20v-6" />
@@ -79,9 +81,9 @@ async function Demo({ locale }: { locale: Locale }) {
       <h2 id="list-title" className="font-display text-h2 font-semibold">
         {t("demoTitle", { name: demo.name })}
       </h2>
-      <MovieGrid>
+      <MovieGrid compact>
         {demo.movies.map((movie) => (
-          <MovieCard key={movie.id} movie={movie} />
+          <MovieCard key={movie.id} movie={movie} compact />
         ))}
       </MovieGrid>
     </section>
@@ -110,7 +112,7 @@ async function load(session: Session, query: ListQuery, locale: Locale): Promise
     const bucket = movies.filter((movie) => movie.rating !== null && inRatingBucket(movie.rating, query.rating!));
     return { movies: bucket, page: 1, totalPages: 1, totalResults: bucket.length, truncated };
   }
-  return { ...(await getListPage(session, query.tab, locale, query.page)), truncated: false };
+  return { ...(await getListPage(session, query.tab, locale, query.page, query.sort)), truncated: false };
 }
 
 async function UserList({ session, query, locale }: { session: Session; query: ListQuery; locale: Locale }) {
@@ -119,13 +121,27 @@ async function UserList({ session, query, locale }: { session: Session; query: L
     const merged = { ...query, ...next };
     const params = new URLSearchParams({ tab: merged.tab });
     if (merged.tab === "rated" && merged.rating !== null) params.set("rating", String(merged.rating));
+    if (merged.sort === "oldest") params.set("sort", merged.sort);
     if (merged.page > 1) params.set("page", String(merged.page));
     return `/list?${params}`;
   };
 
   let loaded: Loaded;
+  // How many films in each list, for the tabs: a count that fails is just not shown.
+  let counts: Partial<Record<ListTab, number>>;
   try {
-    loaded = await load(session, query, locale);
+    const count = async (tab: ListTab) => {
+      if (tab === query.tab && query.rating === null) return null;
+      return getListPage(session, tab, locale).then((page) => page.totalResults).catch(() => null);
+    };
+    const [page, ...totals] = await Promise.all([load(session, query, locale), ...listTabs.map(count)]);
+    loaded = page;
+    counts = Object.fromEntries(
+      listTabs.flatMap((tab, index) => {
+        const total = tab === query.tab && query.rating === null ? page.totalResults : totals[index];
+        return total === null ? [] : [[tab, total]];
+      }),
+    );
   } catch (error) {
     if (error instanceof TmdbUnauthorizedError) {
       return (
@@ -139,21 +155,39 @@ async function UserList({ session, query, locale }: { session: Session; query: L
 
   return (
     <ListStatus>
-      <ListTabs current={query.tab} />
+      <ListEdit>
+      <ListTabs current={query.tab} counts={counts} />
 
       {query.tab === "rated" ? <RatingFilter query={query} href={href} /> : null}
 
       <section aria-labelledby="list-title" className="flex flex-col gap-4">
-        <h2 id="list-title" tabIndex={-1} className="font-display text-h2 font-semibold outline-none">
+        {/* On the phone the chosen tab already says the list and how many films it has. */}
+        <h2 id="list-title" tabIndex={-1} className={`font-display text-h2 font-semibold outline-none ${query.rating === null ? "max-sm:sr-only" : ""}`}>
           {query.rating !== null ? t("ratedBucket", { from: query.rating, to: query.rating + 0.5 }) : t(`tab.${query.tab}`)}
         </h2>
-        <p className="text-ink-muted">{t("count", { count: loaded.totalResults })}</p>
+        <p className={`text-ink-muted ${query.rating === null ? "max-sm:sr-only" : ""}`}>{t("count", { count: loaded.totalResults })}</p>
         {loaded.movies.length ? (
-          <MovieGrid>
+          <div className="-my-2 flex items-center justify-between gap-3">
+            {query.rating === null ? (
+              <Link href={href({ sort: query.sort === "newest" ? "oldest" : "newest", page: 1 })} className="flex min-h-11 items-center gap-1.5 text-small font-semibold text-ink no-underline hover:underline">
+                {t(`sort.${query.sort}`)}
+                <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M8 4v16M4 16l4 4 4-4M16 20V4M12 8l4-4 4 4" />
+                </svg>
+              </Link>
+            ) : (
+              <span />
+            )}
+            <ListEditButton />
+          </div>
+        ) : null}
+        {loaded.movies.length ? (
+          <MovieGrid compact>
             {loaded.movies.map((movie) => (
               <MovieCard
                 key={movie.id}
                 movie={movie}
+                compact
                 note={movie.rating !== null && query.tab !== "watchlist" ? t("yourRating", { value: movie.rating }) : undefined}
               >
                 <ListRemoveButton movieId={movie.id} title={movie.title} tab={query.tab} />
@@ -165,6 +199,7 @@ async function UserList({ session, query, locale }: { session: Session; query: L
         )}
         <Pager page={loaded.page} total={loaded.totalPages} href={(page) => href({ page })} />
       </section>
+      </ListEdit>
     </ListStatus>
   );
 }
@@ -173,14 +208,14 @@ async function RatingFilter({ query, href }: { query: ListQuery; href: (next: Pa
   const t = await getTranslations("List");
   const options: (number | null)[] = [null, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1];
   return (
-    <nav aria-label={t("ratingFilter")} className="flex flex-wrap items-center gap-2 text-small">
+    <nav aria-label={t("ratingFilter")} className="flex items-center gap-2 text-small max-sm:-mx-5 max-sm:overflow-x-auto max-sm:px-5 max-sm:[scrollbar-width:none] sm:flex-wrap">
       <span className="text-ink-muted">{t("ratingFilter")}</span>
       {options.map((rating) => (
         <Link
           key={rating ?? "all"}
           href={href({ rating, page: 1 })}
           aria-current={rating === query.rating ? "page" : undefined}
-          className={`flex min-h-11 min-w-11 items-center justify-center rounded-full px-3 font-semibold no-underline ${
+          className={`flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full px-3 font-semibold no-underline ${
             rating === query.rating ? "bg-amber text-on-accent" : "border border-border text-ink hover:bg-raised"
           }`}
         >

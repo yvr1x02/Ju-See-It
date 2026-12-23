@@ -10,7 +10,12 @@ test.describe("movie page", () => {
 
     const where = page.getByRole("region", { name: "Dove vederlo in Italia" });
     await expect(where.getByRole("heading", { name: "In abbonamento" })).toBeVisible();
-    await expect(where.getByRole("listitem")).toHaveText(["NNetflix", "DDisney Plus", "AApple TV", "AApple TV"]);
+    await expect(where.getByRole("listitem")).toHaveText([
+      ...["Netflix", "Disney Plus", "Apple TV", "Apple TV"],
+      // Then the showtimes and the release dates, in the same box.
+      ...["UCI Cinemas", "The Space Cinema", "Cerca gli orari vicino a te"],
+      ...[/^Al cinema in Italia: /, /^In digitale in Italia: /],
+    ]);
     await expect(where.getByRole("link", { name: /Tutte le offerte su TMDB/ })).toHaveAttribute(
       "href",
       "https://www.themoviedb.org/movie/101/watch?locale=IT",
@@ -21,7 +26,7 @@ test.describe("movie page", () => {
     await context.addCookies([{ name: "platforms", value: "337", url: baseURL! }]);
     await page.goto("/it/movie/101");
     const subscription = page.getByRole("region", { name: "Dove vederlo in Italia" }).getByRole("list").first();
-    await expect(subscription.getByRole("listitem")).toHaveText(["DDisney Plus (la tua)", "NNetflix"]);
+    await expect(subscription.getByRole("listitem")).toHaveText(["✓ Disney Plus (la tua)", "Netflix"]);
     await expect(page.getByText("Scegli le tue piattaforme")).toHaveCount(0);
   });
 

@@ -16,6 +16,7 @@ async function savePlatforms(page: Page, names: string[]) {
 
 async function addToShared(page: Page, movie: number) {
   await page.goto(`/it/movie/${movie}`);
+  await page.getByRole("button", { name: "Liste", exact: true }).click();
   const shared = page.getByRole("region", { name: "Liste condivise" });
   await shared.getByRole("button", { name: "Serate" }).click();
   await expect(shared.getByRole("status")).toHaveText("Aggiunto a «Serate».");
@@ -33,8 +34,8 @@ async function joinAsMarco(browser: Browser, invite: string) {
 
 test("without a shared list, Stasera insieme isn't offered", async ({ page }) => {
   await page.goto("/it/tonight");
-  await expect(page.getByRole("radio", { name: "Solo la mia lista" })).toBeVisible();
-  await expect(page.getByRole("radio", { name: "Stasera insieme" })).toHaveCount(0);
+  await expect(page.getByLabel("Film a caso da")).toBeVisible();
+  await expect(page.getByRole("option", { name: "Stasera insieme" })).toHaveCount(0);
 });
 
 test("draws only from the shared list, on the platforms both have", async ({ page, browser }) => {
@@ -52,7 +53,7 @@ test("draws only from the shared list, on the platforms both have", async ({ pag
   // Marco joins, without platforms yet: Julia's count alone.
   const marco = await joinAsMarco(browser, invite);
   await marco.goto("/it/tonight");
-  await marco.getByRole("radio", { name: "Stasera insieme" }).check();
+  await marco.getByLabel("Film a caso da").selectOption({ label: "Stasera insieme" });
   await marco.getByRole("radio", { name: "Serata intera" }).check();
   await marco.getByRole("button", { name: "Un film a caso" }).click();
   await expect(marco).toHaveURL(/source=together/);

@@ -44,7 +44,7 @@ test.describe("releases", () => {
 
   test("the Home leads to the calendar", async ({ page }) => {
     await page.goto("/it");
-    await page.getByRole("link", { name: "Calendario delle uscite" }).click();
+    await page.getByRole("navigation").getByRole("link", { name: "Uscite" }).click();
     await expect(page).toHaveURL(/\/it\/releases$/);
   });
 });

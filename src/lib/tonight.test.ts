@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addSeen, commonPlatforms, drawPool, eligible, fitsTime, hasMainGenre, parseTonightQuery, pickRandom, randomPage, randomPages, suggest, seenLimit, type Candidate } from "./tonight";
+import { addSeen, commonPlatforms, drawPool, eligible, fitsTime, hasMainGenre, parseTonightQuery, pickRandom, randomPage, randomPages, suggest, suggestTwice, seenLimit, type Candidate } from "./tonight";
 
 const netflix = { id: 8, name: "Netflix" };
 const disney = { id: 337, name: "Disney Plus" };
@@ -89,6 +89,14 @@ describe("suggest", () => {
     ]);
     // Free beats rent.
     expect(result[1].reason).toEqual({ kind: "cheap", offer: rakuten });
+  });
+
+  it("suggestTwice gives two films of each kind, each once, and the next two with the round", () => {
+    const films = [0, 1, 2, 3].map((id) => film(id, 100, { subscription: [netflix] }));
+    const first = suggestTwice(films, query, [8]).map((suggestion) => suggestion.candidate.id);
+    expect(new Set(first).size).toBe(first.length);
+    expect(first).toEqual(expect.arrayContaining([0, 1]));
+    expect(suggestTwice(films, { ...query, round: 1 }, [8])[0].candidate.id).toBe(2);
   });
 
   it("moves on with the round", () => {

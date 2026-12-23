@@ -13,8 +13,8 @@ test.describe("without login, on the demo list", () => {
     await expect(page.getByRole("radio", { name: "2 ore", exact: true })).toBeChecked();
     const region = suggestions(page);
     await expect(region.getByRole("heading")).toHaveText("Per 2 ore");
-    await expect(region.getByText("Gratis su Rakuten TV, 1 h 41 min")).toBeVisible();
-    await expect(region.getByText("Tra i primi che hai messo in watchlist, 1 h 58 min")).toBeVisible();
+    await expect(region.getByText("Gratis su Rakuten TV, 1 h 41 min").first()).toBeVisible();
+    await expect(region.getByText("Tra i primi che hai messo in watchlist, 1 h 58 min").first()).toBeVisible();
   });
 
   test("with less time, offers a longer one", async ({ page }) => {
@@ -31,7 +31,7 @@ test.describe("without login, on the demo list", () => {
     await page.locator("summary", { hasText: "Generi" }).click();
     await page.getByRole("checkbox", { name: "Dramma" }).check();
     await page.getByRole("radio", { name: "Serata intera" }).check();
-    await page.getByRole("radio", { name: "Solo la mia lista" }).check();
+    await page.getByLabel("Film a caso da").selectOption({ label: "Solo la mia lista" });
     await page.getByRole("button", { name: "Un film a caso" }).click();
     await expect(page).toHaveURL(/seed=\d+/);
     const draw = page.getByRole("region", { name: "Estratto a caso" });
@@ -87,7 +87,7 @@ test.describe("psychological", () => {
   test("is a genre of the draw, matched through TMDB's keywords", async ({ page }) => {
     // Only Notte d'ottobre (demo list) has "psychological thriller".
     await page.goto("/it/tonight?time=long&genre=psychological&seed=5&source=list");
-    await expect(page.locator("summary", { hasText: "Generi" })).toContainText("(1 scelto)");
+    await expect(page.locator("summary", { hasText: "Generi" })).toContainText("1 scelto");
     await expect(page.getByRole("checkbox", { name: "Psicologico" })).toBeChecked();
     const draw = page.getByRole("region", { name: "Estratto a caso" });
     await expect(draw.getByRole("link", { name: /Notte d'ottobre/ })).toBeVisible();
@@ -99,7 +99,7 @@ test.describe("on a phone", () => {
 
   test("lands on the drawn film and draws another without scrolling back up", async ({ page }) => {
     await page.goto("/it/tonight?genre=3");
-    await expect(page.locator("summary", { hasText: "Generi" })).toContainText("(1 scelto)");
+    await expect(page.locator("summary", { hasText: "Generi" })).toContainText("1 scelto");
     await page.getByRole("radio", { name: "Serata intera" }).check();
     await page.getByRole("button", { name: "Un film a caso" }).click();
     await expect(page).toHaveURL(/seed=\d+.*#results$/);

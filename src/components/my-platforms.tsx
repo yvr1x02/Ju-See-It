@@ -16,7 +16,9 @@ import { getSubscriptionProviders } from "@/lib/tmdb/movie";
 import { getPlatforms } from "@/lib/tmdb/providers";
 import { getMovieSummaries } from "@/lib/tmdb/summaries";
 import type { MovieSummary } from "@/lib/tmdb/types";
+import { MovieCard } from "./movie-card";
 import { MovieLink } from "./movie-link";
+import { MovieRow } from "./movie-row";
 import { Poster } from "./poster";
 
 // "Sulle tue piattaforme" (SPEC, section 1): one compact list for what the user's lists have on their
@@ -85,7 +87,7 @@ const loadNews = cache(async (session: Session, locale: Locale, region: string, 
 
 /**
  * Two sections of the Home from the same films (2026-12-15): "Scadenze e novità" at the top, only when some
- * film leaves or arrived, and "Sulle tue piattaforme" further down with the others the user can watch.
+ * film leaves or arrived, and "Sulle tue piattaforme" below with the others the user can watch, as a row of posters (2026-12-23).
  */
 export async function MyPlatforms({
   session,
@@ -120,15 +122,30 @@ export async function MyPlatforms({
 
   return (
     <section aria-labelledby={id} className="flex flex-col gap-4">
-      <h2 id={id} className="font-display text-h2 font-semibold">
-        {title}
-      </h2>
-      {items.length ? (
-        <ul aria-label={title} className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="flex items-baseline justify-between gap-3">
+        <h2 id={id} className="font-display text-h2 font-semibold">
+          {title}
+        </h2>
+        {part === "rest" && items.length ? (
+          <Link href="/list" className="shrink-0 text-small font-semibold text-ink-muted">
+            {t("seeAll")}
+            <span className="sr-only">: {t("openList")}</span>
+          </Link>
+        ) : null}
+      </div>
+      {items.length && part === "rest" ? (
+        <MovieRow compact label={title}>
+          {items.map((item) => (
+            <MovieCard key={item.movie.id} movie={item.movie} compact note={t("onPlatform", { platform: item.platform.name })} />
+          ))}
+        </MovieRow>
+      ) : items.length ? (
+        // On the phone a row that scrolls sideways, so the news take one line of the page.
+        <ul aria-label={title} className="flex snap-x gap-2.5 max-sm:-mx-5 max-sm:scroll-px-5 max-sm:overflow-x-auto max-sm:px-5 max-sm:pb-1 sm:grid sm:grid-cols-2 lg:grid-cols-4">
           {items.map((item) => {
             const year = yearOf(item.movie.releaseDate);
             return (
-              <li key={item.movie.id}>
+              <li key={item.movie.id} className="shrink-0 snap-start max-sm:w-[17rem] max-sm:only:w-full">
                 <MovieLink
                   movie={{ id: item.movie.id, title: item.movie.title, posterPath: item.movie.posterPath, releaseDate: item.movie.releaseDate }}
                   className="flex items-center gap-3 rounded-card border border-border bg-surface p-2 pr-3 text-ink no-underline transition-colors hover:bg-raised"

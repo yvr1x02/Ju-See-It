@@ -3,9 +3,11 @@
 import { useQuery } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
 import type { QuickSearchItem } from "@/app/api/search/route";
 import { useRouter } from "@/i18n/navigation";
+import { addRecent, useRecent } from "./recent-items";
 
 const minLength = 2;
 const debounceMs = 300;
@@ -36,12 +38,15 @@ async function fetchItems(q: string, locale: string): Promise<QuickSearchItem[]>
 }
 
 // Quick search (SPEC, section 2): ⌘K / Ctrl+K or the header button, results while typing, arrows and Enter.
+const noSubscription = () => () => {};
+
 // A native modal <dialog> keeps the focus inside and closes with Esc, giving the focus back to the opener.
 export function QuickSearch() {
   const t = useTranslations("QuickSearch");
   const locale = useLocale();
   const router = useRouter();
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const inBrowser = useSyncExternalStore(noSubscription, () => true, () => false);
   const inputRef = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
@@ -50,8 +55,7 @@ export function QuickSearch() {
   // Once the header has scrolled away, the button stays in the top corner (2026-12-16): the search
   // is always one tap away, without a second button.
   const [floating, setFloating] = useState(false);
-  // The films and people opened from here, only while the app is open: nothing is saved (ADR-0002).
-  const [recent, setRecent] = useState<QuickSearchItem[]>([]);
+  const recent = useRecent();
   const debounced = useDebounced(query.trim());
   const enabled = debounced.length >= minLength;
 
@@ -69,6 +73,8 @@ export function QuickSearch() {
     ...(query.trim().length >= minLength
       ? [{ key: "all", href: `/search?${new URLSearchParams({ q: query.trim() })}`, item: null }]
       : []),
+    // Before typing, the way to the genres and the filters: on the phone the search page has no other link.
+    ...(typing ? [] : [{ key: "browse", href: "/search", item: null }]),
   ];
 
   function open() {
@@ -82,7 +88,7 @@ export function QuickSearch() {
 
   function go(href: string, item: QuickSearchItem | null) {
     close();
-    if (item) setRecent((before) => [item, ...before.filter((other) => other.type !== item.type || other.id !== item.id)].slice(0, 5));
+    if (item) addRecent(item);
     setQuery("");
     router.push(href);
   }
@@ -146,7 +152,8 @@ export function QuickSearch() {
       </button>
       </span>
 
-      <dialog
+      {/* In the body, not in the header: on the phone the search page hides the header, and Ctrl+K still works there. */}
+      {inBrowser ? createPortal(<dialog
         ref={dialogRef}
         aria-label={t("title")}
         className="mx-auto mt-[10vh] w-[min(40rem,calc(100vw-2rem))] rounded-card border border-border bg-surface p-0 text-ink backdrop:bg-black/70"
@@ -221,13 +228,13 @@ export function QuickSearch() {
                     </span>
                   </>
                 ) : (
-                  <span className="font-semibold text-fuchsia">{t("allResults", { query: query.trim() })}</span>
+                  <span className="font-semibold text-fuchsia">{option.key === "browse" ? t("browse") : t("allResults", { query: query.trim() })}</span>
                 )}
               </li>
             ))}
           </ul>
         </div>
-      </dialog>
+      </dialog>, document.body) : null}
     </>
   );
 }

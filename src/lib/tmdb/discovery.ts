@@ -6,7 +6,7 @@ import { compact, toMovieSummary, type MovieSummary } from "./types";
 
 // The Home's lists, the same for everyone in a country: shared cache of 6 hours (ADR-0003).
 
-type RawMovie = Parameters<typeof toMovieSummary>[0] & { popularity?: number; backdrop_path?: string | null; overview?: string };
+type RawMovie = Parameters<typeof toMovieSummary>[0] & { popularity?: number; backdrop_path?: string | null; overview?: string; genre_ids?: number[] };
 
 export type FeaturedMovie = MovieSummary & { backdropPath: string | null; overview: string };
 
@@ -53,14 +53,29 @@ export async function getNowPlaying(
   };
 }
 
-export async function getTrending(locale: Locale): Promise<MovieSummary[]> {
+async function rawTrending(locale: Locale): Promise<RawMovie[]> {
   const data = unwrap(
     await tmdbClient(cacheFor.sixHours).GET("/3/trending/movie/{time_window}", {
       params: { path: { time_window: "week" }, query: { language: tmdbLanguage[locale] } },
     }),
     "i film di tendenza",
   );
-  return compact(((data.results ?? []) as RawMovie[]).map(toMovieSummary));
+  return (data.results ?? []) as RawMovie[];
+}
+
+export async function getTrending(locale: Locale): Promise<MovieSummary[]> {
+  return compact((await rawTrending(locale)).map(toMovieSummary));
+}
+
+/** A still for each genre, from the week's trending films (the same cached request), each film used once. */
+export async function getGenreStills(locale: Locale): Promise<Map<number, string>> {
+  const stills = new Map<number, string>();
+  for (const movie of await rawTrending(locale)) {
+    if (!movie.backdrop_path || movie.adult) continue;
+    const genre = (movie.genre_ids ?? []).find((id) => !stills.has(id));
+    if (genre !== undefined) stills.set(genre, movie.backdrop_path);
+  }
+  return stills;
 }
 
 /** How far back "Nuovi in streaming" looks. */

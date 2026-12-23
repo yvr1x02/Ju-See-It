@@ -8,12 +8,14 @@ import { Poster } from "./poster";
 // link opens the film's quick actions (MovieLink).
 // `children` go below the link, for actions on the card (La mia lista); `badge` sits on the poster's corner
 // and is read after the title.
-export function MovieCard({ movie, note, badge, children }: { movie: MovieSummary; note?: React.ReactNode; badge?: string; children?: React.ReactNode }) {
+// `compact`: smaller text on the phone, for three posters per row.
+export function MovieCard({ movie, note, badge, compact = false, children }: { movie: MovieSummary; note?: React.ReactNode; badge?: string; compact?: boolean; children?: React.ReactNode }) {
   const t = useTranslations("Movie");
   const year = yearOf(movie.releaseDate);
+  const small = compact ? "text-xs sm:text-small" : "text-small";
   return (
     <li className="relative flex flex-col gap-2">
-      <MovieLink movie={{ id: movie.id, title: movie.title, posterPath: movie.posterPath, releaseDate: movie.releaseDate }} className="group flex h-full flex-col gap-2 rounded-xl text-ink no-underline transition-opacity active:opacity-70">
+      <MovieLink movie={{ id: movie.id, title: movie.title, posterPath: movie.posterPath, releaseDate: movie.releaseDate }} className={`group flex h-full flex-col rounded-xl ${compact ? "gap-1 sm:gap-2" : "gap-2"} text-ink no-underline transition-opacity active:opacity-70`}>
         <span className="relative block transition-transform group-hover:-translate-y-1 motion-reduce:transition-none motion-reduce:group-hover:translate-y-0">
           <Poster path={movie.posterPath} size="w342" alt="" />
           {badge ? (
@@ -22,12 +24,12 @@ export function MovieCard({ movie, note, badge, children }: { movie: MovieSummar
             </span>
           ) : null}
         </span>
-        <span className="font-semibold leading-snug group-hover:underline">
+        <span className={`font-semibold leading-snug group-hover:underline ${compact ? "max-sm:mt-1 max-sm:line-clamp-2 max-sm:text-[0.8125rem]" : ""}`}>
           {movie.title}
           {/* The badge, read after the title. */}
           {badge ? <span className="sr-only"> ({badge})</span> : null}
         </span>
-        <span className="text-small text-ink-muted">
+        <span className={`text-ink-muted ${small}`}>
           {year ?? t("noYear")}
           {movie.voteAverage > 0 ? (
             <>
@@ -36,16 +38,16 @@ export function MovieCard({ movie, note, badge, children }: { movie: MovieSummar
             </>
           ) : null}
         </span>
-        {note ? <span className="text-small font-semibold text-pistachio">{note}</span> : null}
+        {note ? <span className={`${small} font-semibold text-pistachio`}>{note}</span> : null}
       </MovieLink>
       {children}
     </li>
   );
 }
 
-export function MovieGrid({ children, label }: { children: React.ReactNode; label?: string }) {
+export function MovieGrid({ children, label, compact = false }: { children: React.ReactNode; label?: string; compact?: boolean }) {
   return (
-    <ul aria-label={label} className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
+    <ul aria-label={label} className={`grid gap-y-6 sm:grid-cols-3 sm:gap-x-4 md:grid-cols-4 lg:grid-cols-6 ${compact ? "grid-cols-3 gap-x-3" : "grid-cols-2 gap-x-4"}`}>
       {children}
     </ul>
   );

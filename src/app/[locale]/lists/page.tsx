@@ -34,8 +34,8 @@ export default async function ListsPage({ params }: PageProps<"/[locale]/lists">
   }
 
   return (
-    <div className="flex flex-col gap-8">
-      <h1 className="font-display text-h1 font-bold">{list("title")}</h1>
+    <div className="flex flex-col gap-5 max-sm:-mt-4 sm:gap-8">
+      <h1 className="font-display text-h1 font-bold max-sm:sr-only">{list("title")}</h1>
       <ListTabs current="lists" />
       <section aria-labelledby="lists-title" className="flex flex-col gap-4">
         <h2 id="lists-title" className="font-display text-h2 font-semibold">

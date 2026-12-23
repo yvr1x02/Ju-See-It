@@ -8,7 +8,7 @@ test.describe("home", () => {
     const cinemaSection = page.getByRole("region", { name: "Ora al cinema in Italia" });
     const featured = cinemaSection.getByRole("region", { name: "La stella del mattino" });
     await expect(featured.getByText("In evidenza al cinema")).toBeVisible();
-    await expect(featured.getByRole("link", { name: "Scopri il film: La stella del mattino" })).toHaveAttribute("href", "/it/movie/101");
+    await expect(featured.getByRole("link", { name: "La stella del mattino" })).toHaveAttribute("href", "/it/movie/101");
     // TMDB's "now playing" says two films; only one has an Italian cinema release of the last weeks, and it is
     // the one in the spotlight: no other cinema card.
     await expect(cinemaSection.getByRole("list")).toHaveCount(0);
@@ -20,13 +20,13 @@ test.describe("home", () => {
   });
 
   test("genres lead to the search", async ({ page }) => {
-    await page.goto("/it");
+    await page.goto("/it/search");
     await page.getByRole("link", { name: "Dramma" }).click();
     await expect(page).toHaveURL(/\/it\/search\?genre=3$/);
     await expect(page.getByLabel("Genere")).toHaveValue("3");
   });
 
-  test("with login and platforms: the news at the top, the other films on your platforms further down", async ({ page, context, baseURL }) => {
+  test("with login and platforms: the news at the top, the other films on your platforms right below", async ({ page, context, baseURL }) => {
     await context.addCookies([{ name: "platforms", value: "8", url: baseURL! }]);
     await page.goto("/it/list");
     await page.getByRole("link", { name: "Accedi con TMDB" }).first().click();
@@ -41,10 +41,10 @@ test.describe("home", () => {
     await expect(rest.getByRole("link", { name: /La stella del mattino/ })).toBeVisible();
     await expect(rest.getByText("Su Netflix")).toBeVisible();
 
-    // The news above the cinema, the rest after the new on streaming.
+    // The news, then the rest, both above the cinema.
     const y = async (name: string) => (await page.getByRole("heading", { name, exact: true }).boundingBox())!.y;
-    expect(await y("Scadenze e novità")).toBeLessThan(await y("Ora al cinema in Italia"));
-    expect(await y("Sulle tue piattaforme")).toBeGreaterThan(await y("Nuovi in streaming in Italia"));
+    expect(await y("Scadenze e novità")).toBeLessThan(await y("Sulle tue piattaforme"));
+    expect(await y("Sulle tue piattaforme")).toBeLessThan(await y("Ora al cinema in Italia"));
   });
 
   test("with login and platforms: what leaves them first, then what just arrived", async ({ page, context, baseURL }) => {
@@ -98,6 +98,17 @@ test.describe("on the phone", () => {
     await expect(nav.getByRole("link", { name: "Cerca" })).toHaveCount(0);
     await nav.getByRole("link", { name: "Uscite" }).click();
     await expect(page).toHaveURL(/\/it\/releases$/);
+  });
+
+  test("some pages have their title in the header, and the page itself never scrolls sideways", async ({ page }) => {
+    for (const [path, title] of [["/it/tonight", "Cosa guardo stasera?"], ["/it/list", "La mia lista"], ["/it/stats", "Statistiche"]]) {
+      await page.goto(path);
+      await expect(page.getByRole("banner").locator("span[aria-hidden]", { hasText: title })).toBeVisible();
+      await expect(page.getByRole("heading", { level: 1, name: title })).toHaveCount(1);
+      await expect(page.getByRole("link", { name: "Ju saw it?, pagina iniziale" })).toBeHidden();
+    }
+    await page.getByRole("link", { name: "Torna a La mia lista" }).click();
+    await expect(page).toHaveURL(/\/it\/list$/);
   });
 
   test("the header keeps only the name and the search; login and language are in Preferences", async ({ page }) => {

@@ -59,8 +59,23 @@ test.describe("with login", () => {
     await expect(page.getByText("Nessun film con questo voto.")).toBeVisible();
   });
 
+  test("the tabs say how many films, and the order can be turned round", async ({ page }) => {
+    await login(page);
+    const tabs = page.getByRole("navigation", { name: "Elenchi" });
+    await expect(tabs.getByRole("link", { name: "Da vedere" })).toContainText("2");
+    await expect(tabs.getByRole("link", { name: "Visti" })).toContainText("1");
+    const films = page.getByRole("region", { name: "Da vedere" }).getByRole("listitem");
+    await expect(films.first()).toContainText("Il giardino di sale");
+    await page.getByRole("link", { name: "Aggiunti di recente" }).click();
+    await expect(page).toHaveURL(/sort=oldest/);
+    await expect(films.first()).toContainText("La stella del mattino");
+  });
+
   test("removing a film moves the focus and announces it", async ({ page }) => {
     await login(page);
+    // The posters are clean until "Modifica".
+    await expect(page.getByRole("button", { name: /^Togli/ })).toHaveCount(0);
+    await page.getByRole("button", { name: "Modifica" }).click();
     await page.getByRole("button", { name: "Togli: La stella del mattino" }).click();
     await expect(page.getByTestId("list-announcer")).toHaveText("La stella del mattino non è più tra i film da vedere.");
     await expect(page.getByRole("heading", { name: "Da vedere", level: 2 })).toBeFocused();

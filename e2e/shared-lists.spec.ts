@@ -48,6 +48,7 @@ test("two accounts fill the same list, then one leaves", async ({ page, browser 
 
   // Julia adds a film from its page.
   await page.goto("/it/movie/101");
+  await page.getByRole("button", { name: "Liste", exact: true }).click();
   const shared = page.getByRole("region", { name: "Liste condivise" });
   const toggle = shared.getByRole("button", { name: "Da vedere insieme" });
   await expect(toggle).toHaveAttribute("aria-pressed", "false");
@@ -64,6 +65,7 @@ test("two accounts fill the same list, then one leaves", async ({ page, browser 
 
   // Marco adds one too; Julia sees it.
   await marco.goto("/it/movie/102");
+  await marco.getByRole("button", { name: "Liste", exact: true }).click();
   await marco.getByRole("region", { name: "Liste condivise" }).getByRole("button", { name: "Da vedere insieme" }).click();
   await expect(marco.getByRole("region", { name: "Liste condivise" }).getByRole("status")).toHaveText("Aggiunto a «Da vedere insieme».");
   // Julia: a dot in the menu and on the list, "Aggiunto di recente" on Marco's film only.
@@ -158,6 +160,7 @@ for (const width of [1280, 390]) {
     ];
     for (const [page, path] of visits) {
       await page.goto(path);
+      if (path.includes("movie")) await page.getByRole("button", { name: "Liste", exact: true }).click();
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       await expect(page.getByText(/Carico|Wczytuję/)).toHaveCount(0);
       const results = await new AxeBuilder({ page }).withTags(axeTags).analyze();

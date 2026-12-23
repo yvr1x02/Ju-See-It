@@ -46,7 +46,7 @@ test.describe("search page", () => {
   test("finds psychological films through TMDB's keywords", async ({ page }) => {
     await page.goto("/it/search");
     await page.locator("summary", { hasText: "Filtri" }).click();
-    await page.getByLabel("Genere").selectOption({ label: "Psicologico" });
+    await page.getByLabel("Genere", { exact: true }).selectOption({ label: "Psicologico" });
     await page.getByRole("button", { name: "Applica i filtri" }).click();
     await expect(page).toHaveURL(/genre=psychological/);
     await expect(page.getByRole("status")).toHaveText("1 film con questi filtri.");
