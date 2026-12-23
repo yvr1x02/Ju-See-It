@@ -3,9 +3,12 @@ import Image from "next/image";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { AccountMenu } from "@/components/account-menu";
 import { LanguageSwitcher } from "@/components/language-switcher";
+import { PushSettings } from "@/components/push-settings";
 import { TmdbProblem } from "@/components/tmdb-problem";
+import { isDatabaseConfigured } from "@/lib/db/client";
 import type { Locale } from "@/lib/locales";
 import { getPreferences } from "@/lib/preferences-server";
+import { getSession } from "@/lib/session-server";
 import { tmdbImage } from "@/lib/tmdb/images";
 import { getCountries, getPlatforms, type CountryOption, type PlatformOption } from "@/lib/tmdb/providers";
 import { savePlatforms } from "./actions";
@@ -63,6 +66,8 @@ export default async function SettingsPage({ params, searchParams }: PageProps<"
           <LanguageSwitcher />
         </div>
       </section>
+
+      {isDatabaseConfigured() ? <PushSettings loggedIn={(await getSession()) !== null} /> : null}
 
       <form action={savePlatforms} className="flex flex-col gap-4 rounded-card border border-border bg-surface p-5">
         <input type="hidden" name="locale" value={locale} />

@@ -457,5 +457,22 @@
   "Welcome": {
     "title": "gnam gnam",
     "close": "Chiudi"
+  },
+  "Push": {
+    "title": "Notifiche",
+    "ask": "Vuoi le notifiche?",
+    "hint": "Un avviso sul telefono quando c'è qualcosa di nuovo nell'app.",
+    "on": "Attiva le notifiche",
+    "later": "Non ora",
+    "off": "Disattiva",
+    "active": "Le notifiche sono attive su questo dispositivo.",
+    "denied": "Le notifiche sono bloccate: si riattivano dalle impostazioni del telefono o del browser.",
+    "unsupported": "Questo browser non riceve notifiche. Su iPhone: Condividi, poi Aggiungi alla schermata Home, e attivale dall'app.",
+    "login": "Accedi con TMDB per attivare le notifiche.",
+    "failed": "Non è riuscito. Riprova tra poco.",
+    "readyTitle": "Notifiche attive",
+    "readyBody": "Da ora ti avvisiamo qui.",
+    "christmasTitle": "C'è una sorpresa per te 🌸",
+    "christmasBody": "Tocca per aprirla."
   }
 }

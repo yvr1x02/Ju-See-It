@@ -186,6 +186,13 @@ Esito del 2026-12-15:
 - **Piattaforme in comune:** "Solo sulle piattaforme in comune: Disney Plus" tiene quelle che hanno tutti. Per saperlo, le piattaforme di ognuno (solo gli id) stanno anche nel database ([ADR-0008](adr/0008-piattaforme-in-comune.md)), copiate dal cookie quando si salvano le Preferenze o si apre Stasera. Chi non ne ha ancora scelte non conta e la pagina lo dice; se non ce ne sono in comune, lo dice e il filtro sparisce.
 - Test: `commonPlatforms` in `src/lib/tonight.test.ts`, le query su PGlite in `src/lib/db/platforms.test.ts`, e end-to-end Julia e Marco in `e2e/tonight-together.spec.ts`.
 
+## Notifiche
+
+- Richiesta del 2026-12-23: una notifica vera per Julia a Natale, con il pallino sull'icona ([ADR-0009](adr/0009-notifiche.md)).
+- **"Vuoi le notifiche?"** nella Home dell'app installata, a chi è collegato, finché non si risponde; poi in Preferenze → Notifiche. Accettando arriva subito una notifica di conferma.
+- **Natale:** il 24 dicembre tra le 9:00 e le 9:59 "C'è una sorpresa per te 🌸", con il numero 1 sull'icona. Toccandola si apre l'app con il giglio di Natale, anche se era già stato visto. Aprendo l'app il numero sparisce.
+- Test: indirizzi e orari in `src/lib/push.test.ts`, invio e database su PGlite in `src/lib/db/push.test.ts`, domanda, Preferenze e service worker in `e2e/push.spec.ts`. La consegna di Apple si prova solo su un iPhone vero.
+
 ## Dopo la v1
 
 - Serie TV.

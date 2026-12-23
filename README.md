@@ -60,7 +60,7 @@ I comandi di lint, tipi e test sono in [CLAUDE.md](CLAUDE.md#comandi). I test en
 - [Specifica](docs/SPEC.md): cosa fa l'app, schermata per schermata.
 - [Milestone](docs/MILESTONES.md): il piano di lavoro, con l'esito di ognuna.
 - [Direzione visiva](docs/DESIGN.md): palette, font e componenti.
-- Decisioni: [ADR-0001](docs/adr/0001-stack.md) stack, [ADR-0002](docs/adr/0002-lista-su-tmdb.md) lista su TMDB, [ADR-0003](docs/adr/0003-dati-cache-limiti.md) richieste, cache e limiti, [ADR-0004](docs/adr/0004-lingue-e-paesi.md) lingue e paesi, [ADR-0005](docs/adr/0005-liste-condivise.md) liste condivise, [ADR-0006](docs/adr/0006-date-piattaforme.md) scadenze e novità, [ADR-0007](docs/adr/0007-date-dei-visti.md) data dei film visti, [ADR-0008](docs/adr/0008-piattaforme-in-comune.md) piattaforme in comune.
+- Decisioni: [ADR-0001](docs/adr/0001-stack.md) stack, [ADR-0002](docs/adr/0002-lista-su-tmdb.md) lista su TMDB, [ADR-0003](docs/adr/0003-dati-cache-limiti.md) richieste, cache e limiti, [ADR-0004](docs/adr/0004-lingue-e-paesi.md) lingue e paesi, [ADR-0005](docs/adr/0005-liste-condivise.md) liste condivise, [ADR-0006](docs/adr/0006-date-piattaforme.md) scadenze e novità, [ADR-0007](docs/adr/0007-date-dei-visti.md) data dei film visti, [ADR-0008](docs/adr/0008-piattaforme-in-comune.md) piattaforme in comune, [ADR-0009](docs/adr/0009-notifiche.md) notifiche.
 
 ---
 

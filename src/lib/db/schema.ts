@@ -1,6 +1,7 @@
 import type postgres from "postgres";
 
-// The tables of the shared lists (ADR-0005), of the watch dates (ADR-0007) and of the platforms (ADR-0008). Only ids, dates and the names
+// The tables of the shared lists (ADR-0005), of the watch dates (ADR-0007), of the platforms (ADR-0008) and of the notifications
+// (ADR-0009). Only ids, dates and the names
 // people show on TMDB: titles, posters and the rest of a film are always read from TMDB.
 const statements = [
   `create table if not exists shared_lists (
@@ -38,6 +39,23 @@ const statements = [
     account_id bigint primary key,
     platforms integer[] not null,
     updated_at timestamptz not null default now()
+  )`,
+  // Notifications (ADR-0009): where each device that said yes receives them, and the year of its last Christmas one.
+  `create table if not exists push_subscriptions (
+    endpoint text primary key,
+    account_id bigint not null,
+    p256dh text not null,
+    auth text not null,
+    locale text not null,
+    christmas_year integer,
+    created_at timestamptz not null default now()
+  )`,
+  `create index if not exists push_subscriptions_account on push_subscriptions (account_id)`,
+  // The one key pair that signs them (VAPID), made by the app the first time.
+  `create table if not exists push_keys (
+    id integer primary key default 1 check (id = 1),
+    public_key text not null,
+    private_key text not null
   )`,
 ];
 

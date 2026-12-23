@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { AppBadge } from "@/components/app-badge";
 import { AccountMenu } from "@/components/account-menu";
 import { BottomNav, HeaderNav } from "@/components/site-nav";
 import { BackToTop } from "@/components/back-to-top";
@@ -103,6 +104,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
           <BottomNav />
           <BackToTop />
           <FirstVisitLily />
+          <AppBadge />
           </QueryProvider>
         </NextIntlClientProvider>
       </body>

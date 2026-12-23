@@ -457,5 +457,22 @@
   "Welcome": {
     "title": "gnam gnam",
     "close": "Close"
+  },
+  "Push": {
+    "title": "Notifications",
+    "ask": "Want notifications?",
+    "hint": "An alert on your phone when there is something new in the app.",
+    "on": "Turn on notifications",
+    "later": "Not now",
+    "off": "Turn off",
+    "active": "Notifications are on for this device.",
+    "denied": "Notifications are blocked: turn them back on in the phone's or browser's settings.",
+    "unsupported": "This browser can't receive notifications. On iPhone: Share, then Add to Home Screen, and turn them on from the app.",
+    "login": "Log in with TMDB to turn on notifications.",
+    "failed": "That didn't work. Try again in a moment.",
+    "readyTitle": "Notifications are on",
+    "readyBody": "From now on we'll let you know here.",
+    "christmasTitle": "There's a surprise for you 🌸",
+    "christmasBody": "Tap to open it."
   }
 }

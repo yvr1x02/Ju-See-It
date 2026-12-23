@@ -6,9 +6,11 @@ import { MovieCard } from "@/components/movie-card";
 import { MovieLink } from "@/components/movie-link";
 import { MovieRow } from "@/components/movie-row";
 import { MyPlatforms } from "@/components/my-platforms";
+import { PushQuestion } from "@/components/push-settings";
 import { Poster } from "@/components/poster";
 import { TmdbProblem } from "@/components/tmdb-problem";
 import { Link } from "@/i18n/navigation";
+import { isDatabaseConfigured } from "@/lib/db/client";
 import type { Locale } from "@/lib/locales";
 import { getPreferences } from "@/lib/preferences-server";
 import { getSession } from "@/lib/session-server";
@@ -69,6 +71,9 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
           </Link>
         </div>
       </section>
+
+      {/* Only in the installed app, logged in, until answered (ADR-0009). */}
+      {session && isDatabaseConfigured() ? <PushQuestion /> : null}
 
       {/* What leaves the user's platforms soon or just arrived (ADR-0006), first, only when there is some
           (2026-12-15). Streamed in, so it never holds the Home back. */}

@@ -457,5 +457,22 @@
   "Welcome": {
     "title": "gnam gnam",
     "close": "Zamknij"
+  },
+  "Push": {
+    "title": "Powiadomienia",
+    "ask": "Chcesz dostawać powiadomienia?",
+    "hint": "Powiadomienie na telefonie, gdy w aplikacji pojawi się coś nowego.",
+    "on": "Włącz powiadomienia",
+    "later": "Nie teraz",
+    "off": "Wyłącz",
+    "active": "Powiadomienia są włączone na tym urządzeniu.",
+    "denied": "Powiadomienia są zablokowane: włączysz je w ustawieniach telefonu lub przeglądarki.",
+    "unsupported": "Ta przeglądarka nie odbiera powiadomień. Na iPhonie: Udostępnij, potem Do ekranu początkowego, i włącz je w aplikacji.",
+    "login": "Zaloguj się przez TMDB, aby włączyć powiadomienia.",
+    "failed": "Nie udało się. Spróbuj ponownie za chwilę.",
+    "readyTitle": "Powiadomienia włączone",
+    "readyBody": "Od teraz damy ci znać tutaj.",
+    "christmasTitle": "Czeka na ciebie niespodzianka 🌸",
+    "christmasBody": "Dotknij, aby ją otworzyć."
   }
 }

@@ -457,5 +457,22 @@
   "Welcome": {
     "title": "gnam gnam",
     "close": "Cerrar"
+  },
+  "Push": {
+    "title": "Notificaciones",
+    "ask": "¿Quieres recibir notificaciones?",
+    "hint": "Un aviso en el teléfono cuando haya algo nuevo en la app.",
+    "on": "Activar las notificaciones",
+    "later": "Ahora no",
+    "off": "Desactivar",
+    "active": "Las notificaciones están activas en este dispositivo.",
+    "denied": "Las notificaciones están bloqueadas: se reactivan en los ajustes del teléfono o del navegador.",
+    "unsupported": "Este navegador no recibe notificaciones. En iPhone: Compartir, luego Añadir a pantalla de inicio, y actívalas desde la app.",
+    "login": "Inicia sesión con TMDB para activar las notificaciones.",
+    "failed": "No ha funcionado. Inténtalo de nuevo en un momento.",
+    "readyTitle": "Notificaciones activas",
+    "readyBody": "A partir de ahora te avisamos aquí.",
+    "christmasTitle": "Hay una sorpresa para ti 🌸",
+    "christmasBody": "Toca para abrirla."
   }
 }
